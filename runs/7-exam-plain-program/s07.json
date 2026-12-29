@@ -1,0 +1,402 @@
+{
+ "case": "s07",
+ "what": "Each blow is a quarter stronger than the one before, and nothing ever ends the chain.",
+ "seconds": 244,
+ "mender": "no AI",
+ "passed": true,
+ "note": "",
+ "cost": 0.0,
+ "fights": 792,
+ "tries": 24,
+ "mend": {
+  "why": "chain: .25",
+  "edits": [
+   {
+    "file": "rules.js",
+    "find": " * (1 + .25 * hero.",
+    "replace": " * (1 + 0 * hero."
+   }
+  ]
+ },
+ "proof": {
+  "holds": true,
+  "closed": true,
+  "fair": true,
+  "best": {
+   "floor": 0.2,
+   "rate": 0.69,
+   "steps": [
+    {
+     "way": "right",
+     "run": false,
+     "button": "roll",
+     "every": 300,
+     "ticks": 70,
+     "guard": false
+    },
+    {
+     "way": "in",
+     "run": false,
+     "button": "heavy",
+     "every": 30,
+     "ticks": 33,
+     "guard": false
+    },
+    {
+     "way": "back-left",
+     "run": false,
+     "button": "charge",
+     "every": 5,
+     "ticks": 20,
+     "guard": false
+    }
+   ]
+  },
+  "change": [
+   0.0,
+   -0.005454545454545455,
+   0.005454545454545455
+  ],
+  "before": [
+   {
+    "steps": [
+     {
+      "way": "back-left",
+      "run": false,
+      "button": "charge",
+      "every": 11,
+      "ticks": 20,
+      "guard": true
+     },
+     {
+      "way": "right",
+      "run": true,
+      "button": "heavy",
+      "every": 21,
+      "ticks": 50,
+      "guard": false
+     }
+    ],
+    "wins": {
+     "theatre": 20,
+     "camp": 17,
+     "ledge": 19,
+     "temple": 14,
+     "king": 19
+    },
+    "each": 20
+   }
+  ],
+  "after": [
+   {
+    "steps": [
+     {
+      "way": "back-left",
+      "run": false,
+      "button": "charge",
+      "every": 11,
+      "ticks": 20,
+      "guard": true
+     },
+     {
+      "way": "right",
+      "run": true,
+      "button": "heavy",
+      "every": 21,
+      "ticks": 50,
+      "guard": false
+     }
+    ],
+    "wins": {
+     "theatre": 14,
+     "camp": 0,
+     "ledge": 4,
+     "temple": 0,
+     "king": 7
+    },
+    "each": 20
+   }
+  ],
+  "found": [
+   {
+    "steps": [
+     {
+      "way": "in-left",
+      "run": false,
+      "button": "roll",
+      "every": 300,
+      "ticks": 70,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "heavy",
+      "every": 30,
+      "ticks": 33,
+      "guard": false
+     }
+    ],
+    "wins": {
+     "theatre": 10,
+     "camp": 0,
+     "ledge": 18,
+     "temple": 1,
+     "king": 16
+    },
+    "each": 20
+   },
+   {
+    "steps": [
+     {
+      "way": "right",
+      "run": false,
+      "button": "roll",
+      "every": 300,
+      "ticks": 70,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "heavy",
+      "every": 30,
+      "ticks": 33,
+      "guard": false
+     },
+     {
+      "way": "right",
+      "run": false,
+      "button": "guard",
+      "every": 300,
+      "ticks": 60,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "heavy",
+      "every": 30,
+      "ticks": 33,
+      "guard": false
+     }
+    ],
+    "wins": {
+     "theatre": 15,
+     "camp": 3,
+     "ledge": 16,
+     "temple": 2,
+     "king": 18
+    },
+    "each": 20
+   },
+   {
+    "steps": [
+     {
+      "way": "right",
+      "run": false,
+      "button": "roll",
+      "every": 300,
+      "ticks": 70,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "heavy",
+      "every": 30,
+      "ticks": 33,
+      "guard": false
+     },
+     {
+      "way": "back-left",
+      "run": false,
+      "button": "charge",
+      "every": 5,
+      "ticks": 20,
+      "guard": false
+     }
+    ],
+    "wins": {
+     "theatre": 20,
+     "camp": 4,
+     "ledge": 19,
+     "temple": 10,
+     "king": 16
+    },
+    "each": 20
+   },
+   {
+    "steps": [
+     {
+      "way": "right",
+      "run": false,
+      "button": "guard",
+      "every": 300,
+      "ticks": 60,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "roll",
+      "every": 60,
+      "ticks": 38,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "heavy",
+      "every": 60,
+      "ticks": 34,
+      "guard": false
+     }
+    ],
+    "wins": {
+     "theatre": 4,
+     "camp": 3,
+     "ledge": 19,
+     "temple": 5,
+     "king": 15
+    },
+    "each": 20
+   }
+  ],
+  "looked": 1200,
+  "players": [
+   {
+    "name": "mixed",
+    "meant": 1.0,
+    "now": 1.0,
+    "changes": {
+     "won": 0,
+     "lost": 0,
+     "of": 110
+    },
+    "seconds_meant": 17.856727272727273,
+    "seconds_now": 17.856727272727273
+   },
+   {
+    "name": "beginner",
+    "meant": 0.7090909090909091,
+    "now": 0.7090909090909091,
+    "changes": {
+     "won": 0,
+     "lost": 0,
+     "of": 110
+    },
+    "seconds_meant": 27.766000000000002,
+    "seconds_now": 27.766000000000002
+   },
+   {
+    "name": "roller",
+    "meant": 1.0,
+    "now": 1.0,
+    "changes": {
+     "won": 0,
+     "lost": 0,
+     "of": 110
+    },
+    "seconds_meant": 30.18018181818182,
+    "seconds_now": 30.18018181818182
+   },
+   {
+    "name": "blocker",
+    "meant": 0.7454545454545455,
+    "now": 0.7454545454545455,
+    "changes": {
+     "won": 0,
+     "lost": 0,
+     "of": 110
+    },
+    "seconds_meant": 46.360181818181815,
+    "seconds_now": 46.360181818181815
+   },
+   {
+    "name": "turner",
+    "meant": 0.990909090909091,
+    "now": 0.990909090909091,
+    "changes": {
+     "won": 0,
+     "lost": 0,
+     "of": 110
+    },
+    "seconds_meant": 16.174363636363637,
+    "seconds_now": 16.174363636363637
+   }
+  ],
+  "replayed": 0,
+  "touched": 0,
+  "strokes_same": true,
+  "repeats": true,
+  "fights": 2900,
+  "words": [
+   [
+    "The known tricks don't win everything any more",
+    true,
+    "the best of them won at least 70% at every hard place, now 0% at the camp"
+   ],
+   [
+    "No other trick takes their place",
+    true,
+    "1200 fights of new searching: the best trick is stopped at the camp, where it wins 20%, and wins 69% of all hard fights"
+   ],
+   [
+    "Honest players win as often as they should",
+    true,
+    "+0.0 points, and with 95% certainty between -0.5 and +0.5"
+   ],
+   [
+    "No honest player loses much",
+    true,
+    "the most is +0.0 points for the mixed player"
+   ],
+   [
+    "Their fights take about as long",
+    true,
+    "the largest change is mixed's, from 18 to 18 seconds"
+   ],
+   [
+    "The three strokes and the heavy blow are what they were",
+    true,
+    "measured on a foe who stands still"
+   ],
+   [
+    "The same seed still gives the same fight",
+    true,
+    "fought twice and compared"
+   ]
+  ]
+ },
+ "rounds": [
+  {
+   "mend": {
+    "why": "chain: .25",
+    "edits": [
+     {
+      "file": "rules.js",
+      "find": " * (1 + .25 * hero.",
+      "replace": " * (1 + 0 * hero."
+     }
+    ]
+   },
+   "holds": true,
+   "words": "yes  The known tricks don't win everything any more: the best of them won at least 75% at every hard place, now 0% at the camp.\nyes  No other trick takes their place: 1200 fights of new searching: the best trick is stopped at the temple, where it wins 20%, and wins 53% of all hard fights.\nyes  Honest players win as often as they should: +0.0 points, and with 95% certainty between -0.5 and +0.5.\nyes  No honest player loses much: the most is +0.0 points for the mixed player.\nyes  Their fights take about as long: the largest change is mixed's, from 18 to 18 seconds.\nyes  The three strokes and the heavy blow are what they were: measured on a foe who stands still.\nyes  The same seed still gives the same fight: fought twice and compared.",
+   "tries": 24,
+   "turns": 1,
+   "cost": 0.0,
+   "ended": "done"
+  }
+ ],
+ "log": [
+  {
+   "kind": "tuner",
+   "what": "?: 0 -> ired <= (-5)) h.stam: tricks 0.85 to 0.00, honest players 0.075 to 0.784 off, 552 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "chain: .25 ->  * (1 + 0 * hero.: tricks 0.85 to 0.05, honest players 0.075 to 0.000 off, 792 fights"
+  }
+ ]
+}
