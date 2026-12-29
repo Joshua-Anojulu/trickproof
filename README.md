@@ -28,7 +28,7 @@ The number to watch in the second one is the beginner's. Over 440 fights he lost
 ## How it works
 
 1. **Search** (`search.py`, no AI). It makes up loops of buttons and keeps what wins. A loop knows where the nearest foe stands and never what he is doing. So if one wins everything, the rules have a hole.
-2. **Mend** (`agent.py`). The agent gets the rules, the tricks, and five tools: find, read, watch a fight, try a mend, hand one in. It may change three files, with six edits at most.
+2. **Mend** (`agent.py`). The agent gets the rules, the tricks, and six tools: find, read, watch a fight, keep the books of six fights, try a mend, hand one in. It may change three files, with six edits at most.
 3. **Proof** (`proof.py`, no AI). Seven questions, all on fights that nobody has seen before:
    - Are the known tricks dead? Is there no other one, after a search as long as the first?
    - Do five honest players win as often as before, together and one by one? Do their fights take as long?

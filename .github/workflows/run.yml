@@ -69,6 +69,7 @@ jobs:
           MENDER: ${{ inputs.mender }}
           MOST: ${{ inputs.most }}
         run: |
+          rm -rf runs # what earlier runs left in the repo stays out of this one's results
           if [ "$WHICH" = real ]; then uv run python -m trickproof mend --with "$MENDER" --most "$MOST"
           else uv run python -m trickproof exam "$WHICH" --only "$CASE" --with "$MENDER" --most "$MOST"; fi
       - if: always()

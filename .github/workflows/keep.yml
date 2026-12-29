@@ -33,11 +33,12 @@ jobs:
           RUN: ${{ inputs.run }}
         run: |
           case "$RUN" in *[!0-9]* | "") exit 1 ;; esac
-          mkdir -p "runs/$RUN" && find got -name '*.json' -exec cp {} "runs/$RUN/" \;
-          rm -rf got && ls -la "runs/$RUN"
+          rm -rf runs && mkdir runs
+          for game in got/*/; do cp -r "$game". runs/; done
+          rm -rf got && find runs -type f
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "runs-$RUN"
+          git switch -c "runs-$RUN-$GITHUB_RUN_ID"
           git add runs
           git commit -m "What came out of run $RUN"
           git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD

@@ -2,7 +2,7 @@
 //
 //   node lab/fights.mjs <rules folder> [workers] < jobs.json > results.json
 //
-// A job: { id, player, place, stats, seeds: [..], keep: 'nothing' | 'inputs' | 'story', inputs: [..], rules: another folder }
+// A job: { id, player, place, stats, seeds: [..], keep: 'nothing' | 'inputs' | 'story' | 'books', inputs: [..], rules: another folder }
 // player: { loop: [step, ..] }   a blind player: he knows where the nearest foe stands, and never what that foe is doing
 //         { style: 'mixed' }     one of the game's own players (game/players.js), who sees what a person sees, a person's reaction late
 //         { replay: true }       plays the inputs it is given, one list for each seed, and says when the fight first goes another way
@@ -81,8 +81,9 @@ async function fight(game, job, seed, n) {
   const inputs = job.keep === 'inputs' ? [] : null, story = job.keep === 'story' ? [] : null, print = createHash('sha1');
   let end = 'time', tick = 0, parted = null, empty = 0; const most = (job.player.style === 'leaver' ? 400 : LONGEST) * 60;
   const marks = job.keep === 'inputs' ? [] : null;        // how the world stands, every tenth of a second: a replay is held against these
+  const books = job.keep === 'books' ? { spent: 0, back: 0, backTicks: 0, lost: 0, healed: 0, wounds: 0, safe: 0, hits: 0, harm: 0, largest: 0, begun: 0, arrived: 0, blocked: 0, turned: 0, kneels: 0, finishes: 0, heavies: 0, strokes: 0, rolls: 0 } : null;
   for (; tick < most; tick++) {
-    let input;
+    let input; const breath = h.stamina, life = h.hp;
     if (replay) { input = replay.inputs[tick]; if (!input) break; }
     else {
       input = play(w);
@@ -90,6 +91,13 @@ async function fight(game, job, seed, n) {
     }
     if (inputs) inputs.push({ ...input });
     const events = w.step(input); if (h.stamina <= 0) empty++;
+    if (books) {                                        // what he pays, what he gets, and what the foes do about it
+      const b = books, ds = h.stamina - breath, dh = h.hp - life; if (ds > 0) { b.back += ds; b.backTicks++; } else b.spent -= ds; if (dh > 0) b.healed += dh; else b.lost -= dh; if (h.safe > 0) b.safe++;
+      for (const e of events) {
+        if (e.type === 'hurt') b.wounds++; else if (e.type === 'hit') { b.hits++; b.harm += e.damage; b.largest = Math.max(b.largest, e.damage); } else if (e.type === 'tell') b.begun++; else if (e.type === 'foe-swing') b.arrived++; else if (e.type === 'block') b.blocked++; else if (e.type === 'turned') b.turned++;
+        else if (e.type === 'kneels') b.kneels++; else if (e.type === 'finish') b.finishes++; else if (e.type === 'dodge') b.rolls++; else if (e.type === 'swing') { if (e.move === 'heavy') b.heavies++; else if (e.move !== 'finish') b.strokes++; }
+      }
+    }
     if (story) for (const e of events) if (TOLD.has(e.type)) story.push({ at: +(tick / 60).toFixed(2), what: e.type, by: e.move ?? e.blow ?? e.by ?? e.how ?? '', kind: e.kind ?? '', damage: e.damage ?? undefined, health: Math.round(h.hp), stamina: Math.round(h.stamina), distance: +Math.min(...w.foes.filter(f => f.mode !== 'dead').map(f => Math.hypot(f.x - h.x, f.z - h.z)), 99).toFixed(1) });
     if ((marks || replay) && tick % 6 === 0) {
       const mark = [h.x, h.y, h.z, h.hp, h.stamina, h.clip, ...w.foes.flatMap(f => [f.x, f.z, f.hp, f.mode])].join();
@@ -101,7 +109,7 @@ async function fight(game, job, seed, n) {
   }
   const left = w.foes.reduce((sum, f) => sum + Math.max(0, f.mode === 'dead' ? 0 : f.hp), 0);
   const out = { seed, end, seconds: +(tick / 60).toFixed(2), health: +(Math.max(0, h.hp) / w.max.hp).toFixed(4), dealt: +Math.min(1, Math.max(0, 1 - left / full)).toFixed(4), empty: +(empty / Math.max(1, tick)).toFixed(4) };
-  if (inputs) Object.assign(out, { inputs, marks }); if (story) out.story = story; if (replay) out.parted = parted === null ? null : +(parted / 60).toFixed(2);
+  if (inputs) Object.assign(out, { inputs, marks }); if (story) out.story = story; if (books) out.books = books; if (replay) out.parted = parted === null ? null : +(parted / 60).toFixed(2);
   return out;
 }
 
