@@ -34,7 +34,10 @@ jobs:
         run: |
           case "$RUN" in *[!0-9]* | "") exit 1 ;; esac
           rm -rf runs && mkdir runs
-          for game in got/*/; do cp -r "$game". runs/; done
+          find got -name '*.json' | while read -r file; do
+            there="runs/$(basename "$(dirname "$file")")"
+            mkdir -p "$there" && cp "$file" "$there/"
+          done
           rm -rf got && find runs -type f
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

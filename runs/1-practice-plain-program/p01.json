@@ -1,7 +1,7 @@
 {
  "case": "p01",
  "what": "His breath comes back at 130 a second instead of 46.",
- "seconds": 302,
+ "seconds": 276,
  "mender": "no AI",
  "passed": true,
  "note": "",

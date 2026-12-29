@@ -62,14 +62,19 @@ def test_a_dropped_line_counts_as_the_worst_case():
 
 
 def test_the_worst_case_grows_with_the_talk_and_starts_again_with_a_new_one():
-    line = Line(answer(input_tokens=50_000, output_tokens=1000))
-    model = Claude("claude-sonnet-5-6", Purse(10.0), line)
+    name, line = "claude-sonnet-5-6", Line(answer(input_tokens=50_000, output_tokens=1000))
+    model = Claude(name, Purse(10.0), line)
     first = [{"role": "user", "content": "go"}]
     model.ask("s", first, [])
     assert (model.counted, model.tokens) == (2, 51_000)
     talk = [*first, {"role": "assistant", "content": "…"}, {"role": "user", "content": "x" * 2000}]
-    model.purse.most = model.purse.spent + cost("claude-sonnet-5-6", 0, 51_000, 0, MOST_WORDS)
+    model.purse.most = model.purse.spent + cost(name, 0, 0, 51_000, MOST_WORDS)
     with pytest.raises(Broke):  # a little too little, because of what is new
         model.ask("s", talk, [])
-    model.ask("s", first, [])  # another talk: short, so it is allowed
+    model.purse.most += cost(name, 0, 1100, 0, 0)
+    model.last -= 300  # five minutes later the cache has forgotten the talk, so the next answer costs more
+    with pytest.raises(Broke):
+        model.ask("s", talk, [])
+    model.last += 300
+    model.ask("s", talk, [])
     assert len(line.asked) == 2

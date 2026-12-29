@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import urllib.request
 from dataclasses import dataclass, field
 from typing import Any, Protocol
@@ -16,6 +17,7 @@ PRICES = {
     "claude-opus-5-6": (4.00, 20.00, 0.05),
 }
 WRITING = 1.25  # a token put into the cache for five minutes
+FRESH = 240  # seconds: the cache keeps a talk for five minutes after it was last read
 MOST_WORDS = 10_000  # tokens in one answer at most, thinking included
 
 
@@ -96,13 +98,16 @@ def letters(thing: Any) -> int:
 class Claude:
     def __init__(self, name: str, purse: Purse, client: Any = None):
         self.name, self.purse, self.client = name, purse, client or _client()
+        self.last: float | None = None  # when it last answered in this talk
         self.counted, self.tokens = 0, 0  # so many turns of this talk are counted already, and they were so many tokens
 
     def ask(self, system: str, turns: list[dict], tools: list[dict]) -> Reply:
         if len(turns) <= self.counted or not self.counted:  # a new talk
-            self.counted, self.tokens = 0, (len(system) + letters(tools)) // 2
-        size = self.tokens + letters(turns[self.counted :]) // 2  # no text here comes near two letters a token
-        worst = cost(self.name, 0, size, 0, MOST_WORDS)  # as if the cache had forgotten everything
+            self.counted, self.tokens, self.last = 0, (len(system) + letters(tools)) // 2, None
+        new = letters(turns[self.counted :]) // 2  # no text here comes near two letters a token
+        cached = self.last is not None and time.monotonic() - self.last < FRESH
+        old = {"written": new, "read": self.tokens} if cached else {"written": new + self.tokens, "read": 0}
+        worst = cost(self.name, 0, old["written"], old["read"], MOST_WORDS)
         self.purse.allow(worst)
         paid = worst  # if the line drops, the worst case counts
         try:
@@ -115,13 +120,14 @@ class Claude:
                 cache_control={"type": "ephemeral"},
             )
             use = answer.usage
-            new, written, read = (
+            plain, written, read = (
                 use.input_tokens,
                 use.cache_creation_input_tokens or 0,
                 use.cache_read_input_tokens or 0,
             )
-            paid = cost(self.name, new, written, read, use.output_tokens)
-            self.counted, self.tokens = len(turns) + 1, new + written + read + use.output_tokens
+            paid = cost(self.name, plain, written, read, use.output_tokens)
+            self.counted, self.tokens = len(turns) + 1, plain + written + read + use.output_tokens
+            self.last = time.monotonic()
         finally:
             self.purse.pay(paid)
         calls = [{"id": b.id, "name": b.name, "input": b.input} for b in answer.content if b.type == "tool_use"]

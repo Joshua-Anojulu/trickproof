@@ -4,7 +4,7 @@ Finds a cheap trick that wins a whole game, mends the rule behind it, and proves
 
 It was built for [Demigods Rising](https://github.com/Joshua-Anojulu/demigods-rising), my own action game. The fight there is meant to be won by looking: a foe draws back, a flash comes, and you block, jump or roll at the right moment. The game's own notes promise that "no trick wins everything". One does.
 
-**Not run yet: the half with AI.** The search, the proof and the mender without AI have run, and the exam only in part. The agent has been rehearsed with a pretend model only, because a real run costs money.
+**Where it stands (29 December 2026):** the four practice games are done. The larger model mended all four, the smaller one two, and a program without AI one. The ten games of the real exam haven't been touched yet, and practice proves little, because the agent was changed after it.
 
 ## What it found in my game
 
@@ -45,7 +45,22 @@ Both sit the same exam: fourteen games, thirteen of them with a hole planted on 
 
 A mend counts when the proof holds twice, on different fights.
 
-So far only the rival has started. Of its first two practice games it mended one. Where stamina came back too fast, it made the pause before that longer, which is not what was broken but works just as well. Where nothing could hurt him during a heavy blow, no number was wrong, and turning numbers got it nowhere.
+### Practice
+
+| What was broken | Plain program | Haiku 5.5 | Haiku 5.5 with the books | Sonnet 5.6 with the books |
+|---|---|---|---|---|
+| Stamina comes back almost three times too fast | mended | stopped at 10 cents | mended | mended, on its second go |
+| Nothing can hurt him during a heavy blow | no | mended | no | mended |
+| Foes hit less than half as hard as they should | no | stopped at 10 cents | no | mended |
+| Every hit gives him health | no | mended | mended | mended |
+| Cost | nothing | $0.21 | $0.15 | $1.01 |
+
+- **The books** are what the first round taught me. The small model saw what a trick does and not what it costs. So the agent got a tool that adds up a fight: stamina spent and got back, health lost and got back, how long nothing could hurt him. The plain program learned something too, to switch a number off. That did not help it: of the first three games of its second practice it mended none.
+- **It finds the cause.** Sonnet set the damage of the shades back to 1.4, 1.5 and 1.6 times, which are the game's own numbers, and the stamina to 45 a second, where the game has 46. It had never seen either. In three of the four games one try was enough.
+- **The limit was mine.** Sonnet's first go at game one was cut off at 31 cents, because the program set too much aside for the next answer. With more room it took 40 cents.
+- **The proof earns its place.** In one game Haiku found the hole and closed it, and then also "repaired" the stamina that may go below zero. That opened the hole which the real game has. The proof said no.
+
+Every talk is in `runs/`, in order, and `uv run python -m trickproof sum` adds them up.
 
 ## Run it
 
@@ -58,7 +73,7 @@ uv run python -m trickproof exam practice --with tuner
 uv run python -m trickproof exam practice --with claude-sonnet-5-6 --most 1.00
 ```
 
-`--most` is the most dollars it may spend. It counts the worst case before each question and stops before the limit.
+`--most` is the most dollars it may spend. Before each question it counts what the longest answer would cost, and it stops before the limit. That relies on the cache: if it forgot a talk early, one answer could go over by some cents.
 
 ## What it can't tell
 
