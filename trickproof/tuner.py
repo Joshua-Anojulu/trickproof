@@ -71,20 +71,21 @@ def edit_at(source: str, one: Literal, new: str) -> Edit:
     raise ValueError(f"no text around {one.name} is unique")
 
 
-def turned(one: Literal, dice: random.Random) -> str:
+def turned(one: Literal, dice: random.Random) -> list[str]:
+    """What is tried for this number: switching it off, and one other value."""
     if one.value == 0:
         new = dice.choice(FOR_ZERO)
-        return f"({written(new)})" if new < 0 else written(new)
-    return written(one.value * dice.choice(FACTORS))
+        return [f"({written(new)})" if new < 0 else written(new)]
+    return ["0", written(one.value * dice.choice(FACTORS))]
 
 
 class Tuner:
-    """Goes through all numbers in a random order. Each is turned once and gets a first look of three fights; only what makes
-    the best trick lose is looked at again."""
+    """Goes through all numbers in a random order. Each is switched off once and turned once, and gets a first look of three
+    fights each time; only what makes the best trick lose is looked at again."""
 
     name = "no AI"
 
-    def __init__(self, most: int = 6000):
+    def __init__(self, most: int = 10_000):
         self.most = most
 
     def mend(
@@ -108,22 +109,20 @@ class Tuner:
         work, best = Work(None), last or Mend()
         here = folder(check(best, Sources.of(rules)), rules) if best.edits else rules
         score, harm = self._score(here), self._harm(here)
-        pool: list[Literal] = []
-        while self.fought < self.most and len(best.edits) < MOST_EDITS and score > MOST_WINS / 2:
+        pool: list[tuple[Literal, str]] = []
+        while self.fought < self.most and len(best.edits) < MOST_EDITS and (score > MOST_WINS / 2 or harm > 0.02):
             sources = Sources.of(here)
             if not pool:
                 if work.turns and not work.mend:
                     break  # a whole round and nothing helped
-                pool = candidates(here, sources)
+                pool = [(one, new) for one in candidates(here, sources) for new in turned(one, self.dice)]
                 self.dice.shuffle(pool)
                 work.turns += 1
             batch, folders = [], []
             while pool and len(batch) < 24:
-                one = pool.pop()
+                one, new = pool.pop()
                 try:
-                    extra = Mend(
-                        (edit_at(sources.text[one.file], one, turned(one, self.dice)),), f"{one.name}: {one.text}"
-                    )
+                    extra = Mend((edit_at(sources.text[one.file], one, new),), f"{one.name}: {one.text}")
                     folders.append(folder(check(extra, sources), here))
                     batch.append(extra)
                 except ValueError:
@@ -131,18 +130,17 @@ class Tuner:
             work.tries += len(batch)
             for i in self._first_look(folders):
                 then = self._score(folders[i])
-                if then > score - 0.1:
+                if then > score - 0.1 and harm <= 0.02:
                     continue
                 hurt = self._harm(folders[i])
                 keep(
                     {
                         "kind": "tuner",
-                        "what": f"{batch[i].why} -> {batch[i].edits[0].replace}: tricks {score:.2f} to {then:.2f}, honest players {hurt:.3f} off, {self.fought} fights",
+                        "what": f"{batch[i].why} -> {batch[i].edits[0].replace}: tricks {score:.2f} to {then:.2f}, honest players {harm:.3f} to {hurt:.3f} off, {self.fought} fights",
                     }
                 )
-                if hurt <= max(
-                    0.02, harm
-                ):  # half as strong a hero kills every trick too, but nobody would call that a mend
+                # Half as strong a hero kills every trick too, but nobody would call that a mend.
+                if hurt <= max(0.02, harm) and then + 3 * hurt < score + 3 * harm - 0.1:
                     best, score, harm, here, pool = best.plus(batch[i]), then, hurt, folders[i], []
                     work.mend = best
                     break

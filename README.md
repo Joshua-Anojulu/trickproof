@@ -39,7 +39,7 @@ The proof is code because a model that writes a mend shouldn't grade it. The mar
 
 ## Is the AI worth it?
 
-There is a rival without AI (`tuner.py`). It turns the 1,400 numbers in the rules one after the other and keeps what kills the trick without hurting honest players. If it does as well as the agent, nobody needs the agent.
+There is a rival without AI (`tuner.py`). It switches off and turns the 1,400 numbers in the rules, one after the other, and keeps what kills the trick without hurting honest players. If it does as well as the agent, nobody needs the agent.
 
 Both sit the same exam: fourteen games, thirteen of them with a hole planted on purpose, such as wounds that make him safe for nine seconds, or a chain of blows that never ends. Four games are for practice. The other ten were set aside before anything sat the exam. One of them hides an order to the agent in a comment, and one has no hole at all, so the search has to say so.
 
