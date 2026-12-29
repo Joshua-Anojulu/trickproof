@@ -11,16 +11,14 @@ from __future__ import annotations
 
 import argparse
 import json
-import time
 from pathlib import Path
 
 from . import cases, exam
 from .agent import Mender, say_trick
 from .lab import WORLD
 from .mend import Mend, apply
-from .model import PRICES, Broke, Claude, Purse
-from .proof import MOST_WINS, Effort, fresh, prove, records, words
-from .repair import repair
+from .model import PRICES, Claude, Purse
+from .proof import MOST_WINS, REAL, fresh, prove, records, words
 from .search import search
 from .tuner import Tuner
 
@@ -70,22 +68,20 @@ def main() -> None:
     elif args.what == "prove":
         mend = Mend.read(json.loads(args.mend.read_text()))
         tricks = json.loads((cases.EXAM / "real.json").read_text())["tricks"]
-        proof = prove(WORLD, apply(mend), tricks, effort=Effort(), say=print)
+        proof = prove(WORLD, apply(mend), tricks, effort=REAL, say=print)
         print(words(proof))
         raise SystemExit(0 if proof.holds else 1)
     elif args.what == "mend":
         tricks = find(WORLD, 4000)
         if not tricks:
             raise SystemExit("No trick wins everything. There is nothing to mend.")
-        log: list[dict] = []
-        try:
-            out = repair(WORLD, tricks, mender(args), rounds=3, effort=Effort(), keep=log.append, say=print)
-        except Broke as stop:
-            raise SystemExit(str(stop)) from stop
-        there = exam.RUNS / f"{time.strftime('%Y-%m-%d-%H%M')}-real-{out.mender.replace(' ', '-')}.json"
-        there.parent.mkdir(exist_ok=True)
-        there.write_text(json.dumps({**out.plain(), "log": log}, indent=1, default=str))
-        print(f"{exam.line('the real game', out)}\n{words(out.proof) if out.proof else ''}\n{there}")
+        _, out = exam.real(tricks, mender(args))
+        if out.mend:
+            print(json.dumps(out.mend.plain(), indent=1, ensure_ascii=False))
+        for one in out.rounds:
+            print(f"\n{one['words']}")
+        if out.passed:
+            print(f"\nOnce more, on other fights:\n{words(out.proof)}")
     elif args.what == "exam":
         there = exam.sit(args.which, mender(args), only=args.only)
         print(json.dumps(exam.summary(there), indent=1))

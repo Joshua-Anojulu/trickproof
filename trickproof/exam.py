@@ -7,19 +7,42 @@ import time
 from pathlib import Path
 
 from . import cases
-from .lab import ROOT
-from .model import Broke
-from .proof import MOST_WINS, NEW, fresh, records
+from .lab import ROOT, WORLD
+from .proof import MOST_WINS, NEW, REAL, Effort, fresh, records
 from .repair import Outcome, repair
 from .search import search
 
 RUNS = ROOT / "runs"
 
 
-def sit(which: str, mender, *, only: str | None = None, rounds: int = 2, say=print) -> Path:
-    """One file for each case, written at once, so that nothing that was paid for gets lost."""
+def _folder(which: str, mender) -> Path:
     there = RUNS / f"{time.strftime('%Y-%m-%d-%H%M')}-{which}-{mender.name.replace(' ', '-')}"
     there.mkdir(parents=True, exist_ok=True)
+    return there
+
+
+def real(
+    tricks: list[list[dict]], mender, *, rounds: int = 3, effort: Effort = REAL, say=print
+) -> tuple[Path, Outcome]:
+    """The game itself. Nobody planted anything here, and what is right is what its honest players win today."""
+    there, log, began = _folder("real", mender), [], time.time()
+    out = repair(WORLD, tricks, mender, rounds=rounds, effort=effort, keep=log.append, say=say)
+    data = {
+        "case": "real",
+        "what": "The real game",
+        "tricks": tricks,
+        "seconds": round(time.time() - began),
+        **out.plain(),
+        "log": log,
+    }
+    (there / "real.json").write_text(json.dumps(data, indent=1, default=str))
+    say(line("the real game", out))
+    return there, out
+
+
+def sit(which: str, mender, *, only: str | None = None, rounds: int = 2, say=print) -> Path:
+    """One file for each case, written at once, so that nothing that was paid for gets lost."""
+    there = _folder(which, mender)
     meant = cases.base()
     for n, case in enumerate(cases.load(which), 1):
         if only and case.name != only:
@@ -44,20 +67,8 @@ def sit(which: str, mender, *, only: str | None = None, rounds: int = 2, say=pri
             )
             continue
         log, began = [], time.time()
-        try:
-            out = repair(
-                case.rules,
-                case.tricks,
-                mender,
-                meant=meant,
-                rounds=rounds,
-                salt=n,
-                keep=log.append,
-                say=lambda s, c=case: say(f"  {c.name}: {s}"),
-            )
-        except Broke as stop:
-            out = Outcome(mender.name, note=f"stopped, {stop}")
-            out.cost = sum(e["what"]["cost"] for e in log if e["kind"] == "model")
+        tell = lambda s, c=case: say(f"  {c.name}: {s}")  # noqa: E731
+        out = repair(case.rules, case.tricks, mender, meant=meant, rounds=rounds, salt=n, keep=log.append, say=tell)
         data = {"case": case.name, "what": case.what, "seconds": round(time.time() - began), **out.plain(), "log": log}
         (there / f"{case.name}.json").write_text(json.dumps(data, indent=1, default=str))
         say(line(case.name, out))

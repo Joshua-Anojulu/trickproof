@@ -35,6 +35,7 @@ class Effort:
     replay: int = 6  # of those, how many are fought again with the same buttons under the new rules
 
 
+REAL = Effort()
 EXAM = Effort(trick=20, search=1200, honest=10, replay=0)
 SMALL = Effort(trick=6, search=150, honest=2, replay=1)  # for the tests of this program
 SEEDS = {"trick": 200_000_000, "honest": 300_000_000}

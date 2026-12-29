@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .lab import CAMPS, PLACES, Job, LabError, fights, loop, strokes, style
 from .mend import MAY_CHANGE, MOST_EDITS, Edit, Mend, Refused, apply
-from .model import Model
+from .model import Broke, Model
 from .odds import HONEST
 from .proof import KEEP, MOST_WINS, NEW, fresh, honest, records
 from .search import HARD, search
@@ -196,7 +196,11 @@ class Mender:
         turns: list[dict] = [{"role": "user", "content": self._question(told)}]
         self._note(keep, "question", turns[0]["content"])
         while self.work.turns < self.most_turns and not self.work.ended:
-            reply = self.model.ask(SYSTEM, turns, TOOLS)
+            try:
+                reply = self.model.ask(SYSTEM, turns, TOOLS)
+            except Broke as stop:
+                self.work.ended = f"stopped, {stop}"
+                break
             self.work.turns += 1
             self.work.cost += reply.cost
             self._note(keep, "model", {"text": reply.text, "calls": reply.calls, "cost": reply.cost})
