@@ -6,12 +6,13 @@ neither the search nor the mender has ever seen its seed.
 
 from __future__ import annotations
 
+import json
 import random
 from dataclasses import asdict, dataclass, field
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 
-from .lab import PLACES, Job, fights, loop, strokes, style
+from .lab import PLACES, ROOT, Job, answers, fights, loop, strokes, style
 from .odds import HONEST, ONE_WAY
 from .search import HARD, search
 
@@ -23,6 +24,7 @@ MOST_WINS = 0.35
 KEEP = 0.05  # all honest players together: the whole 95% range of the change stays within five points, up or down
 KEEP_EACH = 0.10  # no honest player's own win rate falls by more, and no player with one way to fight wins more than that on top
 PACE = 0.20  # honest fights take a fifth longer or shorter at most
+CLOSE = 5  # points: so near to the best answer to a blow, another one is as good
 
 
 @dataclass(frozen=True)
@@ -30,14 +32,17 @@ class Effort:
     """How much is fought for a proof."""
 
     trick: int = 40  # fresh fights at each hard place, for every trick and for every player with one way to fight
+    first: int = 20  # for each of the toughest tricks, to see which four come into question
+    close: int = 150  # and for those four, because the mark is often close
     search: int = 4000  # fights the new search may use
     honest: int = 40  # fights at each place, for every honest player
     replay: int = 6  # of those, how many are fought again with the same buttons under the new rules
+    answers: int = 100  # how often each answer to each blow of a foe is tried
 
 
 REAL = Effort()
-EXAM = Effort(trick=20, search=1200, honest=10, replay=0)
-SMALL = Effort(trick=6, search=150, honest=2, replay=1)  # for the tests of this program
+EXAM = Effort(trick=20, first=12, search=1200, honest=10, replay=0, answers=40)
+SMALL = Effort(trick=6, first=2, close=12, search=150, honest=2, replay=1, answers=4)  # for the tests of this program
 SEEDS = {"trick": 200_000_000, "honest": 300_000_000}
 
 
@@ -92,6 +97,7 @@ class Proof:
     strokes_same: bool
     repeats: bool
     fights: int
+    swapped: list[str] = field(default_factory=list)  # blows whose right answer isn't the right one any more
     words: list[tuple[str, bool, str]] = field(default_factory=list)
 
     @property
@@ -123,7 +129,7 @@ class Proof:
             (
                 "No other trick takes their place",
                 best.floor <= MOST_WINS,
-                f"{self.looked} fights of new searching: the best trick is stopped at the {best.stopper}, where it wins {best.floor:.0%}, and wins {best.rate:.0%} of all hard fights",
+                f"{self.looked} fights of new searching and of the toughest tricks so far: the best one is stopped at the {best.stopper}, where it wins {best.floor:.0%}, and wins {best.rate:.0%} of all hard fights",
             ),
             (
                 "Players with one way to fight gain nothing by it",
@@ -144,6 +150,11 @@ class Proof:
                 "Their fights take about as long",
                 abs(pace.seconds_now / pace.seconds_meant - 1) <= PACE,
                 f"the largest change is {pace.name}'s, from {pace.seconds_meant:.0f} to {pace.seconds_now:.0f} seconds",
+            ),
+            (
+                "The right answer to each blow of a foe is still the right one",
+                not self.swapped,
+                "; ".join(self.swapped) or "tried one by one, on one foe with one blow",
             ),
             (
                 "The three strokes and the heavy blow are what they were",
@@ -182,6 +193,19 @@ class Proof:
         }
 
 
+def swapped(meant: dict[str, dict[str, float]], now: dict[str, dict[str, float]]) -> list[str]:
+    """The game teaches one answer to each blow: jump over the sweep, step back from the bash. Which lessons are wrong now?"""
+    out = []
+    for blow, was in meant.items():
+        right = [a for a, points in was.items() if points >= max(was.values()) - CLOSE]
+        best = max(now[blow], key=now[blow].get)
+        if max(now[blow][a] for a in right) < now[blow][best] - CLOSE:
+            out.append(
+                f"{blow}: {' or '.join(right)} was right, now {best} is worth {now[blow][best]:.0f} points and {right[0]} {now[blow][right[0]]:.0f}"
+            )
+    return out
+
+
 def fresh(kind: str, n: int, salt: int) -> tuple[int, ...]:
     dice = random.Random(f"{kind}-{salt}")
     return tuple(SEEDS[kind] + dice.randrange(10**8) for _ in range(n))
@@ -215,6 +239,20 @@ def honest(meant: Path, now: Path, seeds: tuple[int, ...]) -> list[Player]:
 
 def one_way(meant: Path, now: Path, seeds: tuple[int, ...]) -> list[Player]:
     return compare(meant, now, tuple(ONE_WAY), HARD, seeds)
+
+
+@cache
+def toughest() -> list[list[dict]]:
+    """Forty tricks that did best in one version of the rules or another. Every new mend has to stand up to all of them:
+    a search of some thousand fights can miss what an earlier one found."""
+    return json.loads((ROOT / "exam" / "toughest.json").read_text())
+
+
+def finals(rules: Path, tricks: list[list[dict]], effort: Effort, salt: int) -> list[Record]:
+    """All of them fight a little, then the best four a lot, each time in new fights. The second round counts."""
+    first = records(rules, tricks, fresh("trick", effort.first, salt + 500_000))
+    first.sort(key=lambda r: (-r.floor, -r.rate))
+    return records(rules, [r.steps for r in first[:4]], fresh("trick", effort.close, salt + 510_000))
 
 
 def compare(
@@ -283,10 +321,13 @@ def prove(
         f"known tricks: at least {max(r.floor for r in was):.0%} everywhere before, {max(r.floor for r in now):.0%} after"
     )
 
-    # As hard a search as the first one. It starts from the old tricks and its winners are judged on fights it hasn't seen.
+    # As hard a search as the first one. It starts from the old tricks. Its winners and the forty toughest tricks from all
+    # versions so far are judged on fights that the search hasn't seen.
     pool, looked = search(after, most=effort.search, seed=90_000 + salt, stats=NEW, start=tricks)
-    found = records(after, [p.steps for p in pool[:4]], fresh("trick", effort.trick, salt + 500_000))
-    used += looked + len(found) * len(HARD) * effort.trick
+    rivals = [p.steps for p in pool[:4]] + [t for t in toughest() if t not in tricks]
+    found = finals(after, rivals, effort, salt)
+    looked += len(rivals) * len(HARD) * effort.first
+    used += looked + len(found) * len(HARD) * effort.close
     say(f"new search: {max(r.floor for r in found):.0%} at the worst place")
 
     single = one_way(meant, after, fresh("trick", effort.trick, salt + 600_000))
@@ -304,8 +345,10 @@ def prove(
         same = same and still
         used += 2 * replayed
         say(f"replays: {touched} of {replayed} honest fights go another way")
+    wrong = swapped(answers(meant, effort.answers), answers(after, effort.answers))
+    say("answers: " + ("; ".join(wrong) or "all as they were"))
     return Proof(
-        was, now, found, looked, single, players, replayed, touched, strokes(meant) == strokes(after), same, used
+        was, now, found, looked, single, players, replayed, touched, strokes(meant) == strokes(after), same, used, wrong
     )
 
 

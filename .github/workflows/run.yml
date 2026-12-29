@@ -18,6 +18,9 @@ on:
       only:
         description: One game only, such as p01 (empty for all)
         default: ""
+      after:
+        description: The real game only, go on from the mend of an earlier run, such as runs/10-…/real.json
+        default: ""
 permissions: {}
 concurrency:
   group: run-${{ inputs.which }}-${{ inputs.mender }}-${{ inputs.only }}
@@ -73,9 +76,11 @@ jobs:
           CASE: ${{ matrix.case }}
           MENDER: ${{ inputs.mender }}
           MOST: ${{ inputs.most }}
+          AFTER: ${{ inputs.after }}
         run: |
+          if [ -n "$AFTER" ]; then cp "$AFTER" before.json; fi
           rm -rf runs # what earlier runs left in the repo stays out of this one's results
-          if [ "$WHICH" = real ]; then uv run python -m trickproof mend --with "$MENDER" --most "$MOST"
+          if [ "$WHICH" = real ]; then uv run python -m trickproof mend --with "$MENDER" --most "$MOST" ${AFTER:+--after before.json}
           else uv run python -m trickproof exam "$WHICH" --only "$CASE" --with "$MENDER" --most "$MOST"; fi
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

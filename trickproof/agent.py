@@ -11,11 +11,11 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .lab import CAMPS, DRINKS, PLACES, Job, LabError, fights, loop, strokes, style
+from .lab import CAMPS, DRINKS, PLACES, Job, LabError, answers, fights, loop, strokes, style
 from .mend import MAY_CHANGE, MOST_EDITS, Edit, Mend, Refused, apply
 from .model import Broke, Model
 from .odds import HONEST, ONE_WAY
-from .proof import KEEP, KEEP_EACH, MOST_WINS, NEW, fresh, honest, one_way, records
+from .proof import KEEP, KEEP_EACH, MOST_WINS, NEW, fresh, honest, one_way, records, swapped, toughest
 from .search import HARD, search
 
 TURNS, TRIES = 40, 8
@@ -31,6 +31,7 @@ What a good mend is:
 - The game has players with one way to fight: {"; ".join(f"the {name} {what}" for name, what in ONE_WAY.items())}. Nobody of them may win {100 * KEEP_EACH:.0f} points more at the hard places than the designer means him to.
 - People who look at their foes play the same game as before. Five honest players are measured. All together they must win as often as the designer means them to, within {100 * KEEP:.0f} points. Making every foe stronger is therefore no mend.
 - The three strokes and the plain heavy blow have the timing, the damage and the reach that the designer means them to have.
+- Each blow of a foe has a right answer: jump over the sweep, step back from the bash, turn the thrust. After the mend the same answers are still the best ones, counted by what they win and what they cost.
 - It is small: {MOST_EDITS} edits at most, in {", ".join(MAY_CHANGE)}. The smallest change of the rule that is wrong beats many small corrections elsewhere.
 - It is a rule that a player can understand. Don't look for these particular loops, places or seeds in the code.
 - A hole can have more than one side. If a mend stops the tricks you were shown and the short search finds another, keep what was right about it and ask what carries the new one.
@@ -344,12 +345,15 @@ class Mender:
         now = records(there, self.tricks, fresh("trick", 6, self.salt + 700_000 + self.work.tries))
         for i, r in enumerate(now, 1):
             say.append(f"Trick {i} now wins {', '.join(f'{n / r.each:.0%} at the {p}' for p, n in r.wins.items())}.")
-        pool, used = search(there, most=600, seed=self.salt * 100 + self.work.tries, stats=NEW, start=self.tricks)
-        (new,) = records(there, [pool[0].steps], fresh("trick", 6, self.salt + 750_000 + self.work.tries))
+        # The tricks that did best in other versions of the rules come first, then what the search makes of them.
+        start = [*toughest(), *self.tricks]
+        pool, used = search(there, most=900, seed=self.salt * 100 + self.work.tries, stats=NEW, start=start)
+        seeds = fresh("trick", 12, self.salt + 750_000 + self.work.tries)
+        new = max(records(there, [t.steps for t in pool[:3]], seeds), key=lambda r: (r.floor, r.rate))
         say.append(
             f"A short search ({used} fights): its best loop wins {', '.join(f'{n / new.each:.0%} at the {p}' for p, n in new.wins.items())}:\n{say_trick(new.steps)}"
         )
-        self.work.fights += (len(self.tricks) + 1) * len(HARD) * 6 + used
+        self.work.fights += len(self.tricks) * len(HARD) * 6 + 3 * len(HARD) * 12 + used
         players = self._honest(there, 3)
         say.append(
             "Honest players, meant and now: "
@@ -362,6 +366,8 @@ class Mender:
             + ", ".join(f"{p.name} {p.meant:.0%} and {p.now:.0%}" for p in single)
             + f". ({len(single[0].changes)} fights each.)"
         )
+        wrong = swapped(answers(self.meant, 20), answers(there, 20))
+        say.append("The right answers to the blows of the foes: " + ("; ".join(wrong) or "as they were") + ".")
         worst = max([*now, new], key=lambda r: (r.floor, r.rate))
         together, up = sum(p.change for p in players) / len(players), max(single, key=lambda p: p.change)
         say.append(

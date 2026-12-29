@@ -69,6 +69,14 @@ def test_a_no_goes_back_with_the_new_trick(ask):
     assert hands.tricks == [1, 2]
 
 
+def test_it_can_go_on_from_an_earlier_mend(ask, world, monkeypatch):
+    proofs, hands = [proof(20), proof(0), proof(0)], Hands()
+    monkeypatch.setattr(loop, "prove", lambda *a, **k: proofs.pop(0))
+    out = loop.repair(world, [STEPS], hands, last=MEND, rounds=1)
+    assert out.passed and "The proof said no" in hands.told[0] and hands.tricks == [2]
+    assert out.rounds[0]["earlier"] and out.cost == 0.01
+
+
 def test_no_mend_ends_it(ask):
     out, _, _ = ask(hands=Hands(None))
     assert not out.passed and "out of turns" in out.note

@@ -56,14 +56,26 @@ def repair(
     mender,
     *,
     meant: Path | None = None,
+    last: Mend | None = None,
     rounds: int = ROUNDS,
     effort: Effort = EXAM,
     salt: int = 1,
     keep=lambda _: None,
     say=lambda _: None,
 ) -> Outcome:
-    """`tricks`: loops that win everything under these rules. The proof of each round is done with new fights, and so is the last one."""
+    """`tricks`: loops that win everything under these rules. The proof of each round is done with new fights, and so is the last one.
+    `last`: a mend from an earlier run to go on from."""
     out, tricks, told = Outcome(mender.name), [list(t) for t in tricks], ""
+    if last:
+        out.mend = last
+        out.proof = prove(rules, apply(last, rules), tricks, meant=meant, effort=effort, salt=100 * salt)
+        out.rounds.append({"mend": last.plain(), "holds": out.proof.holds, "words": words(out.proof), "earlier": True})
+        say(f"the mend from before: {'the proof holds' if out.proof.holds else 'the proof says no'}")
+        if out.proof.holds:
+            return out
+        told = failed(out.proof)
+        if out.proof.best.floor > MOST_WINS:
+            tricks.append(out.proof.best.steps)
     for n in range(1, rounds + 1):
         work: Work = mender.mend(rules, tricks, meant=meant, last=out.mend, told=told, salt=100 * salt + n, keep=keep)
         out.cost, out.fights, out.tries = out.cost + work.cost, out.fights + work.fights, out.tries + work.tries

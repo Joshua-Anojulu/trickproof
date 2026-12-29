@@ -8,7 +8,8 @@ from pathlib import Path
 
 from . import cases
 from .lab import ROOT, WORLD
-from .proof import MOST_WINS, NEW, REAL, Effort, fresh, records
+from .mend import Mend, apply
+from .proof import EXAM, MOST_WINS, NEW, REAL, Effort, fresh, prove, records, words
 from .repair import Outcome, repair
 from .search import search
 
@@ -38,12 +39,12 @@ class Log(list):
 
 
 def real(
-    tricks: list[list[dict]], mender, *, rounds: int = 3, effort: Effort = REAL, say=print
+    tricks: list[list[dict]], mender, *, last: Mend | None = None, rounds: int = 3, effort: Effort = REAL, say=print
 ) -> tuple[Path, Outcome]:
     """The game itself. Nobody planted anything here, and what is right is what its honest players win today."""
     there, began = _folder("real", mender), time.time()
     log = Log(there / "real.json", case="real", what="The real game", tricks=tricks)
-    out = repair(WORLD, tricks, mender, rounds=rounds, effort=effort, keep=log.note, say=say)
+    out = repair(WORLD, tricks, mender, last=last, rounds=rounds, effort=effort, keep=log.note, say=say)
     log.write(seconds=round(time.time() - began), **out.plain())
     say(line("the real game", out))
     return there, out
@@ -81,6 +82,30 @@ def sit(which: str, mender, *, only: str | None = None, rounds: int = 2, say=pri
         log.write(seconds=round(time.time() - began), **out.plain())
         say(line(case.name, out))
     return there
+
+
+def judge(there: Path, say=print) -> None:
+    """Holds mends that were handed in earlier against the proof as it is now. No model, so it costs nothing."""
+    known = {c.name: (n, c) for which in ("practice", "secret") for n, c in enumerate(cases.load(which), 1)}
+    for path in sorted(there.glob("*.json")):
+        data = json.loads(path.read_text())
+        if not data.get("mend"):
+            say(f"{data['case']}: no mend was handed in")
+            continue
+        mend = Mend.read(data["mend"])
+        if data["case"] == "real":
+            n, rules, tricks, meant, effort = 0, WORLD, data["tricks"], None, REAL
+        else:
+            n, case = known[data["case"]]
+            rules, tricks, meant, effort = case.rules, case.tricks, cases.base(), EXAM
+        proofs = []
+        for salt in (100 * n + 71, 100 * n + 76):
+            proofs.append(prove(rules, apply(mend, rules), tricks, meant=meant, effort=effort, salt=salt))
+            if not proofs[-1].holds:
+                break
+        data["again"] = {"passed": proofs[-1].holds, "words": words(proofs[-1])}
+        path.write_text(json.dumps(data, indent=1))
+        say(f"{data['case']}: {'it holds, twice' if proofs[-1].holds else 'it does not hold'}\n{words(proofs[-1])}")
 
 
 def line(name: str, out: Outcome) -> str:

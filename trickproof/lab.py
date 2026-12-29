@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 from . import room
@@ -14,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WORLD = ROOT / "world"
 FIGHTS = ROOT / "lab" / "fights.mjs"
 STROKES = ROOT / "lab" / "strokes.mjs"
+ANSWERS = ROOT / "lab" / "answers.mjs"
 WORKERS = max(1, min(4, os.cpu_count() or 1))
 
 CAMPS = ("road", "wreck", "theatre", "grove", "bay", "wood", "camp", "climb", "ledge", "temple")
@@ -85,6 +87,18 @@ def strokes(rules: Path) -> dict:
     if done.returncode or not done.stdout:
         raise LabError((done.stderr or "the rules did not start").strip()[-1500:])
     return json.loads(done.stdout)
+
+
+@lru_cache(maxsize=64)
+def answers(rules: Path, tries: int = 60, *, workers: int = WORKERS) -> dict[str, dict[str, float]]:
+    """For each blow of a foe: what each answer to it is worth, in points."""
+    done = room.run(str(ANSWERS), str(rules), str(workers), str(tries), seconds=600)
+    if done.returncode or not done.stdout:
+        raise LabError((done.stderr or "the rules did not start").strip()[-1500:])
+    told = json.loads(done.stdout)
+    if "failed" in told:
+        raise LabError(told["failed"])
+    return told["answers"]
 
 
 def won(results: list[dict]) -> float:
