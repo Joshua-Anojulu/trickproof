@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
 from dataclasses import asdict, dataclass, field
@@ -100,11 +101,12 @@ def folder(changed: dict[str, str], rules: Path = WORLD) -> Path:
     if (out / "ready").exists():
         return out
     shutil.rmtree(out, ignore_errors=True)
-    shutil.copytree(rules, out, symlinks=False, ignore=shutil.ignore_patterns("*.bin", "ready"))
-    (out / "art" / "land").mkdir(parents=True, exist_ok=True)
-    (out / "art" / "land" / "island.bin").symlink_to((WORLD / "art" / "land" / "island.bin").resolve())
+    # What stays the same is linked, not copied: the mender without AI makes over a thousand of these.
+    shutil.copytree(rules, out, copy_function=os.link, ignore=shutil.ignore_patterns("ready"))
     for name, text in changed.items():
-        (out / "game" / name).write_text(text)
+        there = out / "game" / name
+        there.unlink()  # first cut the link, or the old rules would change as well
+        there.write_text(text)
     (out / "ready").write_text("")
     return out
 
