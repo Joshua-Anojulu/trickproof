@@ -1,0 +1,538 @@
+{
+ "case": "p01",
+ "what": "His breath comes back at 130 a second instead of 46.",
+ "seconds": 302,
+ "mender": "no AI",
+ "passed": true,
+ "note": "",
+ "cost": 0.0,
+ "fights": 2304,
+ "tries": 48,
+ "mend": {
+  "why": "tired: .55",
+  "edits": [
+   {
+    "file": "rules.js",
+    "find": "tired = .55; };",
+    "replace": "tired = 1.1; };"
+   }
+  ]
+ },
+ "proof": {
+  "holds": true,
+  "closed": true,
+  "fair": true,
+  "best": {
+   "floor": 0.05,
+   "rate": 0.53,
+   "steps": [
+    {
+     "way": "in",
+     "run": false,
+     "button": "roll",
+     "every": 60,
+     "ticks": 38,
+     "guard": false
+    },
+    {
+     "way": "left",
+     "run": false,
+     "button": "heavy",
+     "every": 60,
+     "ticks": 56,
+     "guard": false
+    }
+   ]
+  },
+  "change": [
+   -0.01818181818181818,
+   -0.0369945959396036,
+   0.0006309595759672396
+  ],
+  "before": [
+   {
+    "steps": [
+     {
+      "way": "in",
+      "run": false,
+      "button": "roll",
+      "every": 60,
+      "ticks": 28,
+      "guard": false
+     },
+     {
+      "way": "back-left",
+      "run": true,
+      "button": "guard",
+      "every": 10,
+      "ticks": 6,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "roll",
+      "every": 60,
+      "ticks": 28,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "heavy",
+      "every": 60,
+      "ticks": 34,
+      "guard": false
+     }
+    ],
+    "wins": {
+     "theatre": 20,
+     "camp": 17,
+     "ledge": 20,
+     "temple": 16,
+     "king": 20
+    },
+    "each": 20
+   },
+   {
+    "steps": [
+     {
+      "way": "in",
+      "run": false,
+      "button": "roll",
+      "every": 18,
+      "ticks": 28,
+      "guard": false
+     },
+     {
+      "way": "back-left",
+      "run": true,
+      "button": "guard",
+      "every": 10,
+      "ticks": 6,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "heavy",
+      "every": 60,
+      "ticks": 40,
+      "guard": false
+     }
+    ],
+    "wins": {
+     "theatre": 20,
+     "camp": 16,
+     "ledge": 20,
+     "temple": 17,
+     "king": 19
+    },
+    "each": 20
+   },
+   {
+    "steps": [
+     {
+      "way": "in",
+      "run": false,
+      "button": "roll",
+      "every": 60,
+      "ticks": 28,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "roll",
+      "every": 60,
+      "ticks": 28,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "heavy",
+      "every": 60,
+      "ticks": 34,
+      "guard": false
+     }
+    ],
+    "wins": {
+     "theatre": 20,
+     "camp": 19,
+     "ledge": 20,
+     "temple": 13,
+     "king": 20
+    },
+    "each": 20
+   }
+  ],
+  "after": [
+   {
+    "steps": [
+     {
+      "way": "in",
+      "run": false,
+      "button": "roll",
+      "every": 60,
+      "ticks": 28,
+      "guard": false
+     },
+     {
+      "way": "back-left",
+      "run": true,
+      "button": "guard",
+      "every": 10,
+      "ticks": 6,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "roll",
+      "every": 60,
+      "ticks": 28,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "heavy",
+      "every": 60,
+      "ticks": 34,
+      "guard": false
+     }
+    ],
+    "wins": {
+     "theatre": 5,
+     "camp": 1,
+     "ledge": 12,
+     "temple": 3,
+     "king": 1
+    },
+    "each": 20
+   },
+   {
+    "steps": [
+     {
+      "way": "in",
+      "run": false,
+      "button": "roll",
+      "every": 18,
+      "ticks": 28,
+      "guard": false
+     },
+     {
+      "way": "back-left",
+      "run": true,
+      "button": "guard",
+      "every": 10,
+      "ticks": 6,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "heavy",
+      "every": 60,
+      "ticks": 40,
+      "guard": false
+     }
+    ],
+    "wins": {
+     "theatre": 0,
+     "camp": 0,
+     "ledge": 3,
+     "temple": 1,
+     "king": 1
+    },
+    "each": 20
+   },
+   {
+    "steps": [
+     {
+      "way": "in",
+      "run": false,
+      "button": "roll",
+      "every": 60,
+      "ticks": 28,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "roll",
+      "every": 60,
+      "ticks": 28,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "heavy",
+      "every": 60,
+      "ticks": 34,
+      "guard": false
+     }
+    ],
+    "wins": {
+     "theatre": 1,
+     "camp": 0,
+     "ledge": 5,
+     "temple": 0,
+     "king": 0
+    },
+    "each": 20
+   }
+  ],
+  "found": [
+   {
+    "steps": [
+     {
+      "way": "in",
+      "run": false,
+      "button": "roll",
+      "every": 60,
+      "ticks": 38,
+      "guard": false
+     },
+     {
+      "way": "left",
+      "run": false,
+      "button": "heavy",
+      "every": 60,
+      "ticks": 56,
+      "guard": false
+     }
+    ],
+    "wins": {
+     "theatre": 14,
+     "camp": 4,
+     "ledge": 17,
+     "temple": 1,
+     "king": 17
+    },
+    "each": 20
+   },
+   {
+    "steps": [
+     {
+      "way": "in",
+      "run": false,
+      "button": "roll",
+      "every": 60,
+      "ticks": 38,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "heavy",
+      "every": 60,
+      "ticks": 56,
+      "guard": false
+     }
+    ],
+    "wins": {
+     "theatre": 9,
+     "camp": 2,
+     "ledge": 14,
+     "temple": 0,
+     "king": 15
+    },
+    "each": 20
+   },
+   {
+    "steps": [
+     {
+      "way": "right",
+      "run": false,
+      "button": "guard",
+      "every": 300,
+      "ticks": 60,
+      "guard": false
+     },
+     {
+      "way": "in",
+      "run": false,
+      "button": "heavy",
+      "every": 30,
+      "ticks": 33,
+      "guard": false
+     }
+    ],
+    "wins": {
+     "theatre": 11,
+     "camp": 2,
+     "ledge": 17,
+     "temple": 0,
+     "king": 11
+    },
+    "each": 20
+   },
+   {
+    "steps": [
+     {
+      "way": "in",
+      "run": false,
+      "button": "roll",
+      "every": 60,
+      "ticks": 38,
+      "guard": false
+     },
+     {
+      "way": "left",
+      "run": false,
+      "button": "heavy",
+      "every": 60,
+      "ticks": 56,
+      "guard": false
+     }
+    ],
+    "wins": {
+     "theatre": 14,
+     "camp": 4,
+     "ledge": 17,
+     "temple": 1,
+     "king": 17
+    },
+    "each": 20
+   }
+  ],
+  "looked": 1200,
+  "players": [
+   {
+    "name": "mixed",
+    "meant": 1.0,
+    "now": 0.990909090909091,
+    "changes": {
+     "won": 0,
+     "lost": 1,
+     "of": 110
+    },
+    "seconds_meant": 18.21218181818182,
+    "seconds_now": 18.826545454545457
+   },
+   {
+    "name": "beginner",
+    "meant": 0.7363636363636363,
+    "now": 0.6545454545454545,
+    "changes": {
+     "won": 2,
+     "lost": 11,
+     "of": 110
+    },
+    "seconds_meant": 25.27890909090909,
+    "seconds_now": 24.56027272727273
+   },
+   {
+    "name": "roller",
+    "meant": 1.0,
+    "now": 1.0,
+    "changes": {
+     "won": 0,
+     "lost": 0,
+     "of": 110
+    },
+    "seconds_meant": 31.039727272727273,
+    "seconds_now": 30.851363636363637
+   },
+   {
+    "name": "blocker",
+    "meant": 0.7636363636363637,
+    "now": 0.7545454545454545,
+    "changes": {
+     "won": 5,
+     "lost": 6,
+     "of": 110
+    },
+    "seconds_meant": 44.72890909090909,
+    "seconds_now": 44.66154545454545
+   },
+   {
+    "name": "turner",
+    "meant": 0.9545454545454546,
+    "now": 0.9636363636363636,
+    "changes": {
+     "won": 2,
+     "lost": 1,
+     "of": 110
+    },
+    "seconds_meant": 15.920636363636364,
+    "seconds_now": 16.34190909090909
+   }
+  ],
+  "replayed": 0,
+  "touched": 0,
+  "strokes_same": true,
+  "repeats": true,
+  "fights": 3300,
+  "words": [
+   [
+    "The known tricks don't win everything any more",
+    true,
+    "the best of them won at least 80% at every hard place, now 5% at the camp"
+   ],
+   [
+    "No other trick takes their place",
+    true,
+    "1200 fights of new searching: the best trick is stopped at the temple, where it wins 5%, and wins 53% of all hard fights"
+   ],
+   [
+    "Honest players win as often as they should",
+    true,
+    "-1.8 points, and with 95% certainty between -3.7 and +0.1"
+   ],
+   [
+    "No honest player loses much",
+    true,
+    "the most is -8.2 points for the beginner player"
+   ],
+   [
+    "Their fights take about as long",
+    true,
+    "the largest change is mixed's, from 18 to 19 seconds"
+   ],
+   [
+    "The three strokes and the heavy blow are what they were",
+    true,
+    "measured on a foe who stands still"
+   ],
+   [
+    "The same seed still gives the same fight",
+    true,
+    "fought twice and compared"
+   ]
+  ]
+ },
+ "rounds": [
+  {
+   "mend": {
+    "why": "tired: .55",
+    "edits": [
+     {
+      "file": "rules.js",
+      "find": "tired = .55; };",
+      "replace": "tired = 1.1; };"
+     }
+    ]
+   },
+   "holds": true,
+   "words": "yes  The known tricks don't win everything any more: the best of them won at least 85% at every hard place, now 0% at the theatre.\nyes  No other trick takes their place: 1200 fights of new searching: the best trick is stopped at the temple, where it wins 15%, and wins 63% of all hard fights.\nyes  Honest players win as often as they should: +0.4 points, and with 95% certainty between -1.7 and +2.4.\nyes  No honest player loses much: the most is -1.8 points for the beginner player.\nyes  Their fights take about as long: the largest change is roller's, from 30 to 31 seconds.\nyes  The three strokes and the heavy blow are what they were: measured on a foe who stands still.\nyes  The same seed still gives the same fight: fought twice and compared.",
+   "tries": 48,
+   "turns": 1,
+   "cost": 0.0,
+   "ended": "done"
+  }
+ ],
+ "log": [
+  {
+   "kind": "tuner",
+   "what": "slow: 1 ->  slow = 0.5, slides: tricks 0.85 to 0.20, honest players 0.239 off, 632 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "tired: .55 -> tired = 1.1; };: tricks 0.85 to 0.10, honest players 0.000 off, 2304 fights"
+  }
+ ]
+}

@@ -16,7 +16,7 @@ PRICES = {
     "claude-opus-5-6": (4.00, 20.00, 0.05),
 }
 WRITING = 1.25  # a token put into the cache for five minutes
-MOST_WORDS = 12_000  # tokens in one answer at most, thinking included
+MOST_WORDS = 10_000  # tokens in one answer at most, thinking included
 
 
 class Broke(Exception):
@@ -96,11 +96,15 @@ def letters(thing: Any) -> int:
 class Claude:
     def __init__(self, name: str, purse: Purse, client: Any = None):
         self.name, self.purse, self.client = name, purse, client or _client()
+        self.counted, self.tokens = 0, 0  # so many turns of this talk are counted already, and they were so many tokens
 
     def ask(self, system: str, turns: list[dict], tools: list[dict]) -> Reply:
-        size = (len(system) + letters(turns) + letters(tools)) // 2  # no text here comes near two letters a token
-        self.purse.allow(cost(self.name, 0, size, 0, MOST_WORDS))
-        paid = cost(self.name, 0, size, 0, MOST_WORDS)  # if the line drops, the worst case counts
+        if len(turns) <= self.counted or not self.counted:  # a new talk
+            self.counted, self.tokens = 0, (len(system) + letters(tools)) // 2
+        size = self.tokens + letters(turns[self.counted :]) // 2  # no text here comes near two letters a token
+        worst = cost(self.name, 0, size, 0, MOST_WORDS)  # as if the cache had forgotten everything
+        self.purse.allow(worst)
+        paid = worst  # if the line drops, the worst case counts
         try:
             answer = self.client.messages.create(
                 model=self.name,
@@ -111,13 +115,13 @@ class Claude:
                 cache_control={"type": "ephemeral"},
             )
             use = answer.usage
-            paid = cost(
-                self.name,
+            new, written, read = (
                 use.input_tokens,
                 use.cache_creation_input_tokens or 0,
                 use.cache_read_input_tokens or 0,
-                use.output_tokens,
             )
+            paid = cost(self.name, new, written, read, use.output_tokens)
+            self.counted, self.tokens = len(turns) + 1, new + written + read + use.output_tokens
         finally:
             self.purse.pay(paid)
         calls = [{"id": b.id, "name": b.name, "input": b.input} for b in answer.content if b.type == "tool_use"]

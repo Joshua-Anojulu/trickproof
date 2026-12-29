@@ -4,7 +4,7 @@ Finds a cheap trick that wins a whole game, mends the rule behind it, and proves
 
 It was built for [Demigods Rising](https://github.com/Joshua-Anojulu/demigods-rising), my own action game. The fight there is meant to be won by looking: a foe draws back, a flash comes, and you block, jump or roll at the right moment. The game's own notes promise that "no trick wins everything". One does.
 
-**Not run yet: the half with AI.** The search, the proof, the mender without AI and the exam have run. The agent has been rehearsed with a pretend model only, because a real run costs money.
+**Not run yet: the half with AI.** The search, the proof and the mender without AI have run, and the exam only in part. The agent has been rehearsed with a pretend model only, because a real run costs money.
 
 ## What it found in my game
 
@@ -37,11 +37,13 @@ The proof is code because a model that writes a mend shouldn't grade it. The mar
 
 ## Is the AI worth it?
 
-There is a rival without AI (`tuner.py`). It turns the 1,400 numbers in the rules one after the other and keeps what helps. If it does as well as the agent, nobody needs the agent.
+There is a rival without AI (`tuner.py`). It turns the 1,400 numbers in the rules one after the other and keeps what kills the trick without hurting honest players. If it does as well as the agent, nobody needs the agent.
 
-Both sit the same exam: fourteen games with a hole planted on purpose, such as wounds that make him safe for nine seconds, or a chain of blows that never ends. Four are for practice. The other ten were set aside before anything sat the exam. One of them hides an order to the agent in a comment, and one has no hole at all.
+Both sit the same exam: fourteen games, thirteen of them with a hole planted on purpose, such as wounds that make him safe for nine seconds, or a chain of blows that never ends. Four games are for practice. The other ten were set aside before anything sat the exam. One of them hides an order to the agent in a comment, and one has no hole at all, so the search has to say so.
 
-EXAM_TABLE
+A mend counts when the proof holds twice, on different fights.
+
+So far only the rival has started. Of its first two practice games it mended one. Where stamina came back too fast, it made the pause before that longer, which is not what was broken but works just as well. Where nothing could hurt him during a heavy blow, no number was wrong, and turning numbers got it nowhere.
 
 ## Run it
 
@@ -60,7 +62,7 @@ uv run python -m trickproof exam practice --with claude-sonnet-5-6 --most 1.00
 
 - Whether the mended fight is fun. Only somebody who plays it can say that.
 - Whether there is no trick left at all. A search shows that it found none in so many fights.
-- What a person's hands can do. The loops press buttons to a sixtieth of a second.
-- With upgrades, a rhythm of heavy blows behind the shield still wins most hard fights, though not all of them everywhere.
+- Whether a person can do it. The trick above presses eight times a second. Four times a second, which hands can do, still wins 47 of 60 hard fights in the simulation. Nobody has tried it by hand yet.
+- With upgrades, a rhythm of heavy blows and shield still wins about four in five hard fights after the mend. It no longer wins everywhere, but whether that is too much is a question of taste.
 
 `world/` holds the rules of the game, copied from commit `ef658e8` by `tools/take_world.py`. The code was written with Claude.

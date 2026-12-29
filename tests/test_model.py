@@ -59,3 +59,17 @@ def test_a_dropped_line_counts_as_the_worst_case():
     with pytest.raises(OSError):
         Claude("claude-haiku-5-5", purse, Line(trouble=OSError("gone"))).ask("s", [], [])
     assert purse.spent >= cost("claude-haiku-5-5", 0, 0, 0, MOST_WORDS)
+
+
+def test_the_worst_case_grows_with_the_talk_and_starts_again_with_a_new_one():
+    line = Line(answer(input_tokens=50_000, output_tokens=1000))
+    model = Claude("claude-sonnet-5-6", Purse(10.0), line)
+    first = [{"role": "user", "content": "go"}]
+    model.ask("s", first, [])
+    assert (model.counted, model.tokens) == (2, 51_000)
+    talk = [*first, {"role": "assistant", "content": "…"}, {"role": "user", "content": "x" * 2000}]
+    model.purse.most = model.purse.spent + cost("claude-sonnet-5-6", 0, 51_000, 0, MOST_WORDS)
+    with pytest.raises(Broke):  # a little too little, because of what is new
+        model.ask("s", talk, [])
+    model.ask("s", first, [])  # another talk: short, so it is allowed
+    assert len(line.asked) == 2
