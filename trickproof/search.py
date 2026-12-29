@@ -71,6 +71,11 @@ class Trick:
         return self.wins / self.fights if self.fights else 0.0
 
 
+def shape(steps: list[dict]) -> tuple[str, ...]:
+    """Loops with the same buttons in the same order are one trick, played a little faster or slower."""
+    return tuple(s["button"] for s in steps)
+
+
 def step(dice: random.Random) -> dict:
     return {
         "way": dice.choice(WAYS),

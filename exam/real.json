@@ -45,6 +45,40 @@
     "ticks": 41,
     "guard": true
    }
+  ],
+  [
+   {
+    "way": "in",
+    "run": false,
+    "button": "roll",
+    "every": 60,
+    "ticks": 38,
+    "guard": false
+   },
+   {
+    "way": "in-left",
+    "run": true,
+    "button": "none",
+    "every": 29,
+    "ticks": 22,
+    "guard": false
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "roll",
+    "every": 19,
+    "ticks": 38,
+    "guard": false
+   },
+   {
+    "way": "right",
+    "run": false,
+    "button": "heavy",
+    "every": 60,
+    "ticks": 38,
+    "guard": false
+   }
   ]
  ]
 }

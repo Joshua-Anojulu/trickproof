@@ -16,7 +16,7 @@ from .lab import PLACES, Job, LabError, fights, loop
 from .literals import Literal, literals
 from .mend import MAY_CHANGE, MOST_EDITS, Edit, Mend, Sources, check, folder
 from .odds import HONEST
-from .proof import KEEP, KEEP_EACH, MOST_WINS, NEW, fresh, honest, records
+from .proof import KEEP, KEEP_EACH, MOST_WINS, NEW, fresh, honest, one_way, records
 from .search import HARD
 
 # Tables of the rules that no fight with small foes reads: the giant, the great serpent, the training man, finding a way over the island.
@@ -182,8 +182,13 @@ class Tuner:
         return max(0.5 * r.floor + 0.5 * r.rate for r in now)
 
     def _harm(self, there: Path) -> float:
-        """How far off are the honest players? Counts what goes beyond the marks of the proof."""
+        """How far off are the game's own players? Counts what goes beyond the marks of the proof."""
         players = honest(self.meant, there, fresh("honest", 2, self.salt + 620_000))
-        self.fought += 2 * 2 * len(HONEST) * len(PLACES)
+        single = one_way(self.meant, there, fresh("trick", 3, self.salt + 630_000))
+        self.fought += 2 * 2 * len(HONEST) * len(PLACES) + 2 * 3 * len(single) * len(HARD)
         together = sum(p.change for p in players) / len(players)
-        return max(0.0, abs(together) - KEEP / 2) + max(0.0, -min(p.change for p in players) - KEEP_EACH)
+        return (
+            max(0.0, abs(together) - KEEP / 2)
+            + max(0.0, -min(p.change for p in players) - KEEP_EACH)
+            + max(0.0, max(p.change for p in single) - KEEP_EACH)
+        )

@@ -20,6 +20,7 @@ def proof(floor: int, change: int = 0) -> Proof:
         [record(floor)],
         [record(0)],
         100,
+        [Player("spinner", 0.3, 0.3, [0] * 100, 20, 20)],
         [Player("beginner", 0.8, 0.8, [change] * 10 + [0] * 990, 20, 20)],
         0,
         0,
@@ -82,3 +83,10 @@ def test_the_marks():
     easier = proof(0)
     easier.players[0].changes = [1] * 60 + [0] * 940
     assert not easier.fair
+    lazy = proof(0)
+    lazy.one_way[0].changes = [1] * 10 + [0] * 90
+    assert lazy.closed
+    lazy.one_way[0].changes = [1] * 11 + [
+        0
+    ] * 89  # more than ten points on top for a player who only strikes heavy blows
+    assert not lazy.closed and lazy.fair

@@ -12,7 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from .lab import PLACES, Job, fights, loop, strokes, style
-from .odds import HONEST
+from .odds import HONEST, ONE_WAY
 from .search import HARD, search
 
 # "No trick wins everything", says the game's own description of its fight, and its own mark for a player with one trick is
@@ -21,7 +21,7 @@ from .search import HARD, search
 NEW = "start"
 MOST_WINS = 0.35
 KEEP = 0.05  # all honest players together: the whole 95% range of the change stays within five points, up or down
-KEEP_EACH = 0.10  # no honest player's own win rate falls by more
+KEEP_EACH = 0.10  # no honest player's own win rate falls by more, and no player with one way to fight wins more than that on top
 PACE = 0.20  # honest fights take a fifth longer or shorter at most
 
 
@@ -29,7 +29,7 @@ PACE = 0.20  # honest fights take a fifth longer or shorter at most
 class Effort:
     """How much is fought for a proof."""
 
-    trick: int = 40  # fresh fights at each hard place, for every trick
+    trick: int = 40  # fresh fights at each hard place, for every trick and for every player with one way to fight
     search: int = 4000  # fights the new search may use
     honest: int = 40  # fights at each place, for every honest player
     replay: int = 6  # of those, how many are fought again with the same buttons under the new rules
@@ -65,7 +65,7 @@ class Record:
 
 @dataclass
 class Player:
-    """One honest player, the same fights under both rules."""
+    """One of the game's own players, the same fights under both rules."""
 
     name: str
     meant: float
@@ -85,6 +85,7 @@ class Proof:
     after: list[Record]
     found: list[Record]
     looked: int
+    one_way: list[Player]
     players: list[Player]
     replayed: int
     touched: int
@@ -110,7 +111,7 @@ class Proof:
     def questions(self) -> list[tuple[str, bool, str]]:
         old, best, (mean, low, high) = max(self.after, key=lambda r: (r.floor, r.rate)), self.best, self.change
         was = max(self.before, key=lambda r: (r.floor, r.rate))
-        down = min(self.players, key=lambda p: p.change)
+        up, down = max(self.one_way, key=lambda p: p.change), min(self.players, key=lambda p: p.change)
         pace = max(self.players, key=lambda p: abs(p.seconds_now / p.seconds_meant - 1))
         points = lambda x: f"{100 * x:+.1f}"  # noqa: E731
         return [
@@ -123,6 +124,11 @@ class Proof:
                 "No other trick takes their place",
                 best.floor <= MOST_WINS,
                 f"{self.looked} fights of new searching: the best trick is stopped at the {best.stopper}, where it wins {best.floor:.0%}, and wins {best.rate:.0%} of all hard fights",
+            ),
+            (
+                "Players with one way to fight gain nothing by it",
+                up.change <= KEEP_EACH,
+                f"the most is {points(up.change)} points at the hard places, for the {up.name}, who {ONE_WAY[up.name]}",
             ),
             (
                 "Honest players win as often as they should",
@@ -150,12 +156,12 @@ class Proof:
     @property
     def closed(self) -> bool:
         """The hole is closed."""
-        return all(ok for _, ok, _ in self.questions()[:2])
+        return all(ok for _, ok, _ in self.questions()[:3])
 
     @property
     def fair(self) -> bool:
         """The mend did no harm."""
-        return all(ok for _, ok, _ in self.questions()[2:])
+        return all(ok for _, ok, _ in self.questions()[3:])
 
     @property
     def holds(self) -> bool:
@@ -163,7 +169,7 @@ class Proof:
 
     def plain(self) -> dict:
         data = asdict(self)
-        for p in data["players"]:
+        for p in data["one_way"] + data["players"]:
             p["changes"] = {"won": p["changes"].count(1), "lost": p["changes"].count(-1), "of": len(p["changes"])}
         return {
             "holds": self.holds,
@@ -198,15 +204,26 @@ def records(rules: Path, loops: list[list[dict]], seeds: tuple[int, ...], stats:
 
 
 @lru_cache(maxsize=64)
-def _honest(rules: Path, seeds: tuple[int, ...]) -> list[list[dict]]:
+def _fought(rules: Path, names: tuple[str, ...], places: tuple[str, ...], seeds: tuple[int, ...]) -> list[list[dict]]:
     """The same rules and the same seeds always give the same fights, so nobody has to fight them twice."""
-    return fights(rules, [Job(style(p), place, seeds) for p in HONEST for place in PLACES])
+    return fights(rules, [Job(style(p), place, seeds) for p in names for place in places])
 
 
 def honest(meant: Path, now: Path, seeds: tuple[int, ...]) -> list[Player]:
-    old, new = _honest(meant, seeds), _honest(now, seeds)
-    size, out = len(PLACES), []
-    for i, name in enumerate(HONEST):
+    return compare(meant, now, HONEST, PLACES, seeds)
+
+
+def one_way(meant: Path, now: Path, seeds: tuple[int, ...]) -> list[Player]:
+    return compare(meant, now, tuple(ONE_WAY), HARD, seeds)
+
+
+def compare(
+    meant: Path, now: Path, names: tuple[str, ...], places: tuple[str, ...], seeds: tuple[int, ...]
+) -> list[Player]:
+    """The same players in the same fights, under the rules as they are meant to be and as they are now."""
+    old, new = _fought(meant, names, places, seeds), _fought(now, names, places, seeds)
+    size, out = len(places), []
+    for i, name in enumerate(names):
         a = [r for row in old[i * size : (i + 1) * size] for r in row]
         b = [r for row in new[i * size : (i + 1) * size] for r in row]
         won = lambda r: r["end"] == "won"  # noqa: E731
@@ -272,6 +289,10 @@ def prove(
     used += looked + len(found) * len(HARD) * effort.trick
     say(f"new search: {max(r.floor for r in found):.0%} at the worst place")
 
+    single = one_way(meant, after, fresh("trick", effort.trick, salt + 600_000))
+    used += 2 * len(single) * len(HARD) * effort.trick
+    say("players with one way to fight: " + ", ".join(f"{p.name} {100 * p.change:+.1f}" for p in single))
+
     players = honest(meant, after, fresh("honest", effort.honest, salt))
     used += 2 * len(players) * len(PLACES) * effort.honest
     say("honest players: " + ", ".join(f"{p.name} {100 * p.change:+.1f}" for p in players))
@@ -283,7 +304,9 @@ def prove(
         same = same and still
         used += 2 * replayed
         say(f"replays: {touched} of {replayed} honest fights go another way")
-    return Proof(was, now, found, looked, players, replayed, touched, strokes(meant) == strokes(after), same, used)
+    return Proof(
+        was, now, found, looked, single, players, replayed, touched, strokes(meant) == strokes(after), same, used
+    )
 
 
 def words(proof: Proof) -> str:

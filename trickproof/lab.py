@@ -37,8 +37,13 @@ class Job:
     rules: Path | None = None  # another folder of rules than the one the call names
 
 
-def loop(steps: list[dict]) -> dict:
-    return {"loop": steps}
+# At this share of his health the player of a trick stops, backs off and drinks. The game's own players do it at the same
+# point. It takes no look at a foe: his own health and his three flasks are on the screen all the time.
+DRINKS = 0.45
+
+
+def loop(steps: list[dict], drinks: float = DRINKS) -> dict:
+    return {"loop": steps, "drinks": drinks}
 
 
 def style(name: str) -> dict:

@@ -18,8 +18,8 @@ from .agent import Mender, say_trick
 from .lab import WORLD
 from .mend import Mend, apply
 from .model import PRICES, Claude, Purse
-from .proof import MOST_WINS, REAL, fresh, prove, records, words
-from .search import search
+from .proof import MOST_WINS, REAL, Record, fresh, prove, records, words
+from .search import search, shape
 from .tuner import Tuner
 
 
@@ -31,11 +31,18 @@ def mender(args):
     return Mender(Claude(args.mender, Purse(args.most)))
 
 
+def different(seen: list[Record]) -> list[Record]:
+    """The best first, and of each kind of trick only the best."""
+    best = {}
+    for r in sorted(seen, key=lambda r: (-r.floor, -r.rate)):
+        best.setdefault(shape(r.steps), r)
+    return list(best.values())
+
+
 def find(rules: Path, most: int, seed: int = 1) -> list[list[dict]]:
     """Searches, and keeps the tricks that win everything on fights they haven't been chosen by."""
     pool, used = search(rules, most=most, seed=seed, stats="start", say=print)
-    seen = records(rules, [t.steps for t in pool[:6]], fresh("trick", 40, seed))
-    seen.sort(key=lambda r: (-r.floor, -r.rate))
+    seen = different(records(rules, [t.steps for t in pool[:10]], fresh("trick", 40, seed)))
     print(f"{used} fights of searching. The best, on fresh fights:")
     for r in seen[:3]:
         print(

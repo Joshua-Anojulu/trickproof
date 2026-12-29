@@ -2,9 +2,10 @@
 
 import pytest
 
-from trickproof.lab import WORLD
+from trickproof.lab import WORLD, Job, fights, loop, style, won
 from trickproof.mend import Edit, Mend, apply
-from trickproof.proof import SMALL, fresh, honest, prove, records, words
+from trickproof.proof import KEEP_EACH, MOST_WINS, NEW, SMALL, fresh, honest, one_way, prove, records, words
+from trickproof.search import HARD
 
 
 @pytest.fixture(scope="module")
@@ -29,6 +30,32 @@ def test_the_mend_closes_the_real_hole(mended):
 def test_changing_nothing_proves_nothing(roll_and_heavy):
     proof = prove(WORLD, WORLD, [roll_and_heavy], effort=SMALL)
     assert not proof.closed and proof.fair and proof.touched == 0
+
+
+def test_a_mend_that_only_holds_against_players_who_never_drink(roll_and_heavy):
+    """The first version of this proof let the tricks fight without their flasks, and this mend passed it twice."""
+    debt = apply(
+        Mend((Edit("rules.js", "hero.stamina = Math.max(0, hero.stamina - n);", "hero.stamina = hero.stamina - n;"),))
+    )
+    steps = [
+        {"way": "in", "run": False, "button": "roll", "every": 27, "ticks": 38, "guard": False},
+        {"way": "right", "run": False, "button": "heavy", "every": 20, "ticks": 40, "guard": False},
+    ]
+    seeds = fresh("trick", 12, 5)
+    dry = fights(debt, [Job(loop(steps, drinks=0), place, seeds, stats=NEW) for place in HARD])
+    (record,) = records(debt, [steps], seeds)
+    assert min(won(rows) for rows in dry) <= MOST_WINS < record.floor
+
+
+def test_players_with_one_way_to_fight_can_drink():
+    """In the game's own check the spinner's flask never got its turn, so he never beat the king and looked harmless."""
+    (rows,) = fights(WORLD, [Job(style("spinner"), "king", fresh("trick", 8, 6), keep="books")])
+    assert sum(r["books"]["healed"] for r in rows) > 0 and won(rows) > 0.5
+
+
+def test_a_gift_to_players_with_one_way_to_fight_is_noticed(base):
+    stronger = apply(Mend((Edit("fight.js", "balance: 22, cost: 50,", "balance: 22, cost: 5,"),)), base)
+    assert max(p.change for p in one_way(base, stronger, fresh("trick", 6, 7))) > KEEP_EACH
 
 
 def test_stronger_foes_are_no_mend(base):

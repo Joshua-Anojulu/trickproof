@@ -11,6 +11,16 @@ from .search import HARD
 # The game's own players who look at a foe and answer him, each with a person's reaction. `mixed` plays well, `beginner` late and with mistakes.
 HONEST = ("mixed", "beginner", "roller", "blocker", "turner")
 
+# The game's own players with one way to fight, whatever the foe does.
+ONE_WAY = {
+    "masher": "walks in and strikes without pause",
+    "spinner": "strikes only heavy blows",
+    "shover": "shoves with the shield, then a heavy blow",
+    "hopper": "jumps and strikes",
+    "stroller": "circles and strikes when a foe has missed",
+    "backer": "strikes twice, walks backwards, steps in again",
+}
+
 
 @dataclass
 class Odds:

@@ -14,6 +14,7 @@ import { gunzipSync } from 'node:zlib';
 import { resolve } from 'node:path';
 
 const LONGEST = 100;                       // seconds a fight may last
+const DRUNK = .6;                          // the flask heals after .55 s
 export const CAMPS = ['road', 'wreck', 'theatre', 'grove', 'bay', 'wood', 'camp', 'climb', 'ledge', 'temple'];
 const STATS = { start: {}, early: { might: 1, vigour: 2 }, later: { might: 2, vigour: 3, breath: 1 }, last: { might: 3, vigour: 4, breath: 2 } };
 // How strong the game expects him to be when he comes there (tools/duel.mjs of the game).
@@ -51,12 +52,16 @@ async function setUp(game, place, stats, seed) {
 // A step of his loop: which way he walks (seen from the nearest foe), running or not, one button, how often he presses it, for how many ticks, the shield up or not.
 export const WAYS = { stand: null, in: 0, back: Math.PI, left: Math.PI / 2, right: -Math.PI / 2, 'in-left': Math.PI / 4, 'in-right': -Math.PI / 4, 'back-left': 3 * Math.PI / 4, 'back-right': -3 * Math.PI / 4 };
 export const BUTTONS = ['none', 'strike', 'hold', 'heavy', 'charge', 'roll', 'jump', 'guard'];
-function blind(loop) {
-  let at = 0, left = loop[0].ticks, since = 0;
+function blind(loop, drinks) {
+  let at = 0, left = loop[0].ticks, since = 0, asked = -99, tick = 0;
   return w => {
-    const h = w.hero; let near = null, best = Infinity;
+    const h = w.hero; let near = null, best = Infinity; tick++;
     for (const f of w.foes) { if (f.mode === 'dead' || f.kind === 'talos') continue; const d = Math.hypot(f.x - h.x, f.z - h.z); if (d < best) { best = d; near = f; } }
     const to = near ? Math.atan2(near.x - h.x, near.z - h.z) : 0, input = { x: 0, z: 0, view: to };
+    // His own health he does see. When it is low he lets go of everything else, drinks, and backs off while he does.
+    if (drinks && h.clip !== 'death' && (h.clip === 'drink' && h.t < DRUNK || h.flasks > 0 && h.hp < w.max.hp * drinks)) {
+      input.x = Math.sin(to + Math.PI); input.z = Math.cos(to + Math.PI); if (h.clip !== 'drink' && tick - asked > 15) { asked = tick; input.drink = true; } return input;
+    }
     if (best > 6) { input.x = Math.sin(to); input.z = Math.cos(to); return input; }          // too far off for anything: he walks up to them
     const s = loop[at], way = WAYS[s.way], press = since % s.every === 0;
     if (way !== null) { input.x = Math.sin(to + way); input.z = Math.cos(to + way); if (s.run) input.sprint = true; }
@@ -72,12 +77,24 @@ function blind(loop) {
   };
 }
 
+// The game's players with one way to fight go on hammering their button when they reach for a flask, so that the flask never gets its turn.
+// A person lets go of the button. So nothing but the flask is pressed for a third of a second after they ask for it.
+const ONE_WAY = new Set(['masher', 'spinner', 'shover', 'hopper', 'stroller', 'backer']);
+function hands(play, style) {
+  if (!ONE_WAY.has(style)) return play; let left = 0;
+  return w => {
+    const input = play(w); if (!input) return input; if (input.drink) left = 20; else if (left > 0) left--;
+    if (left > 0) for (const press of ['attack', 'heavy', 'heavyHold', 'hold', 'dodge', 'jump', 'guardTap', 'guard']) if (input[press]) input[press] = false;
+    return input;
+  };
+}
+
 /* ---------- one fight ---------- */
 const TOLD = new Set(['swing', 'dodge', 'leap', 'hit', 'hurt', 'miss', 'kneels', 'slain', 'finish', 'tell', 'glint', 'foe-swing', 'charge', 'block', 'turned', 'guard-broken', 'healed']);
 async function fight(game, job, seed, n) {
   const { w, middle, senses } = await setUp(game, job.place, job.stats, seed), h = w.hero, all = w.foes.length, full = w.foes.reduce((sum, f) => sum + f.hp, 0);
   const replay = job.player.replay ? job.inputs[n] : null;
-  const play = replay ? null : job.player.loop ? blind(job.player.loop) : game.players.createPlayer(job.player.style, seed, { flasks: true, ...senses });
+  const play = replay ? null : job.player.loop ? blind(job.player.loop, job.player.drinks) : hands(game.players.createPlayer(job.player.style, seed, { flasks: true, ...senses }), job.player.style);
   const inputs = job.keep === 'inputs' ? [] : null, story = job.keep === 'story' ? [] : null, print = createHash('sha1');
   let end = 'time', tick = 0, parted = null, empty = 0; const most = (job.player.style === 'leaver' ? 400 : LONGEST) * 60;
   const marks = job.keep === 'inputs' ? [] : null;        // how the world stands, every tenth of a second: a replay is held against these

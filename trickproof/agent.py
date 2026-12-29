@@ -11,11 +11,11 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .lab import CAMPS, PLACES, Job, LabError, fights, loop, strokes, style
+from .lab import CAMPS, DRINKS, PLACES, Job, LabError, fights, loop, strokes, style
 from .mend import MAY_CHANGE, MOST_EDITS, Edit, Mend, Refused, apply
 from .model import Broke, Model
-from .odds import HONEST
-from .proof import KEEP, MOST_WINS, NEW, fresh, honest, records
+from .odds import HONEST, ONE_WAY
+from .proof import KEEP, KEEP_EACH, MOST_WINS, NEW, fresh, honest, one_way, records
 from .search import HARD, search
 
 TURNS, TRIES = 40, 8
@@ -23,15 +23,17 @@ MOST_LETTERS = 14_000  # in one look
 
 SYSTEM = f"""You mend the rules of a fight in an action game. The hero fights shades, archers and bronze-shields with a sword and a shield. The fight is meant to be won by looking: a foe draws back, a flash comes, and the player blocks, turns, jumps, rolls or steps aside, each at the right moment and paid with stamina.
 
-A search found tricks: loops of buttons that never look at what a foe is doing and win everything all the same, at every one of the five hard places, even for a new hero without upgrades. So the rules have a hole. Find it, understand it and mend it.
+A search found tricks: loops of buttons that never look at what a foe is doing and win everything all the same, at every one of the five hard places, even for a new hero without upgrades. The only thing their player looks at is his own health: when it is low he lets go of everything, backs off and drinks one of his three flasks. So the rules have a hole. Find it, understand it and mend it.
 
 What a good mend is:
 - It closes the hole itself, not only the one loop you were shown. After you hand it in, a new search looks for another trick for as long as the first one did.
 - Every trick must fail somewhere: at one of the five hard places at least it may win no more than {MOST_WINS:.0%} of its fights.
+- The game has players with one way to fight: {"; ".join(f"the {name} {what}" for name, what in ONE_WAY.items())}. Nobody of them may win {100 * KEEP_EACH:.0f} points more at the hard places than the designer means him to.
 - People who look at their foes play the same game as before. Five honest players are measured. All together they must win as often as the designer means them to, within {100 * KEEP:.0f} points. Making every foe stronger is therefore no mend.
 - The three strokes and the plain heavy blow have the timing, the damage and the reach that the designer means them to have.
 - It is small: {MOST_EDITS} edits at most, in {", ".join(MAY_CHANGE)}. The smallest change of the rule that is wrong beats many small corrections elsewhere.
 - It is a rule that a player can understand. Don't look for these particular loops, places or seeds in the code.
+- A hole can have more than one side. If a mend stops the tricks you were shown and the short search finds another, keep what was right about it and ask what carries the new one.
 
 How to find it:
 - Ask what should have stopped the trick, and why it doesn't: stamina that runs out, wounds that add up, foes who get their blows through. Keep the books of the trick and of an honest player, and look for the line that can't be right.
@@ -93,16 +95,19 @@ TOOLS = [
     ),
     _tool(
         "books",
-        "Keeps the books of six fights, by the minute: stamina spent and got back, health lost and got back, how long nothing could hurt him, his blows, and what the foes do. who: 'trick 1' and so on, or an honest player. Compare the two.",
+        "Keeps the books of six fights, by the minute: stamina spent and got back, health lost and got back, how long nothing could hurt him, his blows, and what the foes do. who: 'trick 1' and so on, an honest player, or one with one way to fight. Compare them.",
         {
-            "who": {"type": "string", "description": "trick 1, trick 2, …, or " + ", ".join(HONEST)},
+            "who": {
+                "type": "string",
+                "description": "trick 1, trick 2, …, or " + ", ".join((*HONEST, *ONE_WAY)),
+            },
             "place": {"type": "string", "enum": list(HARD)},
         },
         ["who", "place"],
     ),
     _tool(
         "try_mend",
-        "Tries a mend: how the known tricks do under it, what a short search for a new trick finds, and how the honest players do.",
+        "Tries a mend: how the known tricks do under it, what a short search for a new trick finds, and how the honest players and those with one way to fight do.",
         {"edits": _EDITS, "why": _WHY},
         ["edits", "why"],
     ),
@@ -233,7 +238,7 @@ class Mender:
         now = records(self.rules, self.tricks, seeds)
         self.work.fights += len(self.tricks) * len(HARD) * len(seeds)
         parts = [
-            "The tricks, 60 ticks to a second. Each loop starts again when it ends. Directions are seen from the nearest foe: in is towards him, right is round him.\n"
+            f"The tricks, 60 ticks to a second. Each loop starts again when it ends. Directions are seen from the nearest foe: in is towards him, right is round him. Below {DRINKS:.0%} of his health the player lets go of everything, backs off and drinks, as long as he has a flask left.\n"
         ]
         for i, (steps, r) in enumerate(zip(self.tricks, now, strict=True), 1):
             parts.append(
@@ -255,6 +260,10 @@ class Mender:
     def _honest(self, rules: Path, n: int):
         self.work.fights += 2 * n * len(HONEST) * len(PLACES)
         return honest(self.meant, rules, fresh("honest", n, self.salt + 700_000))
+
+    def _one_way(self, rules: Path):
+        self.work.fights += 2 * 6 * len(ONE_WAY) * len(HARD)
+        return one_way(self.meant, rules, fresh("trick", 6, self.salt + 720_000))
 
     def _do(self, name: str, given: dict) -> tuple[str, bool]:
         """The answer of a tool, and whether something was wrong with the request."""
@@ -316,10 +325,10 @@ class Mender:
         number = re.fullmatch(r"(?:trick )?(\d+)", who)
         if number and 1 <= int(number[1]) <= len(self.tricks):
             player, stats = loop(self.tricks[int(number[1]) - 1]), NEW
-        elif who in HONEST:
+        elif who in (*HONEST, *ONE_WAY):
             player, stats = style(who), None
         else:
-            raise ValueError(f"who: trick 1 to trick {len(self.tricks)}, or {', '.join(HONEST)}")
+            raise ValueError(f"who: trick 1 to trick {len(self.tricks)}, or {', '.join((*HONEST, *ONE_WAY))}")
         (rows,) = fights(
             self.rules, [Job(player, place, fresh("trick", 6, self.salt + 810_000), stats=stats, keep="books")]
         )
@@ -335,7 +344,7 @@ class Mender:
         now = records(there, self.tricks, fresh("trick", 6, self.salt + 700_000 + self.work.tries))
         for i, r in enumerate(now, 1):
             say.append(f"Trick {i} now wins {', '.join(f'{n / r.each:.0%} at the {p}' for p, n in r.wins.items())}.")
-        pool, used = search(there, most=300, seed=self.salt * 100 + self.work.tries, stats=NEW, start=self.tricks)
+        pool, used = search(there, most=600, seed=self.salt * 100 + self.work.tries, stats=NEW, start=self.tricks)
         (new,) = records(there, [pool[0].steps], fresh("trick", 6, self.salt + 750_000 + self.work.tries))
         say.append(
             f"A short search ({used} fights): its best loop wins {', '.join(f'{n / new.each:.0%} at the {p}' for p, n in new.wins.items())}:\n{say_trick(new.steps)}"
@@ -347,10 +356,16 @@ class Mender:
             + ", ".join(f"{p.name} {p.meant:.0%} and {p.now:.0%}" for p in players)
             + ". (33 fights each, so a few points can be chance.)"
         )
-        worst = max([*now, new], key=lambda r: (r.floor, r.rate))
-        together = sum(p.change for p in players) / len(players)
+        single = self._one_way(there)
         say.append(
-            f"In short: the best trick wins {worst.floor:.0%} at the place that stops it best (it may be {MOST_WINS:.0%}), honest players all together {100 * together:+.1f} points. {self.most_tries - self.work.tries} tries left."
+            "Players with one way to fight at the hard places, meant and now: "
+            + ", ".join(f"{p.name} {p.meant:.0%} and {p.now:.0%}" for p in single)
+            + f". ({len(single[0].changes)} fights each.)"
+        )
+        worst = max([*now, new], key=lambda r: (r.floor, r.rate))
+        together, up = sum(p.change for p in players) / len(players), max(single, key=lambda p: p.change)
+        say.append(
+            f"In short: the best trick wins {worst.floor:.0%} at the place that stops it best (it may be {MOST_WINS:.0%}), honest players all together {100 * together:+.1f} points, and of those with one way to fight the {up.name} gains most, {100 * up.change:+.0f} points ({100 * KEEP_EACH:+.0f} at most). {self.most_tries - self.work.tries} tries left."
         )
         return "\n".join(say)
 
