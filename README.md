@@ -12,7 +12,7 @@ Run at a foe and hammer two buttons in turns, roll and heavy blow, without ever 
 
 The reason is one line. Every move costs stamina, but each move only asks whether there is any left, and the price was cut off at zero. So a hero who is out of breath still rolls out of every blow and still strikes with full force, for free. Making the moves dearer changes nothing.
 
-Three ways to mend it, tried by hand and held against the proof:
+Three ways to mend it, worked out without the agent and held against the proof:
 
 | What changes | The known trick, at the place that stops it best | The best trick after 3,000 more fights of searching | Honest players | Does it hold? |
 |---|---|---|---|---|
@@ -22,6 +22,8 @@ Three ways to mend it, tried by hand and held against the proof:
 | Every move needs its full price | 0% | 17% | 1.4 points fewer wins (beginners 4.5) | yes |
 
 The first mend is why the proof exists. It kills the known trick and doesn't cost one honest player one win, so it looks perfect. But rolling is still free, and the search found within three minutes that rolling in and striking lightly wins 84% of the hard fights instead.
+
+The number to watch in the second one is the beginner's. Over 440 fights he lost 5.2 points. An earlier and smaller proof with 176 fights said 13.6, which is over the mark of ten.
 
 ## How it works
 
