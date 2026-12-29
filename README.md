@@ -55,9 +55,9 @@ A mend counts when the proof holds twice, on different fights.
 | Every hit gives him health | no | mended | mended | mended |
 | Cost | nothing | $0.21 | $0.15 | $1.01 |
 
-- **The books** are what the first round taught me. The small model saw what a trick does and not what it costs. So the agent got a tool that adds up a fight: stamina spent and got back, health lost and got back, how long nothing could hurt him. The plain program learned something too, to switch a number off. That did not help it: of the first three games of its second practice it mended none.
+- **The books** come from the first round. The small model saw what a trick does and not what it costs. So the agent got a tool that adds up a fight: stamina spent and got back, health lost and got back, how long nothing could hurt him. The plain program learned something too, to switch a number off. That did not help it: of the first three games of its second practice it mended none.
 - **It finds the cause.** Sonnet set the damage of the shades back to 1.4, 1.5 and 1.6 times, which are the game's own numbers, and the stamina to 45 a second, where the game has 46. It had never seen either. In three of the four games one try was enough.
-- **The limit was mine.** Sonnet's first go at game one was cut off at 31 cents, because the program set too much aside for the next answer. With more room it took 40 cents.
+- **The limit was too careful.** Sonnet's first go at game one was cut off at 31 cents, because the program set too much aside for the next answer. With more room it took 40 cents.
 - **The proof earns its place.** In one game Haiku found the hole and closed it, and then also "repaired" the stamina that may go below zero. That opened the hole which the real game has. The proof said no.
 
 Every talk is in `runs/`, in order, and `uv run python -m trickproof sum` adds them up.
