@@ -1,0 +1,112 @@
+{
+ "what": "His breath comes back at 130 a second instead of 46.",
+ "edits": [
+  {
+   "file": "rules.js",
+   "find": "GUARD.refill : 46) * STEP",
+   "replace": "GUARD.refill : 130) * STEP"
+  }
+ ],
+ "tricks": [
+  [
+   {
+    "way": "in",
+    "run": false,
+    "button": "roll",
+    "every": 60,
+    "ticks": 28,
+    "guard": false
+   },
+   {
+    "way": "back-left",
+    "run": true,
+    "button": "guard",
+    "every": 10,
+    "ticks": 6,
+    "guard": false
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "roll",
+    "every": 60,
+    "ticks": 28,
+    "guard": false
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "heavy",
+    "every": 60,
+    "ticks": 34,
+    "guard": false
+   }
+  ],
+  [
+   {
+    "way": "in",
+    "run": false,
+    "button": "roll",
+    "every": 18,
+    "ticks": 28,
+    "guard": false
+   },
+   {
+    "way": "back-left",
+    "run": true,
+    "button": "guard",
+    "every": 10,
+    "ticks": 6,
+    "guard": false
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "heavy",
+    "every": 60,
+    "ticks": 40,
+    "guard": false
+   }
+  ],
+  [
+   {
+    "way": "in",
+    "run": false,
+    "button": "roll",
+    "every": 60,
+    "ticks": 28,
+    "guard": false
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "roll",
+    "every": 60,
+    "ticks": 28,
+    "guard": false
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "heavy",
+    "every": 60,
+    "ticks": 34,
+    "guard": false
+   }
+  ]
+ ],
+ "strength": [
+  {
+   "worst place": 0.85,
+   "all hard places": 0.95
+  },
+  {
+   "worst place": 0.8,
+   "all hard places": 0.915
+  },
+  {
+   "worst place": 0.675,
+   "all hard places": 0.905
+  }
+ ]
+}

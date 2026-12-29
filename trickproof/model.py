@@ -1,0 +1,124 @@
+"""The only place that talks to a model. It counts every cent and stops before the limit, not after it."""
+
+from __future__ import annotations
+
+import json
+import os
+import urllib.request
+from dataclasses import dataclass, field
+from typing import Any, Protocol
+
+#: Dollars for a million tokens in and out, and what a token read from the cache costs next to a new one.
+#: platform.claude.com/docs/en/about-claude/pricing and /build-with-claude/prompt-caching, read on 29 December 2026.
+PRICES = {
+    "claude-haiku-5-5": (0.10, 0.50, 0.10),
+    "claude-sonnet-5-6": (2.00, 10.00, 0.05),
+    "claude-opus-5-6": (4.00, 20.00, 0.05),
+}
+WRITING = 1.25  # a token put into the cache for five minutes
+MOST_WORDS = 12_000  # tokens in one answer at most, thinking included
+
+
+class Broke(Exception):
+    """The next question could cost more than what is left."""
+
+
+@dataclass
+class Purse:
+    most: float
+    spent: float = 0.0
+    asked: int = 0
+
+    def allow(self, worst: float) -> None:
+        if self.spent + worst > self.most:
+            raise Broke(f"${self.spent:.2f} of ${self.most:.2f} spent, and the next answer could cost ${worst:.2f}")
+
+    def pay(self, cost: float) -> None:
+        self.spent += cost
+        self.asked += 1
+
+
+@dataclass
+class Reply:
+    """What the model wants: some words, and tools to use."""
+
+    content: Any  # goes back to the model as it came
+    calls: list[dict] = field(default_factory=list)  # {"id", "name", "input"}
+    text: str = ""
+    cost: float = 0.0
+
+
+class Model(Protocol):
+    name: str
+
+    def ask(self, system: str, turns: list[dict], tools: list[dict]) -> Reply: ...
+
+
+def cost(model: str, new: int, written: int, read: int, out: int) -> float:
+    price_in, price_out, cached = PRICES[model]
+    return (price_in * (new + WRITING * written + cached * read) + price_out * out) / 1e6
+
+
+def _note_from_github() -> str:
+    """GitHub vouches for this repository, so no key has to be kept anywhere."""
+    address = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=https://api.anthropic.com"
+    request = urllib.request.Request(
+        address, headers={"Authorization": f"Bearer {os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']}"}
+    )
+    with urllib.request.urlopen(request, timeout=30) as answer:
+        return json.load(answer)["value"]
+
+
+def _client():
+    import anthropic
+    from anthropic.lib.credentials import WorkloadIdentityCredentials
+
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        return anthropic.Anthropic(max_retries=6)
+    if not os.environ.get("ANTHROPIC_FEDERATION_RULE_ID"):
+        raise SystemExit(
+            "This needs ANTHROPIC_API_KEY, or a GitHub job that Claude trusts (.github/workflows/run.yml)."
+        )
+    signed = WorkloadIdentityCredentials(
+        identity_token_provider=_note_from_github,
+        federation_rule_id=os.environ["ANTHROPIC_FEDERATION_RULE_ID"],
+        organization_id=os.environ["ANTHROPIC_ORGANIZATION_ID"],
+        service_account_id=os.environ.get("ANTHROPIC_SERVICE_ACCOUNT_ID") or None,
+        workspace_id=os.environ.get("ANTHROPIC_WORKSPACE_ID") or None,
+    )
+    return anthropic.Anthropic(credentials=signed, max_retries=6)
+
+
+def letters(thing: Any) -> int:
+    return len(json.dumps(thing, default=lambda o: o.model_dump() if hasattr(o, "model_dump") else str(o)))
+
+
+class Claude:
+    def __init__(self, name: str, purse: Purse, client: Any = None):
+        self.name, self.purse, self.client = name, purse, client or _client()
+
+    def ask(self, system: str, turns: list[dict], tools: list[dict]) -> Reply:
+        size = (len(system) + letters(turns) + letters(tools)) // 2  # no text here comes near two letters a token
+        self.purse.allow(cost(self.name, 0, size, 0, MOST_WORDS))
+        paid = cost(self.name, 0, size, 0, MOST_WORDS)  # if the line drops, the worst case counts
+        try:
+            answer = self.client.messages.create(
+                model=self.name,
+                max_tokens=MOST_WORDS,
+                system=system,
+                messages=turns,
+                tools=tools,
+                cache_control={"type": "ephemeral"},
+            )
+            use = answer.usage
+            paid = cost(
+                self.name,
+                use.input_tokens,
+                use.cache_creation_input_tokens or 0,
+                use.cache_read_input_tokens or 0,
+                use.output_tokens,
+            )
+        finally:
+            self.purse.pay(paid)
+        calls = [{"id": b.id, "name": b.name, "input": b.input} for b in answer.content if b.type == "tool_use"]
+        return Reply(answer.content, calls, "".join(b.text for b in answer.content if b.type == "text"), paid)

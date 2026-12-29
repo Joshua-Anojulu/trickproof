@@ -1,0 +1,48 @@
+"""Runs the mended rules in a locked room: no network, a disk that can't be written to, no other programs in sight, no keys."""
+
+from __future__ import annotations
+
+import os
+import shutil
+import signal
+import subprocess
+from functools import cache
+
+ROOM = ["unshare", "--map-root-user", "--net", "--mount", "--pid", "--fork", "--kill-child", "--mount-proc"]
+LOCK = 'mount -t tmpfs none /tmp && mount -o remount,bind,ro / && cd /tmp && exec "$@"'
+
+
+class NoRoom(RuntimeError):
+    """This computer can't lock the rules in, so they don't run here."""
+
+
+@cache
+def _check() -> str:
+    node = shutil.which("node")
+    if not node:
+        raise NoRoom("Node is missing. The rules of the game are JavaScript.")
+    tried = subprocess.run([*ROOM, "sh", "-c", LOCK, "sh", "touch", "/etc/written"], capture_output=True, text=True)
+    if "Read-only" not in tried.stderr:
+        raise NoRoom(f"The rules don't run here, because they can't be locked in: {tried.stderr.strip()}")
+    return os.path.realpath(node)
+
+
+def run(script: str, *args: str, given: str = "", seconds: float = 600) -> subprocess.CompletedProcess[str]:
+    """`node script args` in the room. Raises subprocess.TimeoutExpired when it takes too long."""
+    command = [*ROOM, "sh", "-c", LOCK, "sh", _check(), script, *args]
+    process = subprocess.Popen(
+        command,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        encoding="utf-8",
+        env={"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8"},
+        start_new_session=True,
+    )
+    try:
+        out, trouble = process.communicate(given, timeout=seconds)
+    except subprocess.TimeoutExpired:
+        os.killpg(process.pid, signal.SIGKILL)
+        process.communicate()
+        raise
+    return subprocess.CompletedProcess(command, process.returncode, out, trouble)

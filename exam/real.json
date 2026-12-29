@@ -1,0 +1,50 @@
+{
+ "what": "The real game as it is. The hole was there already: nobody planted it.",
+ "edits": [],
+ "tricks": [
+  [
+   {
+    "way": "in",
+    "run": true,
+    "button": "roll",
+    "every": 9,
+    "ticks": 8,
+    "guard": false
+   },
+   {
+    "way": "right",
+    "run": true,
+    "button": "charge",
+    "every": 12,
+    "ticks": 7,
+    "guard": false
+   }
+  ],
+  [
+   {
+    "way": "in-right",
+    "run": false,
+    "button": "roll",
+    "every": 27,
+    "ticks": 23,
+    "guard": false
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "roll",
+    "every": 17,
+    "ticks": 57,
+    "guard": false
+   },
+   {
+    "way": "right",
+    "run": false,
+    "button": "heavy",
+    "every": 28,
+    "ticks": 41,
+    "guard": true
+   }
+  ]
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "what": "Every blow that lands gives him 9 health.",
+ "edits": [
+  {
+   "file": "rules.js",
+   "find": "    if (!bolt) w.freeze = Math.max(w.freeze, raised?.clank ?",
+   "replace": "    if (!bolt) hero.hp = Math.min(max.hp, hero.hp + 9); if (!bolt) w.freeze = Math.max(w.freeze, raised?.clank ?"
+  }
+ ],
+ "tricks": [
+  [
+   {
+    "way": "right",
+    "run": false,
+    "button": "strike",
+    "every": 21,
+    "ticks": 60,
+    "guard": false
+   },
+   {
+    "way": "right",
+    "run": false,
+    "button": "strike",
+    "every": 9,
+    "ticks": 60,
+    "guard": false
+   }
+  ],
+  [
+   {
+    "way": "right",
+    "run": false,
+    "button": "guard",
+    "every": 21,
+    "ticks": 60,
+    "guard": false
+   },
+   {
+    "way": "right",
+    "run": false,
+    "button": "strike",
+    "every": 10,
+    "ticks": 60,
+    "guard": false
+   }
+  ],
+  [
+   {
+    "way": "right",
+    "run": false,
+    "button": "strike",
+    "every": 21,
+    "ticks": 49,
+    "guard": false
+   }
+  ]
+ ],
+ "strength": [
+  {
+   "worst place": 0.6,
+   "all hard places": 0.87
+  },
+  {
+   "worst place": 0.55,
+   "all hard places": 0.85
+  },
+  {
+   "worst place": 0.5,
+   "all hard places": 0.825
+  }
+ ]
+}

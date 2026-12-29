@@ -1,0 +1,10 @@
+{
+  "why": "A hero without stamina could still do everything: each move only asks whether there is any left, and what it costs was cut off at nothing. Now he goes into debt, down to -30, and has to get his breath back before he can move again.",
+  "edits": [
+    {
+      "file": "rules.js",
+      "find": "const spend = n => { hero.stamina = Math.max(0, hero.stamina - n);",
+      "replace": "const spend = n => { hero.stamina = Math.max(-30, hero.stamina - n);"
+    }
+  ]
+}

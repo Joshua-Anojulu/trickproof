@@ -1,0 +1,36 @@
+{
+ "what": "Nothing can hurt him while he strikes a heavy blow.",
+ "edits": [
+  {
+   "file": "rules.js",
+   "find": "spend(move.cost); go(name, at); say('swing', { move: name });",
+   "replace": "spend(move.cost); go(name, at); if (heavy) h.safe = Math.max(h.safe, move.time); say('swing', { move: name });"
+  }
+ ],
+ "tricks": [
+  [
+   {
+    "way": "right",
+    "run": false,
+    "button": "guard",
+    "every": 300,
+    "ticks": 60,
+    "guard": false
+   },
+   {
+    "way": "left",
+    "run": false,
+    "button": "heavy",
+    "every": 30,
+    "ticks": 33,
+    "guard": false
+   }
+  ]
+ ],
+ "strength": [
+  {
+   "worst place": 1.0,
+   "all hard places": 1.0
+  }
+ ]
+}

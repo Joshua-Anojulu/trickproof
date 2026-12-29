@@ -1,0 +1,52 @@
+name: run
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: What to do
+        type: choice
+        options: [exam practice, exam secret, mend]
+        default: exam practice
+      mender:
+        description: Who mends
+        type: choice
+        options: [claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6, tuner]
+        default: claude-sonnet-5-6
+      most:
+        description: Stop before this many dollars are spent
+        default: "1.00"
+permissions: {}
+concurrency:
+  group: run
+jobs:
+  mend:
+    name: Let it mend
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      contents: read
+      id-token: write # lets GitHub vouch for this repo, so Claude needs no key
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: uv sync --locked
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 # so that trickproof/room.py may lock itself in
+      - env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          WHAT: ${{ inputs.what }}
+          MENDER: ${{ inputs.mender }}
+          MOST: ${{ inputs.most }}
+        run: uv run python -m trickproof $WHAT --with "$MENDER" --most "$MOST" # WHAT is one of three fixed choices
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: runs
+          path: runs/

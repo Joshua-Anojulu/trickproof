@@ -1,0 +1,21 @@
+[project]
+name = "trickproof"
+version = "0.1.0"
+description = "Finds a cheap trick that wins a whole game, mends the rule behind it, and proves that honest players keep their odds."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["anthropic>=2.25.0"]
+
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.14"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["E501"]  # the formatter keeps code short, and prompts are easier to read on one line
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
