@@ -17,7 +17,7 @@ on:
         default: "0.10"
 permissions: {}
 concurrency:
-  group: run
+  group: run-${{ inputs.which }}-${{ inputs.mender }}
 jobs:
   list:
     name: List the games
