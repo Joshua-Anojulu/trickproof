@@ -76,3 +76,13 @@ jobs:
         with:
           name: ${{ matrix.case }}
           path: runs/
+  keep:
+    name: Keep
+    needs: mend
+    if: always() && needs.mend.result != 'cancelled'
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/keep.yml
+    with:
+      run: ${{ github.run_id }}
