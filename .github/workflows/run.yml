@@ -15,9 +15,12 @@ on:
       most:
         description: Dollars at most for each game
         default: "0.10"
+      only:
+        description: One game only, such as p01 (empty for all)
+        default: ""
 permissions: {}
 concurrency:
-  group: run-${{ inputs.which }}-${{ inputs.mender }}
+  group: run-${{ inputs.which }}-${{ inputs.mender }}-${{ inputs.only }}
 jobs:
   list:
     name: List the games
@@ -34,8 +37,10 @@ jobs:
       - id: cases
         env:
           WHICH: ${{ inputs.which }}
+          ONLY: ${{ inputs.only }}
         run: |
           if [ "$WHICH" = real ]; then echo 'cases=["real"]' >> "$GITHUB_OUTPUT"; exit; fi
+          if [ -n "$ONLY" ]; then test -f "exam/$WHICH/$ONLY.json"; echo "cases=$(jq -nc --arg only "$ONLY" '[$only]')" >> "$GITHUB_OUTPUT"; exit; fi
           echo "cases=$(cd "exam/$WHICH" && printf '%s\n' *.json | jq -Rnc '[inputs | rtrimstr(".json")]')" >> "$GITHUB_OUTPUT"
   mend:
     name: Mend ${{ matrix.case }}

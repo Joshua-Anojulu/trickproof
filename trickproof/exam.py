@@ -56,11 +56,8 @@ def sit(which: str, mender, *, only: str | None = None, rounds: int = 2, say=pri
                 say=lambda s, c=case: say(f"  {c.name}: {s}"),
             )
         except Broke as stop:
-            say(f"  {case.name}: stopped, {stop}")
-            (there / f"{case.name}.stopped.json").write_text(
-                json.dumps({"case": case.name, "log": log}, indent=1, default=str)
-            )
-            break
+            out = Outcome(mender.name, note=f"stopped, {stop}")
+            out.cost = sum(e["what"]["cost"] for e in log if e["kind"] == "model")
         data = {"case": case.name, "what": case.what, "seconds": round(time.time() - began), **out.plain(), "log": log}
         (there / f"{case.name}.json").write_text(json.dumps(data, indent=1, default=str))
         say(line(case.name, out))
@@ -78,7 +75,7 @@ def line(name: str, out: Outcome) -> str:
 
 
 def summary(there: Path) -> dict:
-    rows = [json.loads(p.read_text()) for p in sorted(there.glob("*.json")) if not p.name.endswith(".stopped.json")]
+    rows = [json.loads(p.read_text()) for p in sorted(there.glob("*.json"))]
     return {
         "run": there.name,
         "mended": sum(r["passed"] for r in rows),
