@@ -9,7 +9,9 @@ from pathlib import Path
 from . import cases
 from .lab import ROOT
 from .model import Broke
+from .proof import MOST_WINS, NEW, fresh, records
 from .repair import Outcome, repair
+from .search import search
 
 RUNS = ROOT / "runs"
 
@@ -20,7 +22,26 @@ def sit(which: str, mender, *, only: str | None = None, rounds: int = 2, say=pri
     there.mkdir(parents=True, exist_ok=True)
     meant = cases.base()
     for n, case in enumerate(cases.load(which), 1):
-        if (only and case.name != only) or case.kind == "clean":
+        if only and case.name != only:
+            continue
+        if case.kind == "clean":  # nobody has to mend it: the search only has to say that there is nothing
+            pool, used = search(case.rules, most=2000, seed=n, stats=NEW)
+            seen = records(case.rules, [t.steps for t in pool[:4]], fresh("trick", 30, n))
+            floor = max(r.floor for r in seen)
+            data = {
+                "case": case.name,
+                "what": case.what,
+                "clean": True,
+                "passed": floor <= MOST_WINS,
+                "floor": floor,
+                "cost": 0,
+                "fights": used,
+                "proof": None,
+            }
+            (there / f"{case.name}.json").write_text(json.dumps(data, indent=1))
+            say(
+                f"{case.name}: {'nothing found, as it should be' if data['passed'] else 'a false alarm'}, the best trick wins {floor:.0%} at its worst place"
+            )
             continue
         log, began = [], time.time()
         try:

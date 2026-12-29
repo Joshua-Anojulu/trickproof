@@ -124,6 +124,12 @@ def say_trick(steps: list[dict]) -> str:
     return "\n".join(f"   {i}. {say_step(s)}" for i, s in enumerate(steps, 1))
 
 
+def say_strokes(measured: dict) -> str:
+    return ", ".join(
+        f"{name} {m['damage']} damage after {m['tick']} ticks, reach {m['reach']}" for name, m in measured.items()
+    )
+
+
 def tell(story: list[dict], most: int = 70) -> str:
     lines = [
         f"{e['at']:6.2f}s {e['what']} {e['by']} {e['kind']} {e.get('damage') or ''}".rstrip()
@@ -205,12 +211,9 @@ class Mender:
             + "."
         )
         right, now = strokes(self.meant), strokes(self.rules)
-        measured = lambda all_: ", ".join(
-            f"{name} {m['damage']} damage after {m['tick']} ticks, reach {m['reach']}" for name, m in all_.items()
-        )  # noqa: E731
         parts.append(
-            f"The three strokes and the heavy blow as they have to be: {measured(right)}."
-            + ("" if now == right else f"\nAs they are now: {measured(now)}.")
+            f"The three strokes and the heavy blow as they have to be: {say_strokes(right)}."
+            + ("" if now == right else f"\nAs they are now: {say_strokes(now)}.")
         )
         return "\n".join(parts) + (f"\n\n{told}" if told else "")
 

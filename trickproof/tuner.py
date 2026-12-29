@@ -140,7 +140,9 @@ class Tuner:
                         "what": f"{batch[i].why} -> {batch[i].edits[0].replace}: tricks {score:.2f} to {then:.2f}, honest players {hurt:.3f} off, {self.fought} fights",
                     }
                 )
-                if then + 2 * hurt < score + 2 * harm - 0.1:
+                if hurt <= max(
+                    0.02, harm
+                ):  # half as strong a hero kills every trick too, but nobody would call that a mend
                     best, score, harm, here, pool = best.plus(batch[i]), then, hurt, folders[i], []
                     work.mend = best
                     break

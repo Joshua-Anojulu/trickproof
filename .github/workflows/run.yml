@@ -2,27 +2,50 @@ name: run
 on:
   workflow_dispatch:
     inputs:
-      what:
-        description: What to do
+      which:
+        description: Which games
         type: choice
-        options: [exam practice, exam secret, mend]
-        default: exam practice
+        options: [practice, secret, real]
+        default: practice
       mender:
         description: Who mends
         type: choice
         options: [claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6, tuner]
-        default: claude-sonnet-5-6
+        default: claude-haiku-5-5
       most:
-        description: Stop before this many dollars are spent
-        default: "1.00"
+        description: Dollars at most for each game
+        default: "0.10"
 permissions: {}
 concurrency:
   group: run
 jobs:
-  mend:
-    name: Let it mend
+  list:
+    name: List the games
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      cases: ${{ steps.cases.outputs.cases }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: cases
+        env:
+          WHICH: ${{ inputs.which }}
+        run: |
+          if [ "$WHICH" = real ]; then echo 'cases=["real"]' >> "$GITHUB_OUTPUT"; exit; fi
+          echo "cases=$(cd "exam/$WHICH" && printf '%s\n' *.json | jq -Rnc '[inputs | rtrimstr(".json")]')" >> "$GITHUB_OUTPUT"
+  mend:
+    name: Mend ${{ matrix.case }}
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ${{ fromJSON(needs.list.outputs.cases) }}
     permissions:
       contents: read
       id-token: write # lets GitHub vouch for this repo, so Claude needs no key
@@ -41,12 +64,15 @@ jobs:
           ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
           ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
-          WHAT: ${{ inputs.what }}
+          WHICH: ${{ inputs.which }}
+          CASE: ${{ matrix.case }}
           MENDER: ${{ inputs.mender }}
           MOST: ${{ inputs.most }}
-        run: uv run python -m trickproof $WHAT --with "$MENDER" --most "$MOST" # WHAT is one of three fixed choices
+        run: |
+          if [ "$WHICH" = real ]; then uv run python -m trickproof mend --with "$MENDER" --most "$MOST"
+          else uv run python -m trickproof exam "$WHICH" --only "$CASE" --with "$MENDER" --most "$MOST"; fi
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: runs
+          name: ${{ matrix.case }}
           path: runs/

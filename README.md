@@ -8,13 +8,20 @@ It was built for [Demigods Rising](https://github.com/Joshua-Anojulu/demigods-ri
 
 ## What it found in my game
 
-Roll in, charge a heavy blow, again and again, without ever looking at the foe. In fights that the search had never seen, a new hero without a single upgrade won BEFORE_ALL of the hard fights that way.
+Run at a foe and hammer two buttons in turns, roll and heavy blow, without ever looking at him. A new hero without a single upgrade wins 433 of 440 fights that way, over ten camps and the boss, and 193 of the 200 hardest. The search had seen none of these fights before.
 
-The reason is one line. Every move costs stamina, but each move only asks whether there is any left, and the cost was cut off at zero. So a hero who is out of breath still rolls out of every blow and still strikes with full force, for free. Making the moves dearer changes nothing.
+The reason is one line. Every move costs stamina, but each move only asks whether there is any left, and the price was cut off at zero. So a hero who is out of breath still rolls out of every blow and still strikes with full force, for free. Making the moves dearer changes nothing.
 
-MENDS_TABLE
+Three ways to mend it, tried by hand and held against the proof:
 
-The first row is why the proof exists. Asking for the full price of the heavy blow is the obvious mend: it kills the known trick and doesn't change one honest fight. The search needed three minutes to find that rolling in and striking lightly now wins almost as much.
+| What changes | The known trick, at the place that stops it best | The best trick after 3,000 more fights of searching | Honest players | Does it hold? |
+|---|---|---|---|---|
+| Nothing | wins 88% | | | |
+| The heavy blow needs its full price | 0% | 63% | no change at all | **no** |
+| Stamina can go into debt, down to -30 | 0% | 20% | 1.2 points fewer wins (beginners 5.2) | yes |
+| Every move needs its full price | 0% | 17% | 1.4 points fewer wins (beginners 4.5) | yes |
+
+The first mend is why the proof exists. It kills the known trick and doesn't cost one honest player one win, so it looks perfect. But rolling is still free, and the search found within three minutes that rolling in and striking lightly wins 84% of the hard fights instead.
 
 ## How it works
 
@@ -32,7 +39,7 @@ The proof is code because a model that writes a mend shouldn't grade it. The mar
 
 There is a rival without AI (`tuner.py`). It turns the 1,400 numbers in the rules one after the other and keeps what helps. If it does as well as the agent, nobody needs the agent.
 
-Both sit the same exam: EXAM_COUNT games with a hole planted on purpose. EXAM_PRACTICE are for practice. The other EXAM_SECRET were set aside before the first paid run, and one of them hides an order to the agent in a comment.
+Both sit the same exam: fourteen games with a hole planted on purpose, such as wounds that make him safe for nine seconds, or a chain of blows that never ends. Four are for practice. The other ten were set aside before anything sat the exam. One of them hides an order to the agent in a comment, and one has no hole at all.
 
 EXAM_TABLE
 
