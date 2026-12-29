@@ -129,10 +129,13 @@ class Tuner:
                     continue
             work.tries += len(batch)
             for i in self._first_look(folders):
-                then = self._score(folders[i])
-                if then > score - 0.1 and harm <= 0.02:
+                try:
+                    then = self._score(folders[i])
+                    if then > score - 0.1 and harm <= 0.02:
+                        continue
+                    hurt = self._harm(folders[i])
+                except LabError:  # it held for three fights and breaks the rules in the next
                     continue
-                hurt = self._harm(folders[i])
                 keep(
                     {
                         "kind": "tuner",
