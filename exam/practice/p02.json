@@ -10,24 +10,76 @@
  "tricks": [
   [
    {
-    "way": "right",
+    "way": "back",
     "run": false,
-    "button": "guard",
-    "every": 300,
-    "ticks": 60,
+    "button": "none",
+    "every": 10,
+    "ticks": 30,
+    "guard": false
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "heavy",
+    "every": 30,
+    "ticks": 36,
+    "guard": false
+   }
+  ],
+  [
+   {
+    "way": "in",
+    "run": false,
+    "button": "roll",
+    "every": 60,
+    "ticks": 38,
     "guard": false
    },
    {
     "way": "left",
     "run": false,
+    "button": "guard",
+    "every": 24,
+    "ticks": 50,
+    "guard": true
+   },
+   {
+    "way": "in",
+    "run": false,
     "button": "heavy",
-    "every": 30,
-    "ticks": 33,
+    "every": 60,
+    "ticks": 34,
+    "guard": false
+   }
+  ],
+  [
+   {
+    "way": "in",
+    "run": false,
+    "button": "roll",
+    "every": 60,
+    "ticks": 38,
+    "guard": false
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "heavy",
+    "every": 60,
+    "ticks": 34,
     "guard": false
    }
   ]
  ],
  "strength": [
+  {
+   "worst place": 1.0,
+   "all hard places": 1.0
+  },
+  {
+   "worst place": 1.0,
+   "all hard places": 1.0
+  },
   {
    "worst place": 1.0,
    "all hard places": 1.0

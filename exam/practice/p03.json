@@ -15,41 +15,87 @@
  "tricks": [
   [
    {
-    "way": "left",
+    "way": "in",
     "run": false,
-    "button": "charge",
-    "every": 26,
-    "ticks": 15,
-    "guard": false
-   }
-  ],
-  [
-   {
-    "way": "back-right",
-    "run": false,
-    "button": "none",
-    "every": 24,
-    "ticks": 42,
+    "button": "roll",
+    "every": 60,
+    "ticks": 38,
     "guard": false
    },
    {
     "way": "right",
     "run": false,
-    "button": "heavy",
-    "every": 20,
+    "button": "none",
+    "every": 10,
     "ticks": 40,
+    "guard": false
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "heavy",
+    "every": 30,
+    "ticks": 36,
+    "guard": false
+   }
+  ],
+  [
+   {
+    "way": "in",
+    "run": false,
+    "button": "roll",
+    "every": 60,
+    "ticks": 38,
+    "guard": false
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "heavy",
+    "every": 60,
+    "ticks": 34,
+    "guard": false
+   }
+  ],
+  [
+   {
+    "way": "in",
+    "run": false,
+    "button": "roll",
+    "every": 60,
+    "ticks": 38,
+    "guard": false
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "roll",
+    "every": 60,
+    "ticks": 38,
+    "guard": false
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "heavy",
+    "every": 60,
+    "ticks": 34,
     "guard": false
    }
   ]
  ],
  "strength": [
   {
-   "worst place": 0.775,
-   "all hard places": 0.895
+   "worst place": 1.0,
+   "all hard places": 1.0
   },
   {
-   "worst place": 0.625,
-   "all hard places": 0.885
+   "worst place": 0.95,
+   "all hard places": 0.99
+  },
+  {
+   "worst place": 0.875,
+   "all hard places": 0.97
   }
  ]
 }

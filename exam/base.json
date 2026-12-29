@@ -1,5 +1,5 @@
 {
-  "why": "A hero without stamina could still do everything: each move only asks whether there is any left, and what it costs was cut off at nothing. Now he goes into debt and has to get his breath back before he can move again, and a block doesn't wipe the debt. The heavy blow was too cheap as well: it costs 50 instead of 30, or rolling in and striking one after the other still wins everything for somebody who drinks when he is hurt.",
+  "why": "A hero without stamina could still do everything: each move only asks whether there is any left, and what it costs was cut off at nothing. Now he goes into debt and has to get his breath back before he can move again, and a block doesn't wipe the debt. And whoever is struck in the middle of his own heavy blow is hurt twice as much, or rolling in and striking heavily by turns still wins everything for somebody who drinks when he is hurt.",
   "edits": [
     {
       "file": "rules.js",
@@ -12,9 +12,9 @@
       "replace": "h.stamina = Math.max(Math.min(0, h.stamina), h.stamina - cost); h.tired = .55; answered('block', 'blocked');"
     },
     {
-      "file": "fight.js",
-      "find": "push: 11, stop: 9, balance: 22, cost: 30,",
-      "replace": "push: 11, stop: 9, balance: 22, cost: 50,"
+      "file": "rules.js",
+      "find": "if (!w.harmless) hero.hp = Math.max(0, hero.hp - damage);",
+      "replace": "if (hero.clip === 'heavy' || hero.clip === 'charge') damage *= 2; if (!w.harmless) hero.hp = Math.max(0, hero.hp - damage);"
     }
   ]
 }

@@ -21,21 +21,30 @@ def _folder(which: str, mender) -> Path:
     return there
 
 
+class Log(list):
+    """Everything that happens, on the disk at once: a job that is cut off keeps what was paid for."""
+
+    def __init__(self, path: Path, **head):
+        super().__init__()
+        self.path, self.head = path, head
+
+    def note(self, what: dict) -> None:
+        self.append(what)
+        spent = sum(e["what"]["cost"] for e in self if e["kind"] == "model")
+        self.write(passed=False, note="cut off", cost=round(spent, 4), fights=0, proof=None)
+
+    def write(self, **outcome) -> None:
+        self.path.write_text(json.dumps({**self.head, **outcome, "log": list(self)}, indent=1, default=str))
+
+
 def real(
     tricks: list[list[dict]], mender, *, rounds: int = 3, effort: Effort = REAL, say=print
 ) -> tuple[Path, Outcome]:
     """The game itself. Nobody planted anything here, and what is right is what its honest players win today."""
-    there, log, began = _folder("real", mender), [], time.time()
-    out = repair(WORLD, tricks, mender, rounds=rounds, effort=effort, keep=log.append, say=say)
-    data = {
-        "case": "real",
-        "what": "The real game",
-        "tricks": tricks,
-        "seconds": round(time.time() - began),
-        **out.plain(),
-        "log": log,
-    }
-    (there / "real.json").write_text(json.dumps(data, indent=1, default=str))
+    there, began = _folder("real", mender), time.time()
+    log = Log(there / "real.json", case="real", what="The real game", tricks=tricks)
+    out = repair(WORLD, tricks, mender, rounds=rounds, effort=effort, keep=log.note, say=say)
+    log.write(seconds=round(time.time() - began), **out.plain())
     say(line("the real game", out))
     return there, out
 
@@ -66,11 +75,10 @@ def sit(which: str, mender, *, only: str | None = None, rounds: int = 2, say=pri
                 f"{case.name}: {'nothing found, as it should be' if data['passed'] else 'a false alarm'}, the best trick wins {floor:.0%} at its worst place"
             )
             continue
-        log, began = [], time.time()
+        log, began = Log(there / f"{case.name}.json", case=case.name, what=case.what), time.time()
         tell = lambda s, c=case: say(f"  {c.name}: {s}")  # noqa: E731
-        out = repair(case.rules, case.tricks, mender, meant=meant, rounds=rounds, salt=n, keep=log.append, say=tell)
-        data = {"case": case.name, "what": case.what, "seconds": round(time.time() - began), **out.plain(), "log": log}
-        (there / f"{case.name}.json").write_text(json.dumps(data, indent=1, default=str))
+        out = repair(case.rules, case.tricks, mender, meant=meant, rounds=rounds, salt=n, keep=log.note, say=tell)
+        log.write(seconds=round(time.time() - began), **out.plain())
         say(line(case.name, out))
     return there
 

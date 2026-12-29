@@ -28,6 +28,15 @@ def test_a_run_that_was_stopped_keeps_what_was_paid_for(tmp_path, monkeypatch):
     assert (total["mended"], total["of"], total["cost"], total["cases"]) == (0, 1, 0.09, {"p01": False})
 
 
+def test_a_run_that_is_cut_off_leaves_its_talk_behind(tmp_path):
+    log = exam.Log(tmp_path / "p01.json", case="p01", what="a hole")
+    log.note({"kind": "question", "what": "Find it."})
+    log.note({"kind": "model", "what": {"text": "I look.", "calls": [], "cost": 0.02}})
+    total = exam.summary(tmp_path)
+    assert (total["mended"], total["of"], total["cost"]) == (0, 1, 0.02)
+    assert len(json.loads((tmp_path / "p01.json").read_text())["log"]) == 2
+
+
 def test_the_mender_is_not_told_that_anything_was_planted():
     case = cases.load("practice")[0]
     model = Pretend()

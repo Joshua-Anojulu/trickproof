@@ -46,7 +46,7 @@ jobs:
     name: Mend ${{ matrix.case }}
     needs: list
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:

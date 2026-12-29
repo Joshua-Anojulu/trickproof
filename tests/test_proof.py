@@ -54,7 +54,7 @@ def test_players_with_one_way_to_fight_can_drink():
 
 
 def test_a_gift_to_players_with_one_way_to_fight_is_noticed(base):
-    stronger = apply(Mend((Edit("fight.js", "balance: 22, cost: 50,", "balance: 22, cost: 5,"),)), base)
+    stronger = apply(Mend((Edit("fight.js", "balance: 22, cost: 30,", "balance: 22, cost: 5,"),)), base)
     assert max(p.change for p in one_way(base, stronger, fresh("trick", 6, 7))) > KEEP_EACH
 
 
