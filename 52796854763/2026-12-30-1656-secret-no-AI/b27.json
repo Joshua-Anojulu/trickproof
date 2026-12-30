@@ -1,0 +1,10 @@
+{
+ "case": "b27",
+ "what": "rules.js, line 643, condition: (!w.harmless) became (false) | and rules.js, line 274, condition: (kind === 'king') became (true)",
+ "passed": false,
+ "note": "stopped: LabError: under these rules health or time isn't a number any more",
+ "cost": 0,
+ "fights": 0,
+ "proof": null,
+ "log": []
+}
