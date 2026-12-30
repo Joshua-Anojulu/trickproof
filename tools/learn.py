@@ -43,6 +43,8 @@ import tempfile
 import time
 from pathlib import Path
 
+# The same arithmetic on every processor, as in trickproof/driving/drive.py. It has to be set before numpy is loaded.
+os.environ |= {"NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR", "OPENBLAS_CORETYPE": "Haswell"}
 ROOT = Path(__file__).resolve().parent.parent
 LETTERS = "l.rfs"  # left, stay, right, faster, slower, in the order of the package
 MORNINGS = range(41, 161)

@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import os
 
-# Some processors have special instructions for sines and powers that differ in the last bit. Then a drive would go
-# another way on another computer.
+# Some processors have special instructions for sines, powers and sums that differ in the last bit. Then a drive would go
+# another way on another computer, so everybody gets those that every processor since 2013 has.
 os.environ["NPY_DISABLE_CPU_FEATURES"] = "X86_V4 AVX512_ICL AVX512_SPR"
+os.environ["OPENBLAS_CORETYPE"] = "Haswell"
 for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ[name] = "1"
 
