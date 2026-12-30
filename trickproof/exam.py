@@ -11,7 +11,7 @@ from pathlib import Path
 from . import cases
 from .lab import ROOT, WORLD
 from .mend import Mend, Refused, apply
-from .proof import JUDGE, MOST_WINS, NEW, SCREEN, Effort, best_first, finals, prove, toughest, words
+from .proof import JUDGE, MOST_WINS, NEW, SCREEN, Effort, best_first, finals, prove, same_game, toughest, words
 from .repair import Outcome, repair
 from .search import search
 
@@ -120,6 +120,11 @@ def judge(there: Path, say=print, only: list[str] | None = None) -> None:
         except Refused as no:
             say(f"{data['case']}: the mend doesn't fit these rules any more. {no}")
             continue
+        if meant and (same := same_game(mended, meant, 6)):
+            data["judged"] = {"passed": True, "restored": same, "words": f"It gives back the right rules, {same}."}
+            path.write_text(json.dumps(data, indent=1))
+            say(f"{data['case']}: the right rules again, {same}", flush=True)
+            continue
         proof = prove(rules, mended, tricks, meant=meant, effort=JUDGE, salt=50_000_000 + number)
         data["judged"] = {"passed": proof.holds, "words": words(proof), "proof": proof.plain()}
         path.write_text(json.dumps(data, indent=1))
@@ -127,7 +132,7 @@ def judge(there: Path, say=print, only: list[str] | None = None) -> None:
 
 
 def line(name: str, out: Outcome) -> str:
-    end = "mended" if out.passed else out.note or "not mended"
+    end = f"mended{f', {out.restored}' if out.restored else ''}" if out.passed else out.note or "not mended"
     trick = (
         f", best trick {out.proof.best.floor:.0%} at its worst place, honest players {100 * out.proof.change[0]:+.1f}"
         if out.proof

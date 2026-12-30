@@ -13,7 +13,7 @@ from functools import cache
 from pathlib import Path
 
 from . import kept
-from .lab import PLACES, ROOT, Job, fights, loop, strokes, style
+from .lab import MAY_CHANGE, PLACES, ROOT, Job, fights, loop, strokes, style
 from .odds import HONEST, ONE_WAY
 from .search import HARD, search
 
@@ -417,6 +417,20 @@ def prove(
     return Proof(
         known, left, looked, single, players, replayed, touched, strokes(meant) == strokes(after), same, used, wrong
     )
+
+
+def same_game(one: Path, two: Path, n: int = 2) -> str:
+    """Are these the same rules? "letter for letter", "fight for fight" in some hundred fights, or "" if they aren't.
+    An exam knows the right rules. A mend that gives them back needs no proof, because they were held against it once."""
+    if all((one / "game" / f).read_bytes() == (two / "game" / f).read_bytes() for f in MAY_CHANGE):
+        return "letter for letter"
+    jobs = [
+        *(Job(loop(t), place, fresh("trick", n, 90_000_001), stats=NEW) for t in toughest()[:14] for place in HARD),
+        *(Job(style(p), place, fresh("honest", n, 8)) for p in HONEST for place in PLACES),
+    ]
+    right = kept.fights(two, jobs)
+    mine = [[{k: r[k] for k in kept.KEYS} for r in rows] for rows in fights(one, jobs)]
+    return "fight for fight" if mine == right else ""
 
 
 def words(proof: Proof) -> str:

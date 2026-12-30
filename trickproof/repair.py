@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .agent import Work
 from .mend import Mend, apply
-from .proof import MOST_WINS, SCREEN, Effort, Proof, prove, words
+from .proof import MOST_WINS, SCREEN, Effort, Proof, prove, same_game, words
 from .say import say_trick, say_wins
 
 ROUNDS = 3
@@ -24,15 +24,19 @@ class Outcome:
     fights: int = 0
     tries: int = 0
     note: str = ""
+    restored: str = (
+        ""  # an exam knows the right rules: the mend gives them back, "letter for letter" or "fight for fight"
+    )
 
     @property
     def passed(self) -> bool:
-        return bool(self.proof and self.proof.holds)
+        return bool(self.restored or (self.proof and self.proof.holds))
 
     def plain(self) -> dict:
         return {
             "mender": self.mender,
             "passed": self.passed,
+            "restored": self.restored,
             "note": self.note,
             "cost": round(self.cost, 4),
             "fights": self.fights,
@@ -102,17 +106,21 @@ def repair(
             out.note = f"no new mend in round {n}: {work.ended}"
             return out
         out.mend = work.mend
-        ok = held(out.mend, 10 * n, effort)
         one = {
             "mend": out.mend.plain(),
-            "holds": ok,
-            "words": words(out.proof),
             "tries": work.tries,
             "turns": work.turns,
             "cost": work.cost,
             "ended": work.ended,
         }
         out.rounds.append(one)
+        if meant and (same := same_game(apply(out.mend, rules), meant)):
+            out.restored, out.proof = same, None
+            one |= {"holds": True, "words": f"It gives back the right rules, {same}."}
+            say(f"round {n}: the right rules again, {same}")
+            return out
+        ok = held(out.mend, 10 * n, effort)
+        one |= {"holds": ok, "words": words(out.proof)}
         say(f"round {n}: {'the proof holds' if ok else 'the proof says no'}")
         if ok:
             if len(out.mend.edits) > 1:

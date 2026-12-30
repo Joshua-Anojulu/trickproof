@@ -188,8 +188,12 @@ def main() -> None:
         return best_first(left)[0].floor
 
     need = args.singles + 2 * args.doubles
-    while places and (len(holes) < need or len(quiet) < args.quiet):
+    lines = set()  # each line breaks once at most
+    while len(holes) < need or len(quiet) < args.quiet:
+        if not places:  # once more from the beginning, with other values
+            places = breaks(base, dice)
         batch = [b for b in (one(places.pop()) for _ in range(min(16, len(places)))) if b]
+        batch = [b for b in batch if (b["flaw"].edits[0].file, b["line"], b["old"]) not in lines]
         if not batch:
             continue
         tried += len(batch)
@@ -203,6 +207,7 @@ def main() -> None:
                     continue
                 if floor >= CLEAR:
                     holes.append({**b, "tricks": best})
+                    lines.add((b["flaw"].edits[0].file, b["line"], b["old"]))
             elif share <= 0.2 and len(quiet) < args.quiet and dice.random() < 0.2:
                 try:
                     floor = none(b["rules"], args.seed * 1000 + tried)

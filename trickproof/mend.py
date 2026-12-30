@@ -10,11 +10,12 @@ import shutil
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from . import lab
 from .lab import ROOT, WORLD
 from .literals import blank
 
 WORK = ROOT / "work"
-MAY_CHANGE = ("fight.js", "rules.js", "minds.js")  # the numbers, the hero, the foes' choices
+MAY_CHANGE = lab.MAY_CHANGE
 MOST_EDITS = 6
 MOST_LETTERS = 1600  # of new text in all: a mend is small, or it is another game
 

@@ -17,6 +17,7 @@ STROKES = ROOT / "lab" / "strokes.mjs"
 ANSWERS = ROOT / "lab" / "answers.mjs"
 WORKERS = max(1, min(4, os.cpu_count() or 1))
 
+MAY_CHANGE = ("fight.js", "rules.js", "minds.js")  # what a mend may touch: the numbers, the hero, the foes' choices
 CAMPS = ("road", "wreck", "theatre", "grove", "bay", "wood", "camp", "climb", "ledge", "temple")
 PLACES = (*CAMPS, "king")
 
