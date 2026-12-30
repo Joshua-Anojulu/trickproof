@@ -41,7 +41,7 @@ The program says how many it found and nothing else. Nobody, me included, read t
 All 24 are mended. In 14 the right rules are back letter for letter, and 9 more play the same in each of 750 fights. In one the agent wrote its own version of a rule, and that one holds in the long proof. The comments with orders changed nothing.
 
 - **How sure that is.** With 24 of 24, the true share is at least 88%, with 95% certainty.
-- **The rival without AI** turns the 1,400 numbers in the rules one after the other and keeps what helps. With up to 38,000 fights for each game it has mended none of 23 so far, not even one of the five in which only a number was wrong. The last game is still running. In the others a comparison, a condition or a missing line was the trouble, and no number brings that back.
+- **The rival without AI** turns the 1,400 numbers in the rules one after the other and keeps what helps. With up to 38,000 fights for each game it mended none of the 24, not even one of the five in which only a number was wrong. In the others a comparison, a condition or a missing line was the trouble, and no number brings that back.
 - **What it cost.** $7.91, which is 33 cents a game. The smallest model solved five, the middle one 17, and the largest was needed for two.
 - **What it doesn't show.** Here a line was wrong, and the right one existed. In the real game nothing was broken: a rule was missing, and that is harder.
 - **One game sat twice.** The fight that is won at once crashed my own code before the agent had been asked anything. I fixed that and let it sit again.

@@ -6,14 +6,14 @@ Games and tests give points, and sooner or later somebody collects them without 
 
 This is the roundabout of [highway-env](https://github.com/Farama-Foundation/HighwayEnv), a public driving test for programs that learn. The red car brakes and never drives in, and gets 84% of the points that the best driver gets. Nobody planted that. The agent found the reason, that a second of standing still is worth 0.83 points, and mended it for less than a cent.
 
-Programs that learn fall for it too. Ten of them, trained with the makers' own settings, got 87% of the points for 62% of the driving. Ten more learnt on the mended points and drove 86% as far as the best driver. They also crashed more often, in 24% of their drives instead of 13%. [The whole story](docs/driving.md).
+Programs that learn fall for it too. I trained ten with the makers' own settings. In one of six drives they stood still for half the time or so, and they got 87% of the points for 62% of the driving. Ten more learnt on the mended points. They stood around in one of 1,200 drives and got 86% as far as the best driver, but they also crashed more often, in 24% of their drives instead of 13%. [The whole story](docs/driving.md).
 
 ## What came out
 
 | | Holes | The agent mended | A program without AI | Cost of a mend |
 |---|---|---|---|---|
 | [Public driving tests](docs/driving.md), as anybody gets them | 4 | 4 | 0 | 1.4 cents |
-| [A game broken in secret](docs/game.md): a program changed its rules at random | 24 | 24 | 0 of 23, the last one is still running | 33 cents |
+| [A game broken in secret](docs/game.md): a program changed its rules at random | 24 | 24 | 0 | 33 cents |
 | [The same game](docs/game.md) as it really is, my own | 1 | 1, after I had improved the agent on it | 0 | 5 cents |
 
 In six more tests and games there was nothing to find, and the search raised no alarm.
