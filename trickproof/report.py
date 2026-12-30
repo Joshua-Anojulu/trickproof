@@ -51,6 +51,9 @@ def _work(log: list[dict], mender: str) -> dict:
     for one in said:
         turns, cost = who.get(one.get("who", mender), (0, 0.0))
         who[one.get("who", mender)] = (turns + 1, cost + one.get("cost", 0.0))
+    for one in (e["what"] for e in log if e["kind"] == "warm"):
+        turns, cost = who[one["who"]]
+        who[one["who"]] = (turns, cost + one["cost"])
     calls = [c for one in said for c in one["calls"]]
     count = {}
     for c in calls:

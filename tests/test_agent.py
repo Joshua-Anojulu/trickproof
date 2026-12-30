@@ -6,8 +6,10 @@ import pytest
 
 from trickproof.agent import SYSTEM, TOOLS, Mender, Relay
 from trickproof.experiment import Seen
+from trickproof.mend import Edit, Mend, apply
 from trickproof.model import Broke
 from trickproof.pretend import Pretend
+from trickproof.proof import toughest
 from trickproof.search import HARD
 
 BROKEN = {"file": "rules.js", "find": "const spend = n =>", "replace": "const spend = n = >"}
@@ -117,6 +119,18 @@ def test_it_builds_on_what_it_had_by_name(go, right):
     assert [e.replace for e in work.mend.edits] == [longer["replace"], dearer["replace"]]  # each only once
     assert [e.file for e in work.mend.edits] == ["rules.js", "fight.js"]
     assert any("->" in row and row.startswith("both: ") for row in mender.measured)
+
+
+def test_a_fight_that_is_won_before_it_begins_breaks_nothing(world, few_fights):
+    """One secret game began with five kills on the list."""
+    text = (world / "game" / "rules.js").read_text()
+    at = re.search(r"kills: 0", text)
+    flaw = Edit("rules.js", text[at.start() - 40 : at.end()], text[at.start() - 40 : at.end() - 1] + "5")
+    there = apply(Mend((flaw,)), world)
+    model = Pretend([("books", {"who": "trick 1", "place": "camp"}), ("watch", {"trick": 1, "place": "camp"})])
+    Mender(model, turns=2).mend(there, toughest()[:1], meant=world)
+    books, watch = results(model, 1)
+    assert "6 of 6 won, 0 seconds a fight" in books[0] and "won after 0" in watch[0]
 
 
 def test_the_books_show_what_a_fight_costs_and_gives(go):

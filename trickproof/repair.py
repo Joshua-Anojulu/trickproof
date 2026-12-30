@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import dataclass, field, replace
 from itertools import count
 from pathlib import Path
@@ -90,7 +91,9 @@ def repair(
     rounds = rounds or getattr(mender, "rounds", ROUNDS)
 
     def held(mend: Mend, number: int, how: Effort) -> bool:
-        out.proof = prove(rules, apply(mend, rules), tricks, meant=meant, effort=how, salt=1000 * salt + number)
+        with getattr(mender, "warm", lambda: nullcontext([]))() as paid:
+            out.proof = prove(rules, apply(mend, rules), tricks, meant=meant, effort=how, salt=1000 * salt + number)
+        out.cost += sum(paid)
         return out.proof.holds
 
     def learn(most: float = MOST_WINS) -> None:

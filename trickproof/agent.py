@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -290,18 +291,28 @@ class Mender:
             return
         self.silent = 0
         answers = []
-        for call in reply.calls:
-            text, wrong = self._do(call["name"], call["input"])
-            self._note("answer", {"to": call["name"], "text": text})
-            answers.append(
-                {
-                    "type": "tool_result",
-                    "tool_use_id": call["id"],
-                    "content": text,
-                    **({"is_error": True} if wrong else {}),
-                }
-            )
+        with self.warm() as paid:
+            for call in reply.calls:
+                text, wrong = self._do(call["name"], call["input"])
+                self._note("answer", {"to": call["name"], "text": text})
+                answers.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": call["id"],
+                        "content": text,
+                        **({"is_error": True} if wrong else {}),
+                    }
+                )
         self.talk.append({"role": "user", "content": answers})
+        self.work.cost += sum(paid)
+
+    @contextmanager
+    def warm(self):
+        """While something takes long, the talk stays in the model's cache. Gives a list of what that cost."""
+        with getattr(self.model, "warm", lambda: nullcontext([]))() as paid:
+            yield paid
+        if paid:
+            self._note("warm", {"who": self.name, "cost": sum(paid)})
 
     def _pass_on(self, notes: str) -> str:
         self.notes, self.work.ended = str(notes).strip()[:3000], "passed on"
@@ -677,6 +688,9 @@ class Relay:
 
     def explain(self, mend: Mend) -> tuple[str, float]:
         return self.menders[self.at].explain(mend)
+
+    def warm(self):
+        return self.menders[self.at].warm()
 
     def _next(self) -> bool:
         if self.at + 1 == len(self.menders):

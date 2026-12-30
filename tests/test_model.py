@@ -1,3 +1,4 @@
+import time
 from types import SimpleNamespace as Thing
 
 import pytest
@@ -61,6 +62,26 @@ def test_the_cheapest_model_stops_where_it_gets_dearer():
     other = Claude("claude-haiku-5-5", Purse(9.0), Line(answer(input_tokens=90_000)))
     other.ask("s", first, [])
     other.ask("s", more, [])  # nobody could take over, so it goes on
+
+
+def test_a_talk_stays_warm_while_a_tool_works(monkeypatch):
+    monkeypatch.setattr("trickproof.model.BEAT", 0.01)
+    line, purse = Line(answer(cache_read_input_tokens=50_000, output_tokens=1)), Purse(1.0)
+    model = Claude("claude-sonnet-5-6", purse, line)
+    with model.warm() as paid:  # nothing has been asked yet, so there is nothing to keep
+        time.sleep(0.05)
+    assert not paid and not line.asked
+    talk = [{"role": "user", "content": "go"}]
+    model.ask("s", talk, [])
+    talk.append({"role": "assistant", "content": "later"})
+    before = purse.spent
+    with model.warm() as paid:
+        time.sleep(0.1)
+    seen = len(line.asked)
+    time.sleep(0.05)
+    assert len(paid) == seen - 1 >= 2 and seen == len(line.asked)  # it beats, and it stops
+    assert line.asked[1]["max_tokens"] == 1 and len(line.asked[1]["messages"]) == 1  # the same question as before
+    assert purse.spent - before == pytest.approx(sum(paid)) and paid[0] == pytest.approx(0.00501)
 
 
 def test_it_stops_before_the_limit_and_not_after_it():

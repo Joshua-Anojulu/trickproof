@@ -64,7 +64,7 @@ def say_contrast(tricks: list[list[dict]], honest: dict[str, list[dict]]) -> str
     """What the one side does all the time and the other hardly ever, by the minute."""
 
     def rates(rows: list[dict]) -> dict[str, float]:
-        minutes = sum(r["seconds"] for r in rows) / 60
+        minutes = max(sum(r["seconds"] for r in rows), 1) / 60  # some rules end a fight before it begins
         return {k: sum(r["habits"].get(k, 0) for r in rows) / minutes for r in rows for k in r["habits"]}
 
     ours, theirs = [rates(rows) for rows in tricks], {name: rates(rows) for name, rows in honest.items()}
@@ -90,7 +90,7 @@ def say_contrast(tricks: list[list[dict]], honest: dict[str, list[dict]]) -> str
 
 
 def say_books(who: str, place: str, rows: list[dict]) -> str:
-    minutes = sum(r["seconds"] for r in rows) / 60
+    minutes = max(sum(r["seconds"] for r in rows), 1) / 60  # some rules end a fight before it begins
     total = {key: sum(r["books"][key] for r in rows) for key in rows[0]["books"]}
     each = {key: value / minutes for key, value in total.items()}
     per = lambda a, b: total[a] / total[b] if total[b] else 0  # noqa: E731

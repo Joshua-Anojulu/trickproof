@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import time
 import urllib.request
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -23,6 +26,7 @@ LONG = {
 }  # with more tokens than that in front of it, an answer costs five times as much
 WRITING = 1.25  # a token put into the cache for five minutes
 FRESH = 240  # seconds: the cache keeps a talk for five minutes after it was last read
+BEAT = 200  # so it is read again after so many, for as long as a tool or a proof works
 MOST_WORDS = 16_000  # tokens in one answer at most, thinking included
 
 
@@ -114,6 +118,7 @@ class Claude:
         self.longest = LONG[name][0] if short and name in LONG else None
         self.last: float | None = None  # when it last answered in this talk
         self.counted, self.tokens = 0, 0  # so many turns of this talk are counted already, and they were so many tokens
+        self.asked: dict | None = None  # the last question
 
     def ask(self, system: str, turns: list[dict], tools: list[dict]) -> Reply:
         if len(turns) <= self.counted or not self.counted:  # a new talk
@@ -126,27 +131,54 @@ class Claude:
         worst = cost(self.model, 0, old["written"], old["read"], MOST_WORDS)
         self.purse.allow(worst)
         paid = worst  # if the line drops, the worst case counts
+        self.asked = {
+            "model": self.model,
+            "system": system,
+            "messages": list(turns),
+            "tools": tools,
+            "cache_control": {"type": "ephemeral"},
+            **self.more,
+        }
         try:
-            answer = self.client.messages.create(
-                model=self.model,
-                max_tokens=MOST_WORDS,
-                system=system,
-                messages=turns,
-                tools=tools,
-                cache_control={"type": "ephemeral"},
-                **self.more,
-            )
-            use = answer.usage
-            plain, written, read = (
-                use.input_tokens,
-                use.cache_creation_input_tokens or 0,
-                use.cache_read_input_tokens or 0,
-            )
-            paid = cost(self.model, plain, written, read, use.output_tokens)
-            self.counted, self.tokens = len(turns) + 1, plain + written + read + use.output_tokens
+            answer = self.client.messages.create(max_tokens=MOST_WORDS, **self.asked)
+            paid, tokens = self._price(answer.usage)
+            self.counted, self.tokens = len(turns) + 1, tokens
             self.last = time.monotonic()
         finally:
             self.purse.pay(paid)
         calls = [{"id": b.id, "name": b.name, "input": b.input} for b in answer.content if b.type == "tool_use"]
         said = answer.content or [{"type": "text", "text": "…"}]  # an empty answer can't be sent back
         return Reply(said, calls, "".join(b.text for b in answer.content if b.type == "text"), paid)
+
+    def _price(self, use: Any) -> tuple[float, int]:
+        """What an answer cost, and how many tokens the talk has now."""
+        plain, out = use.input_tokens, use.output_tokens
+        written, read = use.cache_creation_input_tokens or 0, use.cache_read_input_tokens or 0
+        return cost(self.model, plain, written, read, out), plain + written + read + out
+
+    @contextmanager
+    def warm(self) -> Iterator[list[float]]:
+        """Keeps the talk in the cache while a tool or a proof works. The last question is asked again for a single word,
+        which costs a twentieth of putting the whole talk in there anew. Gives a list of what that cost."""
+        over, paid = threading.Event(), []
+
+        def beat() -> None:
+            while not over.wait(BEAT):
+                try:
+                    self.purse.allow(cost(self.model, 0, 0, self.tokens, 1))
+                    price, _ = self._price(self.client.messages.create(max_tokens=1, **self.asked).usage)
+                except Exception:  # then the next question costs what it costs without this
+                    return
+                self.purse.pay(price)
+                paid.append(price)
+                self.last = time.monotonic()
+
+        beats = threading.Thread(target=beat, daemon=True)
+        if self.asked:
+            beats.start()
+        try:
+            yield paid
+        finally:
+            over.set()
+            if self.asked:
+                beats.join()

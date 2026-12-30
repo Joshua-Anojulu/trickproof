@@ -33,8 +33,11 @@ class Log(list):
 
     def note(self, what: dict) -> None:
         self.append(what)
-        spent = sum(e["what"]["cost"] for e in self if e["kind"] == "model")
-        self.write(passed=False, note="cut off", cost=round(spent, 4), fights=0, proof=None)
+        self.write(passed=False, note="cut off", cost=self.spent, fights=0, proof=None)
+
+    @property
+    def spent(self) -> float:
+        return round(sum(e["what"]["cost"] for e in self if e["kind"] in ("model", "warm")), 4)
 
     def write(self, **outcome) -> None:
         self.path.write_text(json.dumps({**self.head, **outcome, "log": list(self)}, indent=1, default=str))
@@ -75,8 +78,7 @@ def sit(which: str, make: Callable, *, only: list[str] | None = None, at_once: i
             out = repair(case.rules, case.tricks, make(), meant=meant, salt=case.number, keep=log.note, say=tell)
         except Exception as trouble:  # the other games go on
             note = f"stopped: {type(trouble).__name__}: {trouble}"
-            spent = sum(e["what"]["cost"] for e in log if e["kind"] == "model")
-            log.write(passed=False, note=note, cost=round(spent, 4), fights=0, proof=None)
+            log.write(passed=False, note=note, cost=log.spent, fights=0, proof=None)
             tell(note)
             return
         log.write(seconds=round(time.time() - began), **out.plain())

@@ -1,5 +1,7 @@
 """The loop round the menders, with a proof that says what the test wants."""
 
+import contextlib
+
 import pytest
 
 from trickproof import repair as loop
@@ -133,6 +135,13 @@ def test_a_mend_with_many_edits_is_looked_through_to_the_end(ask):
     six = Mend((LONGER, DEARER, *(Edit("fight.js", a, a + " ") for a in SPOTS)), "six")
     out, _, salts = ask(*[proof(20 if i else 0) for i in range(7)], hands=Hands(six), rounds=1)
     assert out.passed and len(out.mend.edits) == 6 and len({s for s, _ in salts}) == 7
+
+
+def test_what_it_costs_to_keep_the_talk_warm_is_counted(ask):
+    hands = Hands(ONE)
+    hands.warm = lambda: contextlib.nullcontext([0.02])
+    out, _, _ = ask(proof(0), hands=hands)
+    assert out.passed and out.cost == pytest.approx(0.03)
 
 
 def test_a_smaller_mend_is_explained_again(ask):
