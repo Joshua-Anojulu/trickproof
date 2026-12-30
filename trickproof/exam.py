@@ -129,7 +129,7 @@ def line(name: str, out: Outcome) -> str:
 
 def summary(there: Path) -> dict:
     """The judge's word counts where there is one."""
-    rows = [json.loads(p.read_text()) for p in sorted(there.glob("*.json"))]
+    rows = [row for p in sorted(there.glob("*.json")) if "case" in (row := json.loads(p.read_text()))]
     passed = lambda r: r["judged"]["passed"] if "judged" in r else r["passed"]  # noqa: E731
     games = [r for r in rows if not r.get("clean")]
     return {

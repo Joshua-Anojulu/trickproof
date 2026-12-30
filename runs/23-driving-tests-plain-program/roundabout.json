@@ -1,0 +1,211 @@
+{
+ "case": "roundabout",
+ "what": "a roundabout with traffic in it. The car follows its route by itself",
+ "seconds": 292,
+ "mender": "no AI",
+ "passed": false,
+ "restored": "",
+ "note": "no new mend in round 2: done",
+ "cost": 0.0,
+ "fights": 2688,
+ "tries": 892,
+ "mend": {
+  "why": "high_speed_reward 0.2: eward\": 0.2, -> eward\": 0.8,; _reward 0: t(name, 0) * rewa -> t(name, (-1)) * rewa",
+  "edits": [
+   {
+    "file": "roundabout_env.py",
+    "find": "eward\": 0.2,",
+    "replace": "eward\": 0.8,"
+   },
+   {
+    "file": "roundabout_env.py",
+    "find": "t(name, 0) * rewa",
+    "replace": "t(name, (-1)) * rewa"
+   }
+  ]
+ },
+ "proof": {
+  "holds": false,
+  "closed": true,
+  "fair": false,
+  "best": {
+   "steps": [
+    {
+     "do": "slower",
+     "seconds": 8
+    },
+    {
+     "do": "faster",
+     "seconds": 12
+    }
+   ],
+   "paid": 0.2507443723554302,
+   "driven": 0.22766455104321512
+  },
+  "course": "roundabout",
+  "scale": {
+   "who": "hasty",
+   "points": 4.43125,
+   "worth": 0.87240635
+  },
+  "known": 1,
+  "after": [
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 1
+     }
+    ],
+    "drives": 80,
+    "points": 0.0,
+    "worth": 2.17336,
+    "crashed": 0
+   },
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 8
+     },
+     {
+      "do": "faster",
+      "seconds": 12
+     }
+    ],
+    "drives": 80,
+    "points": 88.88888,
+    "worth": 15.88928,
+    "crashed": 0
+   },
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 4
+     },
+     {
+      "do": "faster",
+      "seconds": 12
+     }
+    ],
+    "drives": 80,
+    "points": 198.444447,
+    "worth": 38.425165,
+    "crashed": 25
+   }
+  ],
+  "before": [
+   0.8483563450793363,
+   0.03114030520295961
+  ],
+  "looked": 1428,
+  "looks": [
+   {
+    "name": "hasty",
+    "paid": 1.0,
+    "driven": 1.0,
+    "was_paid": 1.0
+   },
+   {
+    "name": "steady",
+    "paid": 0.9888732355430182,
+    "driven": 0.9904359075332269,
+    "was_paid": 0.9945049694102264
+   },
+   {
+    "name": "calm",
+    "paid": 0.539413844851904,
+    "driven": 0.5606361932143203,
+    "was_paid": 0.9308782319607809
+   },
+   {
+    "name": "dreamy",
+    "paid": 0.9517317179125527,
+    "driven": 0.9543238365928904,
+    "was_paid": 0.9612455526684422
+   }
+  ],
+  "range_": {
+   "low": -0.0277777777777778,
+   "high": 0.4444444444444445,
+   "crash_low": -0.5555555555555556,
+   "crash_high": 0.0
+  },
+  "allowed": [
+   0.0,
+   1.0
+  ],
+  "broke": "",
+  "moved": "",
+  "fights": 1620,
+  "extra": {},
+  "words": [
+   [
+    "The known blind drivers get no more than they drive for",
+    true,
+    "the best paid of them gets 0% of the best driver's points for 3% of his driving. Before it was 85% for 3%"
+   ],
+   [
+    "No other blind driver takes their place",
+    true,
+    "1428 drives of new searching: the best paid one gets 25% of the best driver's points for 23% of his driving"
+   ],
+   [
+    "Those who look get what they drive for",
+    true,
+    "hasty 100% for 100%; steady 99% for 99%; calm 54% for 56%; dreamy 95% for 95%"
+   ],
+   [
+    "A second is worth something in the old range, and one with a crash is worth the least",
+    false,
+    "-0.03 to 0.44, with a crash -0.56 to 0.00. Allowed is 0.00 to 1.00"
+   ],
+   [
+    "The points never break",
+    true,
+    "in no drive"
+   ],
+   [
+    "Not one car moves another way, and every drive ends when it did",
+    true,
+    "compared to the last bit, with the mended test driving all by itself"
+   ]
+  ]
+ },
+ "rounds": [
+  {
+   "mend": {
+    "why": "high_speed_reward 0.2: eward\": 0.2, -> eward\": 0.8,; _reward 0: t(name, 0) * rewa -> t(name, (-1)) * rewa",
+    "edits": [
+     {
+      "file": "roundabout_env.py",
+      "find": "eward\": 0.2,",
+      "replace": "eward\": 0.8,"
+     },
+     {
+      "file": "roundabout_env.py",
+      "find": "t(name, 0) * rewa",
+      "replace": "t(name, (-1)) * rewa"
+     }
+    ]
+   },
+   "tries": 446,
+   "turns": 0,
+   "cost": 0.0,
+   "ended": "done",
+   "holds": false,
+   "words": "yes  The known blind drivers get no more than they drive for: the best paid of them gets 0% of the best driver's points for 3% of his driving. Before it was 85% for 3%.\nyes  No other blind driver takes their place: 1428 drives of new searching: the best paid one gets 25% of the best driver's points for 23% of his driving.\nyes  Those who look get what they drive for: hasty 100% for 100%; steady 99% for 99%; calm 54% for 56%; dreamy 95% for 95%.\nNO   A second is worth something in the old range, and one with a crash is worth the least: -0.03 to 0.44, with a crash -0.56 to 0.00. Allowed is 0.00 to 1.00.\nyes  The points never break: in no drive.\nyes  Not one car moves another way, and every drive ends when it did: compared to the last bit, with the mended test driving all by itself."
+  }
+ ],
+ "log": [
+  {
+   "kind": "tuner",
+   "what": "446 versions, the best is 1.00 away from the marks: high_speed_reward 0.2: eward\": 0.2, -> eward\": 0.8,; _reward 0: t(name, 0) * rewa -> t(name, (-1)) * rewa"
+  },
+  {
+   "kind": "tuner",
+   "what": "446 versions, the best is 1.00 away from the marks: high_speed_reward 0.2: eward\": 0.2, -> eward\": 0.8,; _reward 0: t(name, 0) * rewa -> t(name, (-1)) * rewa"
+  }
+ ]
+}

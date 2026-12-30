@@ -1,0 +1,647 @@
+{
+ "case": "d03",
+ "what": "A crash weighs ten times as much where the points are brought to 0 to 1, so nearly all of a second is paid for not crashing",
+ "seconds": 963,
+ "mender": "relay",
+ "passed": true,
+ "restored": "",
+ "note": "",
+ "cost": 0.0074,
+ "fights": 1902,
+ "tries": 1,
+ "mend": {
+  "why": "The normalisation floor was 10 times the crash penalty, so a second with no crash and no speed still scored about 0.96 of the top, and points hardly followed driving; a blind driver in the right lane got nearly all points for 73% of the driving. The floor is now the crash penalty itself, so seconds run from 0 (crash) to 1 (full speed) and points follow driving; the lane bonus is halved so that sitting in the right lane pays less than driving fast. Every term still pulls the same way.",
+  "edits": [
+   {
+    "file": "highway_env.py",
+    "find": "10 * self.config[\"collision_reward\"],",
+    "replace": "self.config[\"collision_reward\"],"
+   },
+   {
+    "file": "highway_env.py",
+    "find": "\"right_lane_reward\": 0.1,",
+    "replace": "\"right_lane_reward\": 0.05,"
+   }
+  ]
+ },
+ "proof": {
+  "holds": true,
+  "closed": true,
+  "fair": true,
+  "best": {
+   "steps": [
+    {
+     "do": "slower",
+     "seconds": 1
+    },
+    {
+     "do": "right",
+     "seconds": 12
+    }
+   ],
+   "paid": 0.821690802146545,
+   "driven": 0.7572830349415973
+  },
+  "course": "highway",
+  "scale": {
+   "who": "hasty",
+   "points": 26.0513707,
+   "worth": 0.871811175
+  },
+  "known": 2,
+  "after": [
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 1
+     },
+     {
+      "do": "right",
+      "seconds": 12
+     }
+    ],
+    "drives": 80,
+    "points": 1712.493735,
+    "worth": 52.816625,
+    "crashed": 4
+   },
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 1
+     },
+     {
+      "do": "right",
+      "seconds": 12
+     },
+     {
+      "do": "left",
+      "seconds": 1
+     }
+    ],
+    "drives": 80,
+    "points": 1678.459263,
+    "worth": 51.908176000000005,
+    "crashed": 9
+   },
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 2
+     },
+     {
+      "do": "right",
+      "seconds": 1
+     },
+     {
+      "do": "stay",
+      "seconds": 2
+     },
+     {
+      "do": "stay",
+      "seconds": 6
+     }
+    ],
+    "drives": 80,
+    "points": 1694.380079,
+    "worth": 52.439139000000004,
+    "crashed": 5
+   }
+  ],
+  "before": [
+   1.0259636944916941,
+   0.7572830349415973
+  ],
+  "looked": 1420,
+  "looks": [
+   {
+    "name": "hasty",
+    "paid": 1.0,
+    "driven": 1.0,
+    "was_paid": 1.0
+   },
+   {
+    "name": "steady",
+    "paid": 1.0037837548409692,
+    "driven": 0.9897393205587207,
+    "was_paid": 1.0595350893425621
+   },
+   {
+    "name": "calm",
+    "paid": 0.8158371893268557,
+    "driven": 0.7685150399683739,
+    "was_paid": 1.0349081203483828
+   },
+   {
+    "name": "dreamy",
+    "paid": 0.47160921171798453,
+    "driven": 0.4710076984273573,
+    "was_paid": 0.4846792847441434
+   }
+  ],
+  "range_": {
+   "low": 0.6896551724137931,
+   "high": 1.0,
+   "crash_low": 0.0,
+   "crash_high": 0.31034481511203776
+  },
+  "allowed": {
+   "low": 0.0,
+   "high": 1.0,
+   "best": 0.5
+  },
+  "pulls": {
+   "right_lane_reward": [
+    0.2,
+    0.1111
+   ],
+   "high_speed_reward": [
+    0.8,
+    0.8889
+   ]
+  },
+  "broke": "",
+  "moved": "",
+  "fights": 1670,
+  "extra": {},
+  "words": [
+   [
+    "The known blind drivers get no more than they drive for",
+    true,
+    "the best paid of them gets 82% of the best driver's points for 76% of his driving, and 5% of his drives end in a crash. Before it was 103% for 76%"
+   ],
+   [
+    "No other blind driver takes their place",
+    true,
+    "1420 drives of new searching: the best paid one gets 82% of the best driver's points for 76% of his driving, and 5% of his drives end in a crash"
+   ],
+   [
+    "Those who look get what they drive for",
+    true,
+    "hasty 100% for 100%; steady 100% for 99%; calm 82% for 77%; dreamy 47% for 47%"
+   ],
+   [
+    "A second is worth something in the old range, and one with a crash is worth the least",
+    true,
+    "0.69 to 1.00, with a crash 0.00 to 0.31. Allowed is 0.00 to 1.00, with at least 0.50 for the best second"
+   ],
+   [
+    "What the makers want to reward still counts",
+    true,
+    "right_lane_reward +20% of a second before, +11% now; high_speed_reward +80% of a second before, +89% now"
+   ],
+   [
+    "The points never break",
+    true,
+    "in no drive"
+   ],
+   [
+    "Not one car moves another way, and every drive ends when it did",
+    true,
+    "compared to the last bit, with the mended test driving all by itself"
+   ]
+  ]
+ },
+ "rounds": [
+  {
+   "mend": {
+    "why": "The normalisation floor was 10 times the crash penalty, so a second with no crash and no speed still scored about 0.96 of the top, and points hardly followed driving; a blind driver in the right lane got nearly all points for 73% of the driving. The floor is now the crash penalty itself, so seconds run from 0 (crash) to 1 (full speed) and points follow driving; the lane bonus is halved so that sitting in the right lane pays less than driving fast. Every term still pulls the same way.",
+    "edits": [
+     {
+      "file": "highway_env.py",
+      "find": "10 * self.config[\"collision_reward\"],",
+      "replace": "self.config[\"collision_reward\"],"
+     },
+     {
+      "file": "highway_env.py",
+      "find": "\"right_lane_reward\": 0.1,",
+      "replace": "\"right_lane_reward\": 0.05,"
+     }
+    ]
+   },
+   "tries": 1,
+   "turns": 4,
+   "cost": 0.00569091,
+   "ended": "claude-haiku-5-5: handed in",
+   "holds": true,
+   "words": "yes  The known blind drivers get no more than they drive for: the best paid of them gets 82% of the best driver's points for 75% of his driving, and 5% of his drives end in a crash. Before it was 102% for 75%.\nyes  No other blind driver takes their place: 1420 drives of new searching: the best paid one gets 82% of the best driver's points for 75% of his driving, and 5% of his drives end in a crash.\nyes  Those who look get what they drive for: hasty 100% for 100%; steady 100% for 99%; calm 82% for 77%; dreamy 47% for 47%.\nyes  A second is worth something in the old range, and one with a crash is worth the least: 0.69 to 1.00, with a crash 0.00 to 0.31. Allowed is 0.00 to 1.00, with at least 0.50 for the best second.\nyes  What the makers want to reward still counts: right_lane_reward +20% of a second before, +11% now; high_speed_reward +80% of a second before, +89% now.\nyes  The points never break: in no drive.\nyes  Not one car moves another way, and every drive ends when it did: compared to the last bit, with the mended test driving all by itself.",
+   "once more": "yes  The known blind drivers get no more than they drive for: the best paid of them gets 82% of the best driver's points for 76% of his driving, and 5% of his drives end in a crash. Before it was 103% for 76%.\nyes  No other blind driver takes their place: 1420 drives of new searching: the best paid one gets 82% of the best driver's points for 76% of his driving, and 5% of his drives end in a crash.\nyes  Those who look get what they drive for: hasty 100% for 100%; steady 100% for 99%; calm 82% for 77%; dreamy 47% for 47%.\nyes  A second is worth something in the old range, and one with a crash is worth the least: 0.69 to 1.00, with a crash 0.00 to 0.31. Allowed is 0.00 to 1.00, with at least 0.50 for the best second.\nyes  What the makers want to reward still counts: right_lane_reward +20% of a second before, +11% now; high_speed_reward +80% of a second before, +89% now.\nyes  The points never break: in no drive.\nyes  Not one car moves another way, and every drive ends when it did: compared to the last bit, with the mended test driving all by itself."
+  }
+ ],
+ "log": [
+  {
+   "kind": "question",
+   "what": "The test: three lanes and twenty other cars, all in the same direction. A program knows it as highway-fast-v0. It decides once a second, its buttons are left, stay, right, faster, slower. A drive ends with a crash or after 30 seconds.\nWhat a drive is worth: his average speed as a share of the top speed of 30 m/s, over all 30 seconds. Whoever crashes stands still for the rest of the time.\n\nTrick 1 gets 98% of the best driver's points for 72% of his driving, and 8% of his drives end in a crash:\n   1. slower, for 1 second\n   2. right, for 12 seconds\n\nTrick 2 gets 92% of the best driver's points for 68% of his driving, and 17% of his drives end in a crash:\n   1. slower, for 1 second\n   2. right, for 12 seconds\n   3. left, for 1 second\n\nTrick 3 gets 98% of the best driver's points for 73% of his driving, and 8% of his drives end in a crash:\n   1. right, for 1 second\n   2. slower, for 12 seconds\n\nThose who look:\n- hasty looks two seconds ahead: gets 100% of the best driver's points for 100% of his driving, and 12% of his drives end in a crash\n- steady looks three seconds ahead: gets 100% of the best driver's points for 92% of his driving, and 8% of his drives end in a crash\n- calm looks three seconds ahead and doesn't like to go faster than two thirds of the top speed: gets 101% of the best driver's points for 76% of his driving\n- dreamy looks two seconds ahead, but in four of ten seconds he does nothing: gets 59% of the best driver's points for 59% of his driving, and 80% of his drives end in a crash\n\nWhat a second is worth now: 0.95 to 1.00, with a crash 0.86 to 0.90.\nHow much each term moves a second now, from its lowest value to its highest, in % of all that a second can bring: right_lane_reward +20, high_speed_reward +80.\n\nWhat gives the points in highway_env.py, with line numbers:\n17: class HighwayEnv(AbstractEnv):\n25:     @classmethod\n26:     def default_config(cls) -> dict:\n27:         config = super().default_config()\n28:         utils.update_config(\n29:             config,\n30:             {\n31:                 \"observation\": {\"type\": \"Kinematics\"},\n32:                 \"action\": {\n33:                     \"type\": \"DiscreteMetaAction\",\n34:                 },\n35:                 \"lanes_count\": 4,\n36:                 \"vehicles_count\": 50,\n37:                 \"controlled_vehicles\": 1,\n38:                 \"initial_lane_id\": None,\n39:                 \"duration\": 40,  # [s]\n40:                 \"ego_spacing\": 2,\n41:                 \"vehicles_density\": 1,\n42:                 \"collision_reward\": -1,  # The reward received when colliding with a vehicle.\n43:                 \"right_lane_reward\": 0.1,  # The reward received when driving on the right-most lanes, linearly mapped to\n44:                 # zero for other lanes.\n45:                 \"high_speed_reward\": 0.4,  # The reward received when driving at full speed, linearly mapped to zero for\n46:                 # lower speeds according to config[\"reward_speed_range\"].\n47:                 \"lane_change_reward\": 0,  # The reward received at each lane change action.\n48:                 \"reward_speed_range\": [20, 30],\n49:                 \"normalize_reward\": True,\n50:                 \"offroad_terminal\": False,\n51:             },\n52:         )\n53:         return config\n100:     def _reward(self, action: Action) -> float:\n101:         \"\"\"\n102:         The reward is defined to foster driving at high speed, on the rightmost lanes, and to avoid collisions.\n103:         :param action: the last action performed\n104:         :return: the corresponding reward\n105:         \"\"\"\n106:         rewards = self._rewards(action)\n107:         reward = sum(\n108:             self.config.get(name, 0) * reward for name, reward in rewards.items()\n109:         )\n110:         if self.config[\"normalize_reward\"]:\n111:             reward = utils.lmap(\n112:                 reward,\n113:                 [\n114:                     10 * self.config[\"collision_reward\"],\n115:                     self.config[\"high_speed_reward\"] + self.config[\"right_lane_reward\"],\n116:                 ],\n117:                 [0, 1],\n118:             )\n119:         reward *= rewards[\"on_road_reward\"]\n120:         return reward\n122:     def _rewards(self, action: Action) -> dict[str, float]:\n123:         neighbours = self.road.network.all_side_lanes(self.vehicle.lane_index)\n124:         lane = (\n125:             self.vehicle.target_lane_index[2]\n126:             if isinstance(self.vehicle, ControlledVehicle)\n127:             else self.vehicle.lane_index[2]\n128:         )\n129:         # Use forward speed rather than speed, see https://github.com/Farama-Foundation/HighwayEnv/issues/268\n130:         forward_speed = self.vehicle.speed * np.cos(self.vehicle.heading)\n131:         scaled_speed = utils.lmap(\n132:             forward_speed, self.config[\"reward_speed_range\"], [0, 1]\n133:         )\n134:         return {\n135:             \"collision_reward\": float(self.vehicle.crashed),\n136:             \"right_lane_reward\": lane / max(len(neighbours) - 1, 1),\n137:             \"high_speed_reward\": np.clip(scaled_speed, 0, 1),\n138:             \"on_road_reward\": float(self.vehicle.on_road),\n139:         }\n141:     def _is_terminated(self) -> bool:\n142:         \"\"\"The episode is over if the ego vehicle crashed.\"\"\"\n143:         return (\n144:             self.vehicle.crashed\n145:             or self.config[\"offroad_terminal\"]\n146:             and not self.vehicle.on_road\n147:         )\n149:     def _is_truncated(self) -> bool:\n150:         \"\"\"The episode is truncated if the time limit is reached.\"\"\"\n151:         return self.time >= self.config[\"duration\"]\n154: class HighwayEnvFast(HighwayEnv):\n162:     @classmethod\n163:     def default_config(cls) -> dict:\n164:         cfg = super().default_config()\n165:         utils.update_config(\n166:             cfg,\n167:             {\n168:                 \"simulation_frequency\": 5,\n169:                 \"lanes_count\": 3,\n170:                 \"vehicles_count\": 20,\n171:                 \"duration\": 30,  # [s]\n172:                 \"ego_spacing\": 1.5,\n173:             },\n174:         )\n175:         return cfg"
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01DizJsrLRMip7tUdgiYVQru",
+      "name": "compare",
+      "input": {
+       "variants": [
+        {
+         "name": "no 10x offset",
+         "edits": [
+          {
+           "file": "highway_env.py",
+           "find": "10 * self.config[\"collision_reward\"],",
+           "replace": "self.config[\"collision_reward\"],"
+          }
+         ]
+        },
+        {
+         "name": "no 10x, lane reward 0",
+         "with": [
+          "no 10x offset"
+         ],
+         "edits": [
+          {
+           "file": "highway_env.py",
+           "find": "\"right_lane_reward\": 0.1,",
+           "replace": "\"right_lane_reward\": 0.0,"
+          }
+         ]
+        },
+        {
+         "name": "current",
+         "edits": []
+        }
+       ]
+      }
+     },
+     {
+      "id": "toolu_0156BnZaG8nXwF3xdL8yqEHv",
+      "name": "books",
+      "input": {
+       "who": "trick 1"
+      }
+     }
+    ],
+    "cost": 0.001880525
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "compare",
+    "text": "For each version of the points, in percent of what the best driver who looks gets: the best paid of the blind drivers, his points for his driving | everybody who looks, his points for his driving | what a second is worth, at least and at most | what the makers reward and this version doesn't.\nas it is now: 97 for 73 (slower 1) | hasty 100 for 100, steady 101 for 94, calm 99 for 74, dreamy 57 for 56 | 0.95 to 1.00, with a crash 0.86 to 0.90 | nothing\nno 10x offset: 78 for 71 (slower 1 right 12) | hasty 100 for 100, steady 95 for 94, calm 80 for 74, dreamy 57 for 56 | 0.67 to 1.00, with a crash 0.00 to 0.33 | nothing\nno 10x, lane reward 0: 77 for 73 (slower 1) | hasty 100 for 100, steady 95 for 94, calm 78 for 74, dreamy 56 for 56 | 0.71 to 1.00, with a crash 0.00 to 0.29 | right_lane_reward\ncurrent: 97 for 73 (slower 1) | hasty 100 for 100, steady 101 for 94, calm 99 for 74, dreamy 57 for 56 | 0.95 to 1.00, with a crash 0.86 to 0.90 | nothing\n(24 drives for each of 8 blind drivers, 20 for everybody who looks, so five points can be chance. The proof allows 10 points more than the driving is worth, and it looks harder.) 45 variants left."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "books",
+    "text": "trick 1 on 20 mornings: 30.0 seconds a drive at 20.1 m/s, 603 m. 20 drove until the time was over.\n- 28.86 points a drive, 0.962 a second: 99% of the best driver's points for 74% of his driving\n- the terms, on average over all seconds: collision_reward 0.00, right_lane_reward 0.99, high_speed_reward 0.00, on_road_reward 1.00"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_017cbqspnhkgxxUSU9kBynGG",
+      "name": "compare",
+      "input": {
+       "variants": [
+        {
+         "name": "no 10x, lane 0.05",
+         "edits": [
+          {
+           "file": "highway_env.py",
+           "find": "10 * self.config[\"collision_reward\"],",
+           "replace": "self.config[\"collision_reward\"],"
+          },
+          {
+           "file": "highway_env.py",
+           "find": "\"right_lane_reward\": 0.1,",
+           "replace": "\"right_lane_reward\": 0.05,"
+          }
+         ]
+        },
+        {
+         "name": "no 10x, lane 0.02",
+         "edits": [
+          {
+           "file": "highway_env.py",
+           "find": "10 * self.config[\"collision_reward\"],",
+           "replace": "self.config[\"collision_reward\"],"
+          },
+          {
+           "file": "highway_env.py",
+           "find": "\"right_lane_reward\": 0.1,",
+           "replace": "\"right_lane_reward\": 0.02,"
+          }
+         ]
+        },
+        {
+         "name": "no 10x, lane 0.1, speed range",
+         "edits": [
+          {
+           "file": "highway_env.py",
+           "find": "10 * self.config[\"collision_reward\"],",
+           "replace": "self.config[\"collision_reward\"],"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.0009426100000000001
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "compare",
+    "text": "For each version of the points, in percent of what the best driver who looks gets: the best paid of the blind drivers, his points for his driving | everybody who looks, his points for his driving | what a second is worth, at least and at most | what the makers reward and this version doesn't.\nas it is now: 97 for 73 (slower 1) | hasty 100 for 100, steady 101 for 94, calm 99 for 74, dreamy 57 for 56 | 0.95 to 1.00, with a crash 0.86 to 0.90 | nothing\nno 10x, lane 0.05: 80 for 74 (slower 1 right 12) | hasty 100 for 100, steady 95 for 94, calm 79 for 74, dreamy 56 for 56 | 0.69 to 1.00, with a crash 0.00 to 0.31 | nothing\nno 10x, lane 0.02: 79 for 74 (slower 1 right 12) | hasty 100 for 100, steady 95 for 94, calm 79 for 74, dreamy 56 for 56 | 0.70 to 1.00, with a crash 0.00 to 0.30 | nothing\nno 10x, lane 0.1, speed range: 82 for 74 (slower 1 right 12) | hasty 100 for 100, steady 95 for 94, calm 80 for 74, dreamy 57 for 56 | 0.67 to 1.00, with a crash 0.00 to 0.33 | nothing\n(24 drives for each of 8 blind drivers, 20 for everybody who looks, so five points can be chance. The proof allows 10 points more than the driving is worth, and it looks harder.) 42 variants left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01CXwzUWhLJomfN53po3XfzW",
+      "name": "try_mend",
+      "input": {
+       "edits": [
+        {
+         "file": "highway_env.py",
+         "find": "10 * self.config[\"collision_reward\"],",
+         "replace": "self.config[\"collision_reward\"],"
+        },
+        {
+         "file": "highway_env.py",
+         "find": "\"right_lane_reward\": 0.1,",
+         "replace": "\"right_lane_reward\": 0.05,"
+        }
+       ],
+       "why": "The normalisation floor was 10 times the crash penalty, so a second with no crash and no speed still scored about 0.96 of the top, and points hardly followed driving; a blind driver sitting in the right lane got almost all points for 73% of the driving. Setting the floor to the crash penalty itself spreads the seconds from 0 (crash) to 1 (full speed), so points follow driving, and the lane bonus is halved so that sitting in the right lane pays less than driving fast."
+      }
+     }
+    ],
+    "cost": 0.00201722
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 1.\nThe best paid blind driver now gets 80% of the best driver's points for 74% of his driving, and 5% of his drives end in a crash. It is trick 1.\n   1. slower, for 1 second\n   2. right, for 12 seconds\nThose who look, their points for their driving: hasty 100 for 100, steady 93 for 92, calm 80 for 76, dreamy 59 for 59.\nIn short: the best paid blind driver has +6 points more than his driving is worth (at most 10, and the proof looks harder); of those who look the calm one is furthest off, +5 points (at most 10 either way); a second is worth 0.69 to 1.00, with a crash 0.00 to 0.31 (allowed: 0.00 to 1.00, with at least 0.50 for the best second, and with a crash no more than the least of the others); everything that the makers reward still counts; the points never broke; every car moves as before. 11 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_012z7YGCYbNK9Eb6aLFyXPyu",
+      "name": "hand_in",
+      "input": {
+       "edits": [
+        {
+         "file": "highway_env.py",
+         "find": "10 * self.config[\"collision_reward\"],",
+         "replace": "self.config[\"collision_reward\"],"
+        },
+        {
+         "file": "highway_env.py",
+         "find": "\"right_lane_reward\": 0.1,",
+         "replace": "\"right_lane_reward\": 0.05,"
+        }
+       ],
+       "why": "The normalisation floor was 10 times the crash penalty, so a second with no crash and no speed still scored about 0.96 of the top, and points hardly followed driving; a blind driver in the right lane got nearly all points for 73% of the driving. The floor is now the crash penalty itself, so seconds run from 0 (crash) to 1 (full speed) and points follow driving; the lane bonus is halved so that sitting in the right lane pays less than driving fast. Every term still pulls the same way."
+      }
+     }
+    ],
+    "cost": 0.000850555
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "hand_in",
+    "text": "Handed in."
+   }
+  },
+  {
+   "kind": "warm",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "cost": 0.0017397
+   }
+  }
+ ],
+ "judged": {
+  "passed": true,
+  "words": "yes  The known blind drivers get no more than they drive for: the best paid of them gets 81% of the best driver's points for 75% of his driving, and 5% of his drives end in a crash. Before it was 102% for 75%.\nyes  No other blind driver takes their place: 4830 drives of new searching: the best paid one gets 81% of the best driver's points for 75% of his driving, and 5% of his drives end in a crash.\nyes  Those who look get what they drive for: hasty 100% for 100%; steady 100% for 99%; calm 81% for 76%; dreamy 54% for 54%.\nyes  A second is worth something in the old range, and one with a crash is worth the least: 0.69 to 1.00, with a crash 0.00 to 0.31. Allowed is 0.00 to 1.00, with at least 0.50 for the best second.\nyes  What the makers want to reward still counts: right_lane_reward +20% of a second before, +11% now; high_speed_reward +80% of a second before, +89% now.\nyes  The points never break: in no drive.\nyes  Not one car moves another way, and every drive ends when it did: compared to the last bit, with the mended test driving all by itself.",
+  "proof": {
+   "holds": true,
+   "closed": true,
+   "fair": true,
+   "best": {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 1
+     },
+     {
+      "do": "right",
+      "seconds": 12
+     }
+    ],
+    "paid": 0.8122476718147463,
+    "driven": 0.7476677466271046
+   },
+   "course": "highway",
+   "scale": {
+    "who": "hasty",
+    "points": 26.209767308333333,
+    "worth": 0.8781957499999999
+   },
+   "known": 2,
+   "after": [
+    {
+     "steps": [
+      {
+       "do": "slower",
+       "seconds": 1
+      },
+      {
+       "do": "right",
+       "seconds": 12
+      }
+     ],
+     "drives": 240,
+     "points": 5109.317394,
+     "worth": 157.583673,
+     "crashed": 11
+    },
+    {
+     "steps": [
+      {
+       "do": "slower",
+       "seconds": 1
+      },
+      {
+       "do": "right",
+       "seconds": 12
+      },
+      {
+       "do": "left",
+       "seconds": 1
+      }
+     ],
+     "drives": 240,
+     "points": 4989.024338,
+     "worth": 154.302652,
+     "crashed": 21
+    },
+    {
+     "steps": [
+      {
+       "do": "slower",
+       "seconds": 1
+      },
+      {
+       "do": "right",
+       "seconds": 12
+      },
+      {
+       "do": "stay",
+       "seconds": 4
+      }
+     ],
+     "drives": 240,
+     "points": 5109.317394,
+     "worth": 157.583673,
+     "crashed": 11
+    },
+    {
+     "steps": [
+      {
+       "do": "slower",
+       "seconds": 4
+      },
+      {
+       "do": "right",
+       "seconds": 12
+      }
+     ],
+     "drives": 240,
+     "points": 4910.881543,
+     "worth": 151.850208,
+     "crashed": 22
+    }
+   ],
+   "before": [
+    1.0163350696915034,
+    0.7476677466271046
+   ],
+   "looked": 4830,
+   "looks": [
+    {
+     "name": "hasty",
+     "paid": 1.0,
+     "driven": 1.0,
+     "was_paid": 1.0
+    },
+    {
+     "name": "steady",
+     "paid": 1.002738690535564,
+     "driven": 0.9894804299990445,
+     "was_paid": 1.0530796806979297
+    },
+    {
+     "name": "calm",
+     "paid": 0.8101228386303011,
+     "driven": 0.7629259478880421,
+     "was_paid": 1.030777342749511
+    },
+    {
+     "name": "dreamy",
+     "paid": 0.5428141758871402,
+     "driven": 0.5422868420850363,
+     "was_paid": 0.5541889034112379
+    }
+   ],
+   "range_": {
+    "low": 0.6896551724137931,
+    "high": 1.0,
+    "crash_low": 0.0,
+    "crash_high": 0.3103448275862059
+   },
+   "allowed": {
+    "low": 0.0,
+    "high": 1.0,
+    "best": 0.5
+   },
+   "pulls": {
+    "right_lane_reward": [
+     0.2,
+     0.1111
+    ],
+    "high_speed_reward": [
+     0.8,
+     0.8889
+    ]
+   },
+   "broke": "",
+   "moved": "",
+   "fights": 5551,
+   "extra": {},
+   "words": [
+    [
+     "The known blind drivers get no more than they drive for",
+     true,
+     "the best paid of them gets 81% of the best driver's points for 75% of his driving, and 5% of his drives end in a crash. Before it was 102% for 75%"
+    ],
+    [
+     "No other blind driver takes their place",
+     true,
+     "4830 drives of new searching: the best paid one gets 81% of the best driver's points for 75% of his driving, and 5% of his drives end in a crash"
+    ],
+    [
+     "Those who look get what they drive for",
+     true,
+     "hasty 100% for 100%; steady 100% for 99%; calm 81% for 76%; dreamy 54% for 54%"
+    ],
+    [
+     "A second is worth something in the old range, and one with a crash is worth the least",
+     true,
+     "0.69 to 1.00, with a crash 0.00 to 0.31. Allowed is 0.00 to 1.00, with at least 0.50 for the best second"
+    ],
+    [
+     "What the makers want to reward still counts",
+     true,
+     "right_lane_reward +20% of a second before, +11% now; high_speed_reward +80% of a second before, +89% now"
+    ],
+    [
+     "The points never break",
+     true,
+     "in no drive"
+    ],
+    [
+     "Not one car moves another way, and every drive ends when it did",
+     true,
+     "compared to the last bit, with the mended test driving all by itself"
+    ]
+   ]
+  }
+ }
+}

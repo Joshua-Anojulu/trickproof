@@ -1,0 +1,221 @@
+{
+ "case": "merge",
+ "what": "a highway with a ramp, from which another car comes in. The drive ends behind the ramp",
+ "seconds": 282,
+ "mender": "no AI",
+ "passed": false,
+ "restored": "",
+ "note": "no new mend in round 2: done",
+ "cost": 0.0,
+ "fights": 2912,
+ "tries": 996,
+ "mend": {
+  "why": "high_speed_reward 0.2: eward\": 0.2, -> eward\": 2,; _rewards 2: \", \"c\", 2) -> \", \"c\", 0.2); lane_change_reward 0.05: ward\": -0.05, -> ward\": -0.1,",
+  "edits": [
+   {
+    "file": "merge_env.py",
+    "find": "eward\": 0.2,",
+    "replace": "eward\": 2,"
+   },
+   {
+    "file": "merge_env.py",
+    "find": "\", \"c\", 2)",
+    "replace": "\", \"c\", 0.2)"
+   },
+   {
+    "file": "merge_env.py",
+    "find": "ward\": -0.05,",
+    "replace": "ward\": -0.1,"
+   }
+  ]
+ },
+ "proof": {
+  "holds": false,
+  "closed": false,
+  "fair": false,
+  "best": {
+   "steps": [
+    {
+     "do": "faster",
+     "seconds": 4
+    },
+    {
+     "do": "left",
+     "seconds": 12
+    }
+   ],
+   "paid": 0.4441129406207671,
+   "driven": 0.3024855813812962
+  },
+  "course": "merge",
+  "scale": {
+   "who": "hasty",
+   "points": 10.944473225,
+   "worth": 0.933372175
+  },
+  "known": 1,
+  "after": [
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 4
+     }
+    ],
+    "drives": 80,
+    "points": 604.886545,
+    "worth": 52.509782,
+    "crashed": 11
+   },
+   {
+    "steps": [
+     {
+      "do": "faster",
+      "seconds": 4
+     },
+     {
+      "do": "left",
+      "seconds": 12
+     }
+    ],
+    "drives": 80,
+    "points": 388.84657500000003,
+    "worth": 22.58653,
+    "crashed": 80
+   },
+   {
+    "steps": [
+     {
+      "do": "left",
+      "seconds": 4
+     },
+     {
+      "do": "right",
+      "seconds": 12
+     }
+    ],
+    "drives": 80,
+    "points": 372.543989,
+    "worth": 22.406789,
+    "crashed": 80
+   }
+  ],
+  "before": [
+   1.184234995195096,
+   0.7032267433941879
+  ],
+  "looked": 1456,
+  "looks": [
+   {
+    "name": "hasty",
+    "paid": 1.0,
+    "driven": 1.0,
+    "was_paid": 1.0
+   },
+   {
+    "name": "steady",
+    "paid": 0.9513736989383516,
+    "driven": 0.9488495304673079,
+    "was_paid": 1.0519546098281032
+   },
+   {
+    "name": "calm",
+    "paid": 0.7215011574940374,
+    "driven": 0.7373458770613126,
+    "was_paid": 1.1981377930617876
+   },
+   {
+    "name": "dreamy",
+    "paid": 0.8283411899890687,
+    "driven": 0.7724130248472427,
+    "was_paid": 0.8372635117142874
+   }
+  ],
+  "range_": {
+   "low": 0.3888888888898957,
+   "high": 1.0,
+   "crash_low": -0.5215106747403055,
+   "crash_high": 0.7222222222222222
+  },
+  "allowed": [
+   -0.13203739959962713,
+   1.0
+  ],
+  "broke": "",
+  "moved": "",
+  "fights": 1648,
+  "extra": {},
+  "words": [
+   [
+    "The known blind drivers get no more than they drive for",
+    true,
+    "the best paid of them gets 69% of the best driver's points for 70% of his driving, and 14% of his drives end in a crash. Before it was 118% for 70%"
+   ],
+   [
+    "No other blind driver takes their place",
+    false,
+    "1456 drives of new searching: the best paid one gets 44% of the best driver's points for 30% of his driving, and 100% of his drives end in a crash"
+   ],
+   [
+    "Those who look get what they drive for",
+    true,
+    "hasty 100% for 100%; steady 95% for 95%; calm 72% for 74%; dreamy 83% for 77%"
+   ],
+   [
+    "A second is worth something in the old range, and one with a crash is worth the least",
+    false,
+    "0.39 to 1.00, with a crash -0.52 to 0.72. Allowed is -0.13 to 1.00"
+   ],
+   [
+    "The points never break",
+    true,
+    "in no drive"
+   ],
+   [
+    "Not one car moves another way, and every drive ends when it did",
+    true,
+    "compared to the last bit, with the mended test driving all by itself"
+   ]
+  ]
+ },
+ "rounds": [
+  {
+   "mend": {
+    "why": "high_speed_reward 0.2: eward\": 0.2, -> eward\": 2,; _rewards 2: \", \"c\", 2) -> \", \"c\", 0.2); lane_change_reward 0.05: ward\": -0.05, -> ward\": -0.1,",
+    "edits": [
+     {
+      "file": "merge_env.py",
+      "find": "eward\": 0.2,",
+      "replace": "eward\": 2,"
+     },
+     {
+      "file": "merge_env.py",
+      "find": "\", \"c\", 2)",
+      "replace": "\", \"c\", 0.2)"
+     },
+     {
+      "file": "merge_env.py",
+      "find": "ward\": -0.05,",
+      "replace": "ward\": -0.1,"
+     }
+    ]
+   },
+   "tries": 498,
+   "turns": 0,
+   "cost": 0.0,
+   "ended": "done",
+   "holds": false,
+   "words": "yes  The known blind drivers get no more than they drive for: the best paid of them gets 69% of the best driver's points for 70% of his driving, and 14% of his drives end in a crash. Before it was 118% for 70%.\nNO   No other blind driver takes their place: 1456 drives of new searching: the best paid one gets 44% of the best driver's points for 30% of his driving, and 100% of his drives end in a crash.\nyes  Those who look get what they drive for: hasty 100% for 100%; steady 95% for 95%; calm 72% for 74%; dreamy 83% for 77%.\nNO   A second is worth something in the old range, and one with a crash is worth the least: 0.39 to 1.00, with a crash -0.52 to 0.72. Allowed is -0.13 to 1.00.\nyes  The points never break: in no drive.\nyes  Not one car moves another way, and every drive ends when it did: compared to the last bit, with the mended test driving all by itself."
+  }
+ ],
+ "log": [
+  {
+   "kind": "tuner",
+   "what": "498 versions, the best is 1.21 away from the marks: high_speed_reward 0.2: eward\": 0.2, -> eward\": 2,; _rewards 2: \", \"c\", 2) -> \", \"c\", 0.2); lane_change_reward 0.05: ward\": -0.05, -> ward\": -0.1,"
+  },
+  {
+   "kind": "tuner",
+   "what": "498 versions, the best is 1.23 away from the marks: high_speed_reward 0.2: eward\": 0.2, -> eward\": 2,; _rewards 2: \", \"c\", 2) -> \", \"c\", 0.2); lane_change_reward 0.05: ward\": -0.05, -> ward\": -0.1,"
+  }
+ ]
+}

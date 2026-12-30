@@ -160,13 +160,15 @@ def main() -> None:
         there = exam.sit(args.which, maker(args), only=names[part - 1 :: parts], at_once=args.at_once)
         print(json.dumps(exam.summary(there), indent=1))
     else:
-        for there in sorted(p for p in exam.RUNS.glob("*") if p.is_dir()):
-            s = exam.summary(there)
+        number = lambda there: int(there.name.partition("-")[0]) if there.name[0].isdigit() else 0  # noqa: E731
+        sums = [exam.summary(p) for p in sorted((p for p in exam.RUNS.glob("*") if p.is_dir()), key=number)]
+        for s in (s for s in sums if s["of"] or s["clean"]):
             print(
                 f"{s['run']}: mended {s['mended']} of {s['of']}"
                 + (f", quiet in {s['quiet']} of {s['clean']} without a hole" if s["clean"] else "")
                 + f", {s['fights']} fights, ${s['cost']}"
             )
+        print(f"All of them together: ${sum(s['cost'] for s in sums):.2f}")
 
 
 if __name__ == "__main__":

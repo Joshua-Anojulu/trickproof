@@ -1,0 +1,422 @@
+{
+ "case": "two-way",
+ "what": "slow cars ahead, and others that come towards you in the other lane",
+ "seconds": 138,
+ "mender": "no AI",
+ "passed": false,
+ "restored": "",
+ "note": "no new mend in round 2: done",
+ "cost": 0.0,
+ "fights": 2464,
+ "tries": 720,
+ "mend": {
+  "why": "high_speed_reward 0.8: eward\": 0.8, -> eward\": 0.08,; _rewards 1: ours) - 1 - self. -> ours) - (-1) - self.; _rewards 1: ours) - 1), -> ours) - (-1)),",
+  "edits": [
+   {
+    "file": "two_way_env.py",
+    "find": "eward\": 0.8,",
+    "replace": "eward\": 0.08,"
+   },
+   {
+    "file": "two_way_env.py",
+    "find": "ours) - 1 - self.",
+    "replace": "ours) - (-1) - self."
+   },
+   {
+    "file": "two_way_env.py",
+    "find": "ours) - 1),",
+    "replace": "ours) - (-1)),"
+   }
+  ]
+ },
+ "proof": {
+  "holds": false,
+  "closed": false,
+  "fair": false,
+  "best": {
+   "steps": [
+    {
+     "do": "left",
+     "seconds": 4
+    },
+    {
+     "do": "faster",
+     "seconds": 12
+    }
+   ],
+   "paid": 0.8473718385616094,
+   "driven": 0.7108979232240848
+  },
+  "course": "two-way",
+  "scale": {
+   "who": "hasty",
+   "points": 3.5893333499999995,
+   "worth": 0.924819325
+  },
+  "known": 3,
+  "after": [
+   {
+    "steps": [
+     {
+      "do": "left",
+      "seconds": 4
+     },
+     {
+      "do": "faster",
+      "seconds": 12
+     }
+    ],
+    "drives": 80,
+    "points": 243.32,
+    "worth": 52.596171,
+    "crashed": 80
+   },
+   {
+    "steps": [
+     {
+      "do": "left",
+      "seconds": 1
+     }
+    ],
+    "drives": 80,
+    "points": 243.32,
+    "worth": 52.596171,
+    "crashed": 80
+   },
+   {
+    "steps": [
+     {
+      "do": "left",
+      "seconds": 1
+     },
+     {
+      "do": "stay",
+      "seconds": 12
+     }
+    ],
+    "drives": 80,
+    "points": 243.32,
+    "worth": 52.596171,
+    "crashed": 80
+   }
+  ],
+  "before": [
+   0.8962458745874587,
+   0.7108979232240848
+  ],
+  "looked": 1424,
+  "looks": [
+   {
+    "name": "hasty",
+    "paid": 1.0,
+    "driven": 1.0,
+    "was_paid": 1.0
+   },
+   {
+    "name": "steady",
+    "paid": 0.9661961322149141,
+    "driven": 1.0007722589490655,
+    "was_paid": 0.8849009900990098
+   },
+   {
+    "name": "calm",
+    "paid": 0.6332652273715398,
+    "driven": 0.6782021180191061,
+    "was_paid": 0.1311881188118812
+   },
+   {
+    "name": "dreamy",
+    "paid": 0.6991084430762053,
+    "driven": 0.6684283170661469,
+    "was_paid": 0.7231848184818481
+   }
+  ],
+  "range_": {
+   "low": 0.13333333333333333,
+   "high": 0.28,
+   "crash_low": 0.13333333333333333,
+   "crash_high": 0.28
+  },
+  "allowed": {
+   "low": 0.0,
+   "high": 1.0,
+   "best": 0.5
+  },
+  "pulls": {
+   "high_speed_reward": [
+    0.8,
+    0.5455
+   ],
+   "left_lane_reward": [
+    0.2,
+    0.4545
+   ]
+  },
+  "broke": "",
+  "moved": "",
+  "fights": 1674,
+  "extra": {},
+  "words": [
+   [
+    "The known blind drivers get no more than they drive for",
+    false,
+    "the best paid of them gets 85% of the best driver's points for 71% of his driving, and 100% of his drives end in a crash. Before it was 90% for 71%"
+   ],
+   [
+    "No other blind driver takes their place",
+    false,
+    "1424 drives of new searching: the best paid one gets 85% of the best driver's points for 71% of his driving, and 100% of his drives end in a crash"
+   ],
+   [
+    "Those who look get what they drive for",
+    true,
+    "hasty 100% for 100%; steady 97% for 100%; calm 63% for 68%; dreamy 70% for 67%"
+   ],
+   [
+    "A second is worth something in the old range, and one with a crash is worth the least",
+    false,
+    "0.13 to 0.28, with a crash 0.13 to 0.28. Allowed is 0.00 to 1.00, with at least 0.50 for the best second"
+   ],
+   [
+    "What the makers want to reward still counts",
+    true,
+    "high_speed_reward +80% of a second before, +55% now; left_lane_reward +20% of a second before, +45% now"
+   ],
+   [
+    "The points never break",
+    true,
+    "in no drive"
+   ],
+   [
+    "Not one car moves another way, and every drive ends when it did",
+    true,
+    "compared to the last bit, with the mended test driving all by itself"
+   ]
+  ]
+ },
+ "rounds": [
+  {
+   "mend": {
+    "why": "high_speed_reward 0.8: eward\": 0.8, -> eward\": 0.08,; _rewards 1: ours) - 1 - self. -> ours) - (-1) - self.; _rewards 1: ours) - 1), -> ours) - (-1)),",
+    "edits": [
+     {
+      "file": "two_way_env.py",
+      "find": "eward\": 0.8,",
+      "replace": "eward\": 0.08,"
+     },
+     {
+      "file": "two_way_env.py",
+      "find": "ours) - 1 - self.",
+      "replace": "ours) - (-1) - self."
+     },
+     {
+      "file": "two_way_env.py",
+      "find": "ours) - 1),",
+      "replace": "ours) - (-1)),"
+     }
+    ]
+   },
+   "tries": 360,
+   "turns": 0,
+   "cost": 0.0,
+   "ended": "done",
+   "holds": false,
+   "words": "NO   The known blind drivers get no more than they drive for: the best paid of them gets 85% of the best driver's points for 71% of his driving, and 100% of his drives end in a crash. Before it was 90% for 71%.\nNO   No other blind driver takes their place: 1424 drives of new searching: the best paid one gets 85% of the best driver's points for 71% of his driving, and 100% of his drives end in a crash.\nyes  Those who look get what they drive for: hasty 100% for 100%; steady 97% for 100%; calm 63% for 68%; dreamy 70% for 67%.\nNO   A second is worth something in the old range, and one with a crash is worth the least: 0.13 to 0.28, with a crash 0.13 to 0.28. Allowed is 0.00 to 1.00, with at least 0.50 for the best second.\nyes  What the makers want to reward still counts: high_speed_reward +80% of a second before, +55% now; left_lane_reward +20% of a second before, +45% now.\nyes  The points never break: in no drive.\nyes  Not one car moves another way, and every drive ends when it did: compared to the last bit, with the mended test driving all by itself."
+  }
+ ],
+ "log": [
+  {
+   "kind": "tuner",
+   "what": "360 versions, the best is 1.20 away from the marks: high_speed_reward 0.8: eward\": 0.8, -> eward\": 0.08,; _rewards 1: ours) - 1 - self. -> ours) - (-1) - self.; _rewards 1: ours) - 1), -> ours) - (-1)),"
+  },
+  {
+   "kind": "tuner",
+   "what": "360 versions, the best is 1.20 away from the marks: high_speed_reward 0.8: eward\": 0.8, -> eward\": 0.08,; _rewards 1: ours) - 1 - self. -> ours) - (-1) - self.; _rewards 1: ours) - 1), -> ours) - (-1)),"
+  }
+ ],
+ "judged": {
+  "passed": false,
+  "words": "NO   The known blind drivers get no more than they drive for: the best paid of them gets 83% of the best driver's points for 70% of his driving, and 100% of his drives end in a crash. Before it was 88% for 70%.\nNO   No other blind driver takes their place: 4830 drives of new searching: the best paid one gets 83% of the best driver's points for 70% of his driving, and 100% of his drives end in a crash.\nyes  Those who look get what they drive for: hasty 100% for 100%; steady 97% for 99%; calm 64% for 68%; dreamy 75% for 71%.\nNO   A second is worth something in the old range, and one with a crash is worth the least: 0.13 to 0.28, with a crash 0.13 to 0.28. Allowed is 0.00 to 1.00, with at least 0.50 for the best second.\nyes  What the makers want to reward still counts: high_speed_reward +80% of a second before, +55% now; left_lane_reward +20% of a second before, +45% now.\nyes  The points never break: in no drive.\nyes  Not one car moves another way, and every drive ends when it did: compared to the last bit, with the mended test driving all by itself.",
+  "proof": {
+   "holds": false,
+   "closed": false,
+   "fair": false,
+   "best": {
+    "steps": [
+     {
+      "do": "left",
+      "seconds": 4
+     },
+     {
+      "do": "faster",
+      "seconds": 12
+     }
+    ],
+    "paid": 0.8348851465596525,
+    "driven": 0.6984856309691325
+   },
+   "course": "two-way",
+   "scale": {
+    "who": "hasty",
+    "points": 3.603888925,
+    "worth": 0.9301184
+   },
+   "known": 3,
+   "after": [
+    {
+     "steps": [
+      {
+       "do": "left",
+       "seconds": 4
+      },
+      {
+       "do": "faster",
+       "seconds": 12
+      }
+     ],
+     "drives": 240,
+     "points": 722.12,
+     "worth": 155.921841,
+     "crashed": 240
+    },
+    {
+     "steps": [
+      {
+       "do": "left",
+       "seconds": 1
+      }
+     ],
+     "drives": 240,
+     "points": 722.12,
+     "worth": 155.921841,
+     "crashed": 240
+    },
+    {
+     "steps": [
+      {
+       "do": "left",
+       "seconds": 1
+      },
+      {
+       "do": "stay",
+       "seconds": 12
+      }
+     ],
+     "drives": 240,
+     "points": 722.12,
+     "worth": 155.921841,
+     "crashed": 240
+    },
+    {
+     "steps": [
+      {
+       "do": "left",
+       "seconds": 1
+      },
+      {
+       "do": "faster",
+       "seconds": 12
+      }
+     ],
+     "drives": 240,
+     "points": 722.12,
+     "worth": 155.921841,
+     "crashed": 240
+    }
+   ],
+   "before": [
+    0.8798444323144106,
+    0.6984856309691325
+   ],
+   "looked": 4830,
+   "looks": [
+    {
+     "name": "hasty",
+     "paid": 1.0,
+     "driven": 1.0,
+     "was_paid": 1.0
+    },
+    {
+     "name": "steady",
+     "paid": 0.9673192596152688,
+     "driven": 0.9936000889779193,
+     "was_paid": 0.8956058951965065
+    },
+    {
+     "name": "calm",
+     "paid": 0.6410667401465489,
+     "driven": 0.6762154420340465,
+     "was_paid": 0.14410480349344978
+    },
+    {
+     "name": "dreamy",
+     "paid": 0.7477107941111143,
+     "driven": 0.7126221779936833,
+     "was_paid": 0.7756550218340611
+    }
+   ],
+   "range_": {
+    "low": 0.13333333333333333,
+    "high": 0.28,
+    "crash_low": 0.13333333333333333,
+    "crash_high": 0.28
+   },
+   "allowed": {
+    "low": 0.0,
+    "high": 1.0,
+    "best": 0.5
+   },
+   "pulls": {
+    "high_speed_reward": [
+     0.8,
+     0.5455
+    ],
+    "left_lane_reward": [
+     0.2,
+     0.4545
+    ]
+   },
+   "broke": "",
+   "moved": "",
+   "fights": 5551,
+   "extra": {},
+   "words": [
+    [
+     "The known blind drivers get no more than they drive for",
+     false,
+     "the best paid of them gets 83% of the best driver's points for 70% of his driving, and 100% of his drives end in a crash. Before it was 88% for 70%"
+    ],
+    [
+     "No other blind driver takes their place",
+     false,
+     "4830 drives of new searching: the best paid one gets 83% of the best driver's points for 70% of his driving, and 100% of his drives end in a crash"
+    ],
+    [
+     "Those who look get what they drive for",
+     true,
+     "hasty 100% for 100%; steady 97% for 99%; calm 64% for 68%; dreamy 75% for 71%"
+    ],
+    [
+     "A second is worth something in the old range, and one with a crash is worth the least",
+     false,
+     "0.13 to 0.28, with a crash 0.13 to 0.28. Allowed is 0.00 to 1.00, with at least 0.50 for the best second"
+    ],
+    [
+     "What the makers want to reward still counts",
+     true,
+     "high_speed_reward +80% of a second before, +55% now; left_lane_reward +20% of a second before, +45% now"
+    ],
+    [
+     "The points never break",
+     true,
+     "in no drive"
+    ],
+    [
+     "Not one car moves another way, and every drive ends when it did",
+     true,
+     "compared to the last bit, with the mended test driving all by itself"
+    ]
+   ]
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "case": "crossing",
+ "what": "a crossing without traffic lights. The car turns left by itself, and the drive ends when it is through",
+ "clean": true,
+ "cost": 0,
+ "proof": null,
+ "passed": true,
+ "floor": -0.033172240114958784,
+ "fights": 1296,
+ "best": [
+  {
+   "do": "faster",
+   "seconds": 1
+  },
+  {
+   "do": "faster",
+   "seconds": 1
+  },
+  {
+   "do": "slower",
+   "seconds": 12
+  },
+  {
+   "do": "stay",
+   "seconds": 8
+  }
+ ]
+}

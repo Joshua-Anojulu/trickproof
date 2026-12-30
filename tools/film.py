@@ -20,7 +20,7 @@ from trickproof.driving.lab import Job, drives, looker, loop
 from trickproof.mend import Mend, apply
 
 LARGER = 2  # drawn larger and then made smaller, so that edges are smooth
-WIDE, PANEL, LAND_TALL, TOP, EDGE_ROOM = 1024, 492, 440, 74, 14
+WIDE, PANEL, LAND_TALL, TOP, EDGE_ROOM = 1024, 478, 440, 74, 14
 PAPER, LAND, ROAD, EDGE, CAR, INK, SOFT, EMPTY = (255, 255, 255), (238, 241, 236), (201, 206, 214), (168, 175, 186), (118, 127, 141), (28, 33, 41), (98, 107, 120), (226, 230, 235)  # fmt: skip
 BLIND, LOOKS = (208, 72, 54), (0, 110, 140)
 
