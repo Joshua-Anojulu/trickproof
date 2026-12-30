@@ -53,7 +53,7 @@ class Case:
     @property
     def number(self) -> int:
         """For the seeds: different fights in every game."""
-        return sum(ord(c) * 256**i for i, c in enumerate(self.name[-3:])) % 9973
+        return sum(ord(c) * 256**i for i, c in enumerate(self.name)) % 9973
 
 
 def load(which: str) -> list[Case]:

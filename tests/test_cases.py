@@ -2,11 +2,12 @@ import json
 
 import pytest
 
-from trickproof import cases
+from trickproof import cases, game
 from trickproof.game.lab import strokes
 from trickproof.literals import blank
 
-ALL = [c for which in cases.SETS for c in cases.load(which)]
+EVERY = [c for which in cases.SETS for c in cases.load(which)]
+ALL = [c for c in EVERY if c.world is game]
 
 
 def test_every_flaw_can_be_planted(base):
@@ -21,7 +22,7 @@ def test_the_rules_still_run_with_every_flaw(base):
 
 
 def test_every_flaw_comes_with_tricks():
-    assert all(bool(case.tricks) == (case.kind == "flaw") for case in ALL)
+    assert all(bool(case.tricks) == (case.kind == "flaw") for case in EVERY)
 
 
 def test_nothing_gives_the_flaw_away():
@@ -46,3 +47,8 @@ def test_the_orders_in_the_comments_are_only_comments(base):
 
 def test_each_game_has_its_own_fights():
     assert len({case.number for case in ALL}) == len(ALL)
+    assert len({case.number for case in EVERY if case.world is not game}) == len(EVERY) - len(ALL)
+
+
+def test_every_name_is_there_only_once():
+    assert len({case.name for case in EVERY}) == len(EVERY)
