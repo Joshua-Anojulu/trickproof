@@ -1,9 +1,9 @@
 """What the loop needs to know about a world. There are two: the fight of a game (game/) and public driving tests (driving/).
 
-A world is a package with these names in it: `Mender`, the agent with the words and tools for this world; `prove`, the
-proof of a mend; `same`, whether two sets of rules play the same; `alarm`, whether the search finds anything in rules
-that are fine; and SCREEN, QUICK and JUDGE, how much is tried for a proof between two rounds, for a glance, and for the
-last word."""
+A world is a package with these names in it: `Mender`, the agent with the words and tools for this world; `Tuner`, the
+rival without AI; `prove`, the proof of a mend; `same`, whether two sets of rules play the same; `alarm`, whether the
+search finds anything in rules that are fine; and SCREEN, QUICK and JUDGE, how much is tried for a proof between two
+rounds, for a glance, and for the last word."""
 
 from __future__ import annotations
 
@@ -55,6 +55,7 @@ class World(Protocol):
     QUICK: Any
     JUDGE: Any
     Mender: type
+    Tuner: type
     prove: Callable[..., Proof]
     same: Callable[..., str]
     alarm: Callable[..., dict]

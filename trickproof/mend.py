@@ -11,7 +11,7 @@ import shutil
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from .literals import blank
+from .literals import Literal, blank
 from .world import ROOT
 
 WORK = ROOT / "work"
@@ -144,3 +144,21 @@ def folder(changed: dict[str, str], rules: Path) -> Path:
 
 def apply(mend: Mend, rules: Path, *, most_edits: int = MOST_EDITS) -> Path:
     return folder(check(mend, Sources.of(rules), most_edits=most_edits), rules) if mend.edits else rules
+
+
+def written(value: float) -> str:
+    text = f"{value:.4g}"
+    return text if "e" not in text else f"{value:.6f}"
+
+
+def edit_at(source: str, one: Literal, new: str) -> Edit:
+    """An exact replacement for one number: as much text around it as it takes to stand there only once."""
+    for room in range(8, 400, 8):
+        a, b = max(0, one.start - room), min(len(source), one.end + room)
+        a = max(a, source.rfind("\n", 0, one.start) + 1)
+        end = source.find("\n", one.end)
+        b = min(b, len(source) if end < 0 else end)
+        old = source[a:b]
+        if source.count(old) == 1:
+            return Edit(one.file, old, source[a : one.start] + new + source[one.end : b])
+    raise ValueError(f"no text around {one.name} is unique")

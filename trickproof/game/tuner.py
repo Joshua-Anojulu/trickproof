@@ -12,7 +12,7 @@ from pathlib import Path
 
 from ..agent import Work
 from ..literals import Literal, literals
-from ..mend import MOST_EDITS, Edit, Mend, Sources, check, folder
+from ..mend import MOST_EDITS, Mend, Sources, check, edit_at, folder, written
 from .coverage import used
 from .lab import MAY_CHANGE, Job, LabError, fights, loop
 from .proof import KEEP, KEEP_EACH, MOST_WINS, NEW, fought, fresh, honest, one_way, records
@@ -50,24 +50,6 @@ def candidates(rules: Path, sources: Sources) -> list[Literal]:
             if any(a <= one.start < b for a, b in ran.get(name, [])):
                 found.append(one)
     return found
-
-
-def written(value: float) -> str:
-    text = f"{value:.4g}"
-    return text if "e" not in text else f"{value:.6f}"
-
-
-def edit_at(source: str, one: Literal, new: str) -> Edit:
-    """An exact replacement for one number: as much text around it as it takes to stand there only once."""
-    for room in range(8, 400, 8):
-        a, b = max(0, one.start - room), min(len(source), one.end + room)
-        a = max(a, source.rfind("\n", 0, one.start) + 1)
-        end = source.find("\n", one.end)
-        b = min(b, len(source) if end < 0 else end)
-        old = source[a:b]
-        if source.count(old) == 1:
-            return Edit(one.file, old, source[a : one.start] + new + source[one.end : b])
-    raise ValueError(f"no text around {one.name} is unique")
 
 
 def turned(one: Literal, dice: random.Random) -> list[str]:

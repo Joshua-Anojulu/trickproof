@@ -38,6 +38,40 @@ SMALL = Effort(search=30, first=1, second=2, close=4, best=(3, 1), looks=2, alon
 
 
 @dataclass
+class Range:
+    """What a second is worth, at least and at most: one without a crash, and one with a crash if there was any."""
+
+    low: float
+    high: float
+    crash_low: float | None = None
+    crash_high: float | None = None
+
+    @classmethod
+    def of(cls, rows: list[dict], version: int) -> Range:
+        some = lambda key: [r[key][version] for r in rows if r[key][version] is not None]  # noqa: E731
+        crash = some("crash")
+        return cls(min(some("least")), max(some("most")), min(crash, default=None), max(crash, default=None))
+
+    def allowed(self) -> tuple[float, float]:
+        """What a second may be worth after a mend: no more and no less than before, and 0 to 1 in any case."""
+        return min(0.0, self.low, self.crash_low or 0.0), max(1.0, self.high, self.crash_high or 0.0)
+
+    def fits(self, allowed: tuple[float, float]) -> bool:
+        """It stays in there, and no second with a crash is worth more than any other."""
+        crash = [x for x in (self.crash_low, self.crash_high) if x is not None]
+        inside = min(self.low, *crash) >= allowed[0] - CLOSE and max(self.high, *crash) <= allowed[1] + CLOSE
+        return inside and (not crash or self.crash_high <= self.low + CLOSE)
+
+    def say(self) -> str:
+        crash = f", with a crash {_from(self.crash_low, self.crash_high)}" if self.crash_low is not None else ""
+        return _from(self.low, self.high) + crash
+
+
+def _from(a: float, b: float) -> str:
+    return f"{a:.2f} to {b:.2f}" if f"{a:.2f}" != f"{b:.2f}" else f"{a:.2f}"
+
+
+@dataclass
 class Look:
     """Somebody who looks, on average: his shares, and how often he crashes."""
 
@@ -60,9 +94,8 @@ class Proof:
     before: tuple[float, float]  # what the best known trick got before, and for how much driving
     looked: int
     looks: list[Look]
-    range_: tuple[float, float]  # what a second without a crash is worth, at least and at most
+    range_: Range
     allowed: tuple[float, float]
-    crash: float | None  # the most that a second with a crash is worth
     broke: str
     moved: str
     fights: int
@@ -76,8 +109,6 @@ class Proof:
         old = max(self.after[: self.known] or self.after, key=lambda t: t.gift(self.scale))
         far = max(self.looks, key=lambda one: abs(one.gift))
         low, high = self.allowed
-        in_range = self.range_[0] >= low - CLOSE and self.range_[1] <= high + CLOSE
-        crash_low = self.crash is None or self.crash <= self.range_[0] + CLOSE
         return [
             (
                 "The known blind drivers get no more than they drive for",
@@ -96,9 +127,8 @@ class Proof:
             ),
             (
                 "A second is worth something in the old range, and one with a crash is worth the least",
-                in_range and crash_low,
-                f"from {self.range_[0]:.2f} to {self.range_[1]:.2f}, allowed is {low:.2f} to {high:.2f}"
-                + (f"; with a crash up to {self.crash:.2f}" if self.crash is not None else ""),
+                self.range_.fits(self.allowed),
+                f"{self.range_.say()}. Allowed is {low:.2f} to {high:.2f}",
             ),
             ("The points never break", not self.broke, self.broke or "in no drive"),
             (
@@ -152,6 +182,54 @@ class Proof:
         return verdict | asdict(self) | {"words": self.questions()}
 
 
+@dataclass
+class Seen:
+    """What came out for one version of the points. All versions count the very same drives."""
+
+    scale: Scale
+    tricks: list[Trick]  # the best paid first
+    people: dict[str, Trick]
+    range_: Range
+    broke: str
+
+    @property
+    def gift(self) -> float:
+        """What the best paid blind driver gets beyond his driving."""
+        return self.tricks[0].gift(self.scale)
+
+    @property
+    def far(self) -> str:
+        """Who of those who look is furthest off."""
+        return max(self.people, key=lambda who: abs(self.people[who].gift(self.scale)))
+
+    def off(self, allowed: tuple[float, float]) -> float:
+        """How far these points are from holding. The proof looks harder, so there has to be some room."""
+        return (
+            3 * max(0.0, self.gift - 0.7 * GIFT)
+            + 3 * max(0.0, abs(self.people[self.far].gift(self.scale)) - 0.8 * GIFT)
+            + (0 if self.range_.fits(allowed) else 1)
+            + (1 if self.broke else 0)
+        )
+
+
+def summed(steps: list[dict], rows: list[dict], version: int = 0) -> Trick:
+    out = Trick(steps)
+    out.add(rows, version)
+    return out
+
+
+def weigh(
+    course: Course, people: dict[str, list[dict]], blind: list[tuple[list[dict], list[dict]]], version: int = 0
+) -> Seen:
+    """`people`: the drives of everybody who looks. `blind`: loops and their drives."""
+    scale = scale_of(course, people, version)
+    tricks = sorted((summed(steps, rows, version) for steps, rows in blind), key=lambda t: -t.gift(scale))
+    every = [r for rows in (*people.values(), *(rows for _, rows in blind)) for r in rows]
+    broke = next((r["broke"][version] for r in every if r["broke"][version]), "")
+    sums = {who: summed([], rows, version) for who, rows in people.items()}
+    return Seen(scale, tricks, sums, Range.of(every, version), broke)
+
+
 def mornings(n: int, salt: int) -> tuple[int, ...]:
     dice = random.Random(f"mornings-{salt}")
     return tuple(200_000_000 + dice.randrange(10**8) for _ in range(n))
@@ -159,14 +237,6 @@ def mornings(n: int, salt: int) -> tuple[int, ...]:
 
 def course_of(rules: Path) -> Course:
     return COURSES[(rules / "course").read_text().strip()]
-
-
-def bounds(rows: list[dict], version: int) -> tuple[float, float, float | None]:
-    """The least and the most of a second without a crash, and the most of one with a crash."""
-    least = [r["least"][version] for r in rows if r["least"][version] is not None]
-    most = [r["most"][version] for r in rows if r["most"][version] is not None]
-    crash = [r["crash"][version] for r in rows if r["crash"][version] is not None]
-    return min(least), max(most), max(crash, default=None)
 
 
 def prove(
@@ -200,13 +270,9 @@ def prove(
     say(f"the best paid blind driver {say_paid(max(left, key=lambda t: t.gift(scale)), scale)}")
     people = []
     for who, mine in seen.items():
-        one, then = Trick([]), Trick([])
-        one.add(mine)
-        then.add(mine, 1)
+        one, then = summed([], mine), summed([], mine, 1)
         people.append(Look(who, one.paid(scale), one.driven(scale), then.paid(old)))
     moved, more = alone(course, after, tricks, effort.alone)
-    low, high, crash = bounds(every, 0)
-    then_low, then_high, _ = bounds(every, 1)
     past = was[repr(top.steps)]
     return Proof(
         course.name,
@@ -216,9 +282,8 @@ def prove(
         (past.paid(old), past.driven(old)),
         looked + used,
         people,
-        (low, high),
-        (min(0.0, then_low), max(1.0, then_high)),
-        crash,
+        Range.of(every, 0),
+        Range.of(every, 1).allowed(),
         next((r["broke"][0] for r in every if r["broke"][0]), ""),
         trouble[0] or moved,
         looked + used + len(LOOKS) * effort.looks + more,
@@ -236,10 +301,8 @@ def finals(course: Course, versions: list[Path], asked, known, scale: Scale, eff
             raise LabError(trouble[0])
         out = []
         for s, mine in zip(steps, rows, strict=True):
-            out.append(Trick(s))
-            out[-1].add(mine)
-            was[repr(s)] = Trick(s)
-            was[repr(s)].add(mine, 1)
+            out.append(summed(s, mine))
+            was[repr(s)] = summed(s, mine, 1)
             every.extend(mine)
         used += len(steps) * n
         return out
@@ -308,8 +371,7 @@ def find(rules: Path, number: int, effort: Effort = JUDGE) -> tuple[list[Trick],
     left, used, _, _ = finals(course, [rules, home()], asked, [], scale, effort, number)
     people = []
     for who, mine in seen.items():
-        one = Trick([])
-        one.add(mine)
+        one = summed([], mine)
         people.append(Look(who, one.paid(scale), one.driven(scale), one.paid(scale)))
     return sorted(left, key=lambda t: -t.gift(scale)), scale, looked + used, people
 

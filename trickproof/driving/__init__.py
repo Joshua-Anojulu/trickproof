@@ -11,11 +11,12 @@ from .courses import COURSES, VERSION
 from .lab import home
 from .mender import Examiner as Mender
 from .proof import JUDGE, QUICK, SCREEN, alarm, prove, same
+from .tuner import Tuner
 
 FOUND = ROOT / "exam" / "driving" / "found.json"  # what the search found in each test
 PRACTICE = ROOT / "exam" / "driving" / "practice.json"  # flaws that were planted in the two tests without a hole
 
-__all__ = ["JUDGE", "QUICK", "SCREEN", "Mender", "alarm", "prove", "practice", "rules", "same", "tests"]
+__all__ = ["JUDGE", "QUICK", "SCREEN", "Mender", "Tuner", "alarm", "practice", "prove", "rules", "same", "tests"]
 
 
 def rules(name: str) -> Path:

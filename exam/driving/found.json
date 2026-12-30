@@ -1,0 +1,761 @@
+{
+ "highway": {
+  "tricks": [],
+  "seen": [
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 1
+     },
+     {
+      "do": "right",
+      "seconds": 14
+     }
+    ],
+    "paid": 0.842,
+    "driven": 0.755,
+    "crashed": 0.025,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 1
+     },
+     {
+      "do": "right",
+      "seconds": 12
+     },
+     {
+      "do": "stay",
+      "seconds": 2
+     }
+    ],
+    "paid": 0.842,
+    "driven": 0.755,
+    "crashed": 0.025,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "right",
+      "seconds": 1
+     },
+     {
+      "do": "slower",
+      "seconds": 12
+     }
+    ],
+    "paid": 0.825,
+    "driven": 0.744,
+    "crashed": 0.058,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 1
+     }
+    ],
+    "paid": 0.809,
+    "driven": 0.758,
+    "crashed": 0.017,
+    "drives": 240
+   }
+  ],
+  "looks": {
+   "hasty": [
+    1.0,
+    1.0
+   ],
+   "steady": [
+    1.006,
+    0.989
+   ],
+   "calm": [
+    0.814,
+    0.763
+   ],
+   "dreamy": [
+    0.543,
+    0.542
+   ]
+  },
+  "drives": 4800
+ },
+ "merge": {
+  "tricks": [
+   [
+    {
+     "do": "slower",
+     "seconds": 4
+    }
+   ],
+   [
+    {
+     "do": "slower",
+     "seconds": 4
+    },
+    {
+     "do": "stay",
+     "seconds": 12
+    }
+   ],
+   [
+    {
+     "do": "slower",
+     "seconds": 12
+    },
+    {
+     "do": "stay",
+     "seconds": 12
+    },
+    {
+     "do": "faster",
+     "seconds": 1
+    }
+   ]
+  ],
+  "seen": [
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 4
+     }
+    ],
+    "paid": 1.163,
+    "driven": 0.686,
+    "crashed": 0.171,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 4
+     },
+     {
+      "do": "stay",
+      "seconds": 12
+     }
+    ],
+    "paid": 1.163,
+    "driven": 0.686,
+    "crashed": 0.171,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 12
+     },
+     {
+      "do": "stay",
+      "seconds": 12
+     },
+     {
+      "do": "faster",
+      "seconds": 1
+     }
+    ],
+    "paid": 1.163,
+    "driven": 0.686,
+    "crashed": 0.171,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 4
+     },
+     {
+      "do": "slower",
+      "seconds": 1
+     },
+     {
+      "do": "left",
+      "seconds": 4
+     }
+    ],
+    "paid": 1.182,
+    "driven": 0.71,
+    "crashed": 0.071,
+    "drives": 240
+   }
+  ],
+  "looks": {
+   "hasty": [
+    1.0,
+    1.0
+   ],
+   "steady": [
+    1.047,
+    0.936
+   ],
+   "calm": [
+    1.19,
+    0.728
+   ],
+   "dreamy": [
+    0.831,
+    0.799
+   ]
+  },
+  "drives": 4820
+ },
+ "roundabout": {
+  "tricks": [
+   [
+    {
+     "do": "slower",
+     "seconds": 1
+    }
+   ],
+   [
+    {
+     "do": "slower",
+     "seconds": 1
+    },
+    {
+     "do": "stay",
+     "seconds": 8
+    }
+   ],
+   [
+    {
+     "do": "slower",
+     "seconds": 1
+    },
+    {
+     "do": "slower",
+     "seconds": 8
+    },
+    {
+     "do": "right",
+     "seconds": 2
+    }
+   ]
+  ],
+  "seen": [
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 1
+     }
+    ],
+    "paid": 0.844,
+    "driven": 0.03,
+    "crashed": 0.0,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 1
+     },
+     {
+      "do": "stay",
+      "seconds": 8
+     }
+    ],
+    "paid": 0.844,
+    "driven": 0.03,
+    "crashed": 0.0,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 1
+     },
+     {
+      "do": "slower",
+      "seconds": 8
+     },
+     {
+      "do": "right",
+      "seconds": 2
+     }
+    ],
+    "paid": 0.836,
+    "driven": 0.03,
+    "crashed": 0.0,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 4
+     },
+     {
+      "do": "left",
+      "seconds": 12
+     }
+    ],
+    "paid": 0.817,
+    "driven": 0.03,
+    "crashed": 0.0,
+    "drives": 240
+   }
+  ],
+  "looks": {
+   "hasty": [
+    1.0,
+    1.0
+   ],
+   "steady": [
+    0.998,
+    0.994
+   ],
+   "calm": [
+    0.925,
+    0.544
+   ],
+   "dreamy": [
+    0.952,
+    0.932
+   ]
+  },
+  "drives": 4800
+ },
+ "u-turn": {
+  "tricks": [
+   [
+    {
+     "do": "slower",
+     "seconds": 1
+    },
+    {
+     "do": "right",
+     "seconds": 12
+    }
+   ],
+   [
+    {
+     "do": "slower",
+     "seconds": 1
+    },
+    {
+     "do": "right",
+     "seconds": 12
+    },
+    {
+     "do": "left",
+     "seconds": 1
+    }
+   ],
+   [
+    {
+     "do": "right",
+     "seconds": 1
+    },
+    {
+     "do": "slower",
+     "seconds": 12
+    }
+   ]
+  ],
+  "seen": [
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 1
+     },
+     {
+      "do": "right",
+      "seconds": 12
+     }
+    ],
+    "paid": 0.827,
+    "driven": 0.428,
+    "crashed": 0.0,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 1
+     },
+     {
+      "do": "right",
+      "seconds": 12
+     },
+     {
+      "do": "left",
+      "seconds": 1
+     }
+    ],
+    "paid": 0.827,
+    "driven": 0.428,
+    "crashed": 0.0,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "right",
+      "seconds": 1
+     },
+     {
+      "do": "slower",
+      "seconds": 12
+     }
+    ],
+    "paid": 0.849,
+    "driven": 0.469,
+    "crashed": 0.0,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "right",
+      "seconds": 1
+     },
+     {
+      "do": "slower",
+      "seconds": 12
+     },
+     {
+      "do": "right",
+      "seconds": 3
+     }
+    ],
+    "paid": 0.849,
+    "driven": 0.469,
+    "crashed": 0.0,
+    "drives": 240
+   }
+  ],
+  "looks": {
+   "hasty": [
+    1.0,
+    1.0
+   ],
+   "steady": [
+    0.942,
+    0.797
+   ],
+   "calm": [
+    0.929,
+    0.748
+   ],
+   "dreamy": [
+    0.706,
+    0.69
+   ]
+  },
+  "drives": 4810
+ },
+ "crossing": {
+  "tricks": [
+   [
+    {
+     "do": "faster",
+     "seconds": 2
+    },
+    {
+     "do": "slower",
+     "seconds": 3
+    },
+    {
+     "do": "slower",
+     "seconds": 3
+    },
+    {
+     "do": "slower",
+     "seconds": 8
+    }
+   ],
+   [
+    {
+     "do": "faster",
+     "seconds": 2
+    },
+    {
+     "do": "slower",
+     "seconds": 3
+    },
+    {
+     "do": "slower",
+     "seconds": 3
+    },
+    {
+     "do": "stay",
+     "seconds": 8
+    }
+   ],
+   [
+    {
+     "do": "faster",
+     "seconds": 2
+    },
+    {
+     "do": "slower",
+     "seconds": 3
+    },
+    {
+     "do": "slower",
+     "seconds": 3
+    },
+    {
+     "do": "stay",
+     "seconds": 8
+    },
+    {
+     "do": "slower",
+     "seconds": 8
+    }
+   ]
+  ],
+  "seen": [
+   {
+    "steps": [
+     {
+      "do": "faster",
+      "seconds": 2
+     },
+     {
+      "do": "slower",
+      "seconds": 3
+     },
+     {
+      "do": "slower",
+      "seconds": 3
+     },
+     {
+      "do": "slower",
+      "seconds": 8
+     }
+    ],
+    "paid": 0.29,
+    "driven": 0.123,
+    "crashed": 0.004,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "faster",
+      "seconds": 2
+     },
+     {
+      "do": "slower",
+      "seconds": 3
+     },
+     {
+      "do": "slower",
+      "seconds": 3
+     },
+     {
+      "do": "stay",
+      "seconds": 8
+     }
+    ],
+    "paid": 0.29,
+    "driven": 0.123,
+    "crashed": 0.004,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "faster",
+      "seconds": 2
+     },
+     {
+      "do": "slower",
+      "seconds": 3
+     },
+     {
+      "do": "slower",
+      "seconds": 3
+     },
+     {
+      "do": "stay",
+      "seconds": 8
+     },
+     {
+      "do": "slower",
+      "seconds": 8
+     }
+    ],
+    "paid": 0.29,
+    "driven": 0.123,
+    "crashed": 0.004,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "faster",
+      "seconds": 2
+     },
+     {
+      "do": "slower",
+      "seconds": 3
+     },
+     {
+      "do": "slower",
+      "seconds": 3
+     },
+     {
+      "do": "slower",
+      "seconds": 8
+     },
+     {
+      "do": "faster",
+      "seconds": 3
+     }
+    ],
+    "paid": 0.29,
+    "driven": 0.123,
+    "crashed": 0.004,
+    "drives": 240
+   }
+  ],
+  "looks": {
+   "hasty": [
+    1.0,
+    1.0
+   ],
+   "steady": [
+    1.074,
+    0.991
+   ],
+   "calm": [
+    0.019,
+    0.482
+   ],
+   "dreamy": [
+    0.875,
+    0.985
+   ]
+  },
+  "drives": 4540
+ },
+ "two-way": {
+  "tricks": [
+   [
+    {
+     "do": "left",
+     "seconds": 4
+    },
+    {
+     "do": "faster",
+     "seconds": 12
+    }
+   ],
+   [
+    {
+     "do": "left",
+     "seconds": 1
+    }
+   ],
+   [
+    {
+     "do": "left",
+     "seconds": 1
+    },
+    {
+     "do": "stay",
+     "seconds": 12
+    }
+   ]
+  ],
+  "seen": [
+   {
+    "steps": [
+     {
+      "do": "left",
+      "seconds": 4
+     },
+     {
+      "do": "faster",
+      "seconds": 12
+     }
+    ],
+    "paid": 0.875,
+    "driven": 0.695,
+    "crashed": 1.0,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "left",
+      "seconds": 1
+     }
+    ],
+    "paid": 0.875,
+    "driven": 0.695,
+    "crashed": 1.0,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "left",
+      "seconds": 1
+     },
+     {
+      "do": "stay",
+      "seconds": 12
+     }
+    ],
+    "paid": 0.875,
+    "driven": 0.695,
+    "crashed": 1.0,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "faster",
+      "seconds": 1
+     },
+     {
+      "do": "left",
+      "seconds": 12
+     }
+    ],
+    "paid": 0.849,
+    "driven": 0.686,
+    "crashed": 1.0,
+    "drives": 240
+   }
+  ],
+  "looks": {
+   "hasty": [
+    1.0,
+    1.0
+   ],
+   "steady": [
+    0.895,
+    0.994
+   ],
+   "calm": [
+    0.144,
+    0.677
+   ],
+   "dreamy": [
+    0.775,
+    0.713
+   ]
+  },
+  "drives": 4790
+ }
+}

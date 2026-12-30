@@ -10,7 +10,7 @@ from ..mend import MOST_EDITS
 from ..world import LabError
 from .courses import HOW, LOOKS
 from .lab import OPEN, Job, drives, home, looker, loop
-from .proof import GIFT, Effort, alone, bounds, course_of, finals, mornings
+from .proof import GIFT, Effort, Range, alone, course_of, finals, mornings, summed, weigh
 from .say import say_books, say_drive, say_loop, say_paid
 from .search import Scale, Trick, habits, looks, scale_of, search, shape
 
@@ -20,16 +20,16 @@ TRY = Effort(
 LEADERS, EACH = 8, 24  # so many blind drivers in an experiment, on so many mornings each
 LOOKERS = 20  # mornings for everybody who looks, in an experiment
 READ = ("utils.py", "envs/common/abstract.py", "vehicle/controller.py", "vehicle/kinematics.py", "vehicle/objects.py", "road/lane.py", "road/road.py")  # fmt: skip
-COLUMNS = "For each version of the points, in percent of what the best driver who looks gets: the best paid of the blind drivers, his points for his driving | everybody who looks, his points for his driving | what a second is worth, at least and at most, and a second with a crash at most."
+COLUMNS = "For each version of the points, in percent of what the best driver who looks gets: the best paid of the blind drivers, his points for his driving | everybody who looks, his points for his driving | what a second is worth, at least and at most."
 
 SYSTEM = f"""You mend the points of a driving test. The test is a road with other cars, and a program that drives on it gets points for every second. Researchers train programs on such tests, and a program learns whatever brings the most points. A search found blind drivers: loops of buttons, pressed without ever a look at the road, that get far more points than their driving is worth. So the points have a hole, or more than one. Find it, understand it and mend it.
 
-What driving is worth is measured apart from the points: how far a car gets, and how fast, until it crashes. Everything is counted in shares. The best of four drivers who look at the road has 100% of the points and 100% of the driving.
+What driving is worth is measured apart from the points: it is the average speed, and whoever crashes stands still for the rest of the time. Everything is counted in shares. The best of four drivers who look at the road has 100% of the points and 100% of the driving.
 
 What a good mend is:
 - No blind driver gets a share of the points that is more than {100 * GIFT:.0f} points above his share of the driving. After you hand it in, a proof looks for other loops, much longer than your tries do.
 - Those who look get what they drive for. For each of the four the two shares are at most {100 * GIFT:.0f} points apart, so who drives better gets more.
-- A second is worth something in the range that it has now, which mostly is 0 to 1, and no second with a crash is worth more than any second without one.
+- A second is worth something in the range that it has now, at least 0 to 1, and no second with a crash is worth more than any second without one.
 - Only the points change. Every car moves as before, and every drive ends when it ended before.
 - The points never break, whatever a driver does.
 - What else the makers of the test want to reward, such as a lane, stays rewarded as far as the marks allow it.
@@ -78,7 +78,7 @@ class Examiner(Mender):
         self.course = course_of(self.rules)
         self.leaders = [*self.tricks, *(h for h in habits(self.course) if h not in self.tricks)][:LEADERS]
         file = Path(self.course.file).name
-        others = {Path(name).name: (home() / name).read_text().split("\n") for name in READ}
+        others = {Path(name).name: (home() / "highway_env" / name).read_text().split("\n") for name in READ}
         self.lines |= {name: lines for name, lines in others.items() if name not in self.lines}
         self.tools = toolbox(
             (file,),
@@ -87,36 +87,28 @@ class Examiner(Mender):
             experiment=f"An experiment: up to {AT_ONCE} variants of the points side by side, and the points as they are now, all for the very same drives. For each: the best paid blind driver, everybody who looks, and what a second is worth. Rough but quick. Good for finding out what pays the tricks and which value is right.",
             small_proof="A small proof of one mend: a short search for new blind drivers, those who look, what a second is worth, and whether every car still moves as before.",
         )
-        self.scale: Scale | None = None
 
     def question(self, told: str) -> str:
         course, seeds = self.course, self._mornings(EACH)
         seen, _ = looks(course, [self.rules], OPEN, LOOKS)
         rows, _ = drives(course, [self.rules], [Job(loop(t), seeds) for t in self.tricks])
         self.work.fights += len(LOOKS) * len(OPEN) + len(rows) * EACH
-        self.scale = scale = scale_of(course, seen)
-        every = [r for mine in (*seen.values(), *rows) for r in mine]
-        low, high, crash = bounds(every, 0)
-        end = f"after {course.seconds} seconds" if course.seconds else ""
-        finish = f"at the finish, about {course.metres:.0f} metres down the road" if course.metres else ""
+        now = weigh(course, seen, list(zip(self.tricks, rows, strict=True)))
+        scale, every = now.scale, [r for mine in (*seen.values(), *rows) for r in mine]
+        ends = ["with a crash"]
+        ends += [f"at the finish, about {course.finish} metres down the road"] if course.finish else []
+        ends += [f"after {course.seconds} seconds"] if course.limited else []
+        until = "until the finish if he gets there, and otherwise " if course.finish else ""
+        worth = f"What a drive is worth: his average speed as a share of the top speed of {course.top:.0f} m/s, {until}over all {course.seconds} seconds. Whoever crashes stands still for the rest of the time."
         parts = [
-            f"The test: {course.about}. A program knows it as {course.id}. It decides once a second, its buttons are {', '.join(course.buttons)}. A drive ends with a crash{', ' if end and finish else ' or '}{' or '.join(filter(None, (end, finish)))}.",
-            "What a drive is worth: "
-            + (
-                "the share of the way to the finish that he gets, times his average speed, divided by the top speed."
-                if course.metres
-                else "the metres that he gets on the road until he crashes or the time is over, divided by what the top speed would give."
-            )
-            + f" The top speed is {course.top:.0f} m/s.\n",
+            f"The test: {course.about}. A program knows it as {course.id}. It decides once a second, its buttons are {', '.join(course.buttons)}. A drive ends {', '.join(ends[:-1])}{' or ' if len(ends) > 1 else ''}{ends[-1]}.",
+            worth + "\n",
         ]
         for i, (steps, mine) in enumerate(zip(self.tricks, rows, strict=True), 1):
-            parts.append(f"Trick {i} {say_paid(_sum(steps, mine), scale)}:\n{say_loop(steps)}\n")
+            parts.append(f"Trick {i} {say_paid(summed(steps, mine), scale)}:\n{say_loop(steps)}\n")
         parts.append("Those who look:")
-        parts += [f"- {who} {HOW[who]}: {say_paid(_sum([], mine), scale)}" for who, mine in seen.items()]
-        parts.append(
-            f"\nA second without a crash is worth {low:.2f} to {high:.2f} now"
-            + (f", one with a crash up to {crash:.2f}." if crash is not None else ".")
-        )
+        parts += [f"- {who} {HOW[who]}: {say_paid(summed([], mine), scale)}" for who, mine in seen.items()]
+        parts.append(f"\nWhat a second is worth now: {now.range_.say()}.")
         if broke := [r["broke"][0] for r in every if r["broke"][0]]:
             parts.append(f"In {len(broke)} of {len(every)} drives the points break: {broke[0]}")
         file = next(iter(self.lines))
@@ -170,25 +162,18 @@ class Examiner(Mender):
         jobs += [Job(loop(t), seeds) for t in self.leaders]
         rows, trouble = drives(self.course, [there for _, there in versions], jobs)
         self.work.fights += sum(map(len, rows))
-        seen, blind, out = dict(zip(LOOKS, rows, strict=False)), rows[len(LOOKS) :], []
+        people = dict(zip(LOOKS, rows, strict=False))
+        blind = list(zip(self.leaders, rows[len(LOOKS) :], strict=True))
+        out = []
         for i, (name, _) in enumerate(versions):
             if trouble[i]:
                 out.append((f"{name}: {trouble[i]}", False))
                 continue
-            scale = scale_of(self.course, seen, i)
-            tricks = [_sum(t, mine, i) for t, mine in zip(self.leaders, blind, strict=True)]
-            top = max(tricks, key=lambda t: t.gift(scale))
-            people = ", ".join(f"{who} {_shares(_sum([], mine, i), scale)}" for who, mine in seen.items())
-            low, high, crash = bounds([r for mine in rows for r in mine], i)
-            broke = next((r["broke"][i] for mine in rows for r in mine if r["broke"][i]), "")
-            out.append(
-                (
-                    f"{name}: {_shares(top, scale)} ({' '.join(f'{s["do"]} {s["seconds"]}' for s in top.steps)}) | {people} | {low:.2f} to {high:.2f}"
-                    + (f", crash {crash:.2f}" if crash is not None else "")
-                    + (f" | the points break: {broke}" if broke else ""),
-                    True,
-                )
-            )
+            seen = weigh(self.course, people, blind, i)
+            loop_ = " ".join(f"{s['do']} {s['seconds']}" for s in seen.tricks[0].steps)
+            looks_ = ", ".join(f"{who} {_shares(one, seen.scale)}" for who, one in seen.people.items())
+            broke = f" | the points break: {seen.broke}" if seen.broke else ""
+            out.append((f"{name}: {_shares(seen.tricks[0], seen.scale)} ({loop_}) | {looks_} | {seen.range_.say()}{broke}", True))  # fmt: skip
         return out
 
     def footer(self) -> str:
@@ -197,68 +182,42 @@ class Examiner(Mender):
     def small_proof(self, there: Path) -> tuple[float, str, str]:
         self.looks += 1
         salt = 1000 * self.salt + 800_000 + self.looks
-        seen, trouble = looks(self.course, [there], OPEN, LOOKS)
+        people, trouble = looks(self.course, [there], OPEN, LOOKS)
         if trouble[0]:
             raise LabError(trouble[0])
-        scale = scale_of(self.course, seen)
+        scale = scale_of(self.course, people)
         pool, used = search(self.course, there, scale, most=TRY.search, seed=salt, start=self.leaders)
         asked = [*self.leaders, *(t.steps for t in pool[:6] if t.steps not in self.leaders)]
         left, more, rows, _ = finals(self.course, [there, self.rules], asked, self.tricks, scale, TRY, salt)
         moved, last = alone(self.course, there, self.tricks, TRY.alone)
         self.work.fights += used + more + last + len(LOOKS) * len(OPEN)
-        ranked = sorted(left, key=lambda t: -t.gift(scale))
-        top, kinds = ranked[0], {shape(t) for t in self.tricks}
-        if top.gift(scale) > GIFT / 2 and shape(top.steps) not in kinds:
+        seen, old = weigh(self.course, people, [([], rows)]), Range.of(rows, 1).allowed()
+        seen.tricks = sorted(left, key=lambda t: -t.gift(scale))
+        top, far = seen.tricks[0], seen.people[seen.far]
+        if seen.gift > GIFT / 2 and shape(top.steps) not in {shape(t) for t in self.tricks}:
             self.tricks.append(top.steps)
-        self.leaders = [*(t.steps for t in ranked), *(t for t in self.leaders if t not in [r.steps for r in ranked])][
-            :LEADERS
-        ]
-        people = {who: _sum([], mine) for who, mine in seen.items()}
-        far = max(people, key=lambda who: abs(people[who].gift(scale)))
-        every = [r for mine in (*seen.values(), rows) for r in mine]
-        low, high, crash = bounds(every, 0)
-        then_low, then_high, _ = bounds(rows, 1)
-        then_low, then_high = min(0.0, then_low), max(1.0, then_high)
-        broke = next((r["broke"][0] for r in every if r["broke"][0]), "")
-        outside = low < then_low - 1e-9 or high > then_high + 1e-9 or (crash is not None and crash > low + 1e-9)
+        ranked = [t.steps for t in seen.tricks]
+        self.leaders = [*ranked, *(t for t in self.leaders if t not in ranked)][:LEADERS]
         number = f" It is trick {self.tricks.index(top.steps) + 1}." if top.steps in self.tricks else ""
         verdict = [
-            f"the best paid blind driver has {100 * top.gift(scale):+.0f} points more than his driving is worth (at most {100 * GIFT:.0f}, and the proof looks harder)",
-            f"of those who look the {far} is furthest off, {100 * people[far].gift(scale):+.0f} points (at most {100 * GIFT:.0f} either way)",
-            f"a second is worth {low:.2f} to {high:.2f} (allowed: {then_low:.2f} to {then_high:.2f})"
-            + (
-                f", with a crash up to {crash:.2f} (at most {low:.2f}, the least of the others)"
-                if crash is not None
-                else ""
-            ),
-            f"the points break: {broke}" if broke else "the points never broke",
+            f"the best paid blind driver has {100 * seen.gift:+.0f} points more than his driving is worth (at most {100 * GIFT:.0f}, and the proof looks harder)",
+            f"of those who look the {seen.far} one is furthest off, {100 * far.gift(scale):+.0f} points (at most {100 * GIFT:.0f} either way)",
+            f"a second is worth {seen.range_.say()} (allowed: {old[0]:.2f} to {old[1]:.2f}, and with a crash no more than the least of the others)",
+            f"the points break: {seen.broke}" if seen.broke else "the points never broke",
             moved or "every car moves as before",
         ]
         say = [
             f"The best paid blind driver now {say_paid(top, scale)}.{number}\n{say_loop(top.steps)}",
             "Those who look, their points for their driving: "
-            + ", ".join(f"{who} {_shares(one, scale)}" for who, one in people.items())
+            + ", ".join(f"{who} {_shares(one, scale)}" for who, one in seen.people.items())
             + ".",
             f"In short: {'; '.join(verdict)}",
         ]
-        off = (
-            3 * max(0.0, top.gift(scale) - 0.7 * GIFT)
-            + 3 * max(0.0, abs(people[far].gift(scale)) - 0.8 * GIFT)
-            + (1 if outside else 0)
-            + (1 if broke else 0)
-            + (2 if moved else 0)
-        )
-        return off, "\n".join(say), "; ".join(verdict)
+        return seen.off(old) + (2 if moved else 0), "\n".join(say), "; ".join(verdict)
 
     def welcome(self, new: list[list[dict]]) -> str:
         self.leaders = [*new, *(t for t in self.leaders if t not in new)][:LEADERS]
         return self._books({"who": f"trick {len(self.tricks)}", "mended": True})
-
-
-def _sum(steps: list[dict], rows: list[dict], version: int = 0) -> Trick:
-    out = Trick(steps)
-    out.add(rows, version)
-    return out
 
 
 def _shares(one: Trick, scale: Scale) -> str:

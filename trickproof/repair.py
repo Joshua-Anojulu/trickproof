@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from .agent import Work
-from .mend import Mend, apply
+from .mend import Mend, Refused, apply
 from .world import Proof, World
 
 ROUNDS = 3
@@ -63,8 +63,11 @@ def smaller(mend: Mend, holds) -> Mend:
     """Leaves out every edit that isn't needed. `holds` says whether what is left still does."""
     for one in list(mend.edits):
         rest = tuple(e for e in mend.edits if e != one)
-        if rest and holds(Mend(rest, mend.why)):
-            mend = Mend(rest, mend.why)
+        try:
+            if rest and holds(Mend(rest, mend.why)):
+                mend = Mend(rest, mend.why)
+        except Refused:  # another edit starts from the text that this one puts there
+            continue
     return mend
 
 

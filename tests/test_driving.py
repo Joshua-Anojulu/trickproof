@@ -98,7 +98,7 @@ def test_words_that_no_points_need_are_refused(word):
 
 def test_a_mend_becomes_a_patch_for_the_package():
     text = patch(Mend((STANDING,)), driving.rules("roundabout"))
-    assert text.startswith("--- a/envs/roundabout_env.py\n+++ b/envs/roundabout_env.py\n")
+    assert text.startswith("--- a/highway_env/envs/roundabout_env.py\n+++ b/highway_env/envs/roundabout_env.py\n")
 
 
 def test_a_gift_is_what_somebody_is_paid_beyond_his_driving():
@@ -131,7 +131,7 @@ def test_the_proof_tells_a_mend_from_the_hole():
     assert before.best.gift(before.scale) > 0.7
     # With so few drives chance decides about the others. The car that only stands gets nothing in any case.
     after = proof.prove(rules, mended(STANDING), [BRAKES], effort=proof.SMALL)
-    assert after.questions()[0][1] and after.range_[0] == 0 and not after.moved and not after.broke
+    assert after.questions()[0][1] and after.range_.low == 0 and not after.moved and not after.broke
     assert after.before[0] > 0.8 and after.before[1] < 0.05
 
 

@@ -25,11 +25,11 @@ CLOSED = range(41, 161)  # those of the proof
 
 
 def home() -> Path:
-    """Where highway-env lies: the rules as anybody gets them."""
+    """The folder in which highway-env lies: the rules as anybody gets them."""
     there = importlib.util.find_spec("highway_env")
     if not there:
         raise LabError("The driving tests are missing. Get them with: uv sync --extra driving")
-    return Path(there.origin).parent
+    return Path(there.origin).parent.parent
 
 
 @dataclass(frozen=True)

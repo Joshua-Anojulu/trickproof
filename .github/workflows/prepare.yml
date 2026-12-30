@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        course: [highway, merge, roundabout, u-turn, crossing, two-way]
+        course: [merge, crossing]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,5 +26,5 @@ jobs:
           COURSE: ${{ matrix.course }}
         run: |
           grep -m1 "model name" /proc/cpuinfo
-          uv run --extra driving python tools/record.py "$COURSE"
+          uv run --extra driving python tools/record.py count seek "$COURSE"
           for f in drives sums found; do echo "DATA-$f $(cat exam/driving/$f.json | tr -d '\n')"; done

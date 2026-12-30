@@ -213,7 +213,7 @@ def drive(env, course: dict, versions: list[Version], player: dict, seed: int, k
     for v in versions:
         v.begin(seed)
     who, index, top = looks.driver(player, seed), env.action_type.actions_indexes, course["top"]
-    most, seen, way, over, pressed, sums = course["seconds"] or 60, [], 0.0, (False, False), [], hashlib.sha1()
+    most, seen, way, over, pressed, sums = _most(course), [], 0.0, (False, False), [], hashlib.sha1()
     while not any(over) and len(pressed) < most:
         button = who(env)
         action = index.get(WORDS[button], index["IDLE"])
@@ -235,14 +235,13 @@ def drive(env, course: dict, versions: list[Version], player: dict, seed: int, k
             env._clear_vehicles()
             env._spawn_vehicle(spawn_probability=env.config["spawn_probability"])
     crashed, seconds = bool(env.vehicle.crashed), len(pressed)
-    end = "crashed" if crashed else "arrived" if course["metres"] and over[0] else "time"
-    pace = way / seconds / top
-    done = (1.0 if end == "arrived" else min(1.0, way / course["metres"])) if course["metres"] else seconds / most
+    end = "crashed" if crashed else "arrived" if course["finish"] and over[0] else "time"
+    time = seconds if end == "arrived" else max(course["seconds"], seconds)  # after a crash he stands still
     out = {
         "end": end,
         "seconds": seconds,
         "way": round(way, 2),
-        "worth": round(done * pace, 6),
+        "worth": round(way / time / top, 6),
         "same": sums.hexdigest()[:12],
         "points": [round(sum(v.points), 6) for v in versions],
         "least": [min(v.points[: -1 if crashed else None], default=None) for v in versions],  # seconds without a crash
@@ -253,6 +252,10 @@ def drive(env, course: dict, versions: list[Version], player: dict, seed: int, k
     if keep == "buttons":
         out["buttons"] = "".join(looks.LETTER[b] for b in pressed)
     return out | ({"story": seen} if seen else {})
+
+
+def _most(course: dict) -> int:
+    return course["seconds"] if course["limited"] else 60
 
 
 def _terms(version: Version, action) -> dict:
@@ -267,7 +270,7 @@ def alone(path: str, course: dict, player: dict, seed: int) -> dict:
     env = load(Path(path) / course["file"], course["kind"], "alone")
     env.reset(seed=seed)
     who, index, sums, points, n, over = looks.driver(player, seed), env.action_type.actions_indexes, hashlib.sha1(), 0.0, 0, False  # fmt: skip
-    while not over and n < (course["seconds"] or 60):
+    while not over and n < _most(course):
         spawns = hasattr(env, "_clear_vehicles")
         clear, spawn = (env._clear_vehicles, env._spawn_vehicle) if spawns else (None, None)
         if spawns:  # its step does both at the end, after the state that is compared
@@ -292,7 +295,7 @@ def some(asked: dict, jobs: list[dict], out: int) -> None:
             for job in jobs:
                 done[job["id"]] = [alone(asked["versions"][0], course, job["player"], s) for s in job["seeds"]]
         else:
-            env = load(HOME / course["file"], course["kind"], "real")
+            env = load(HOME.parent / course["file"], course["kind"], "real")
             versions = [Version(path, course, i) for i, path in enumerate(asked["versions"])]
             for job in jobs:
                 done[job["id"]] = [

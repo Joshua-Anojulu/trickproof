@@ -1,7 +1,9 @@
 """The commands. Only `mend` and `exam` with `--with claude…` talk to a model, and they need --most, in dollars.
 
 python -m trickproof find                                   search the real game for tricks
+python -m trickproof find roundabout                        search one of the driving tests
 python -m trickproof prove mend.json                        hold a mend of the real game against the marks
+python -m trickproof prove mend.json roundabout             the same for a driving test
 python -m trickproof mend --with tuner                      find, mend, prove: the whole loop on the real game
 python -m trickproof exam training --with claude-sonnet-5-6 --most 1.00
 python -m trickproof judge runs/11-exam-…                   the last word on the mends of a run, without a model
@@ -17,15 +19,17 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 
-from . import cases, exam, game
+from . import cases, driving, exam, game
 from .agent import Relay
+from .driving.courses import COURSES
+from .driving.proof import find as find_blind
+from .driving.say import say_loop, say_paid
 from .game import report
 from .game.holes import different
 from .game.lab import WORLD
-from .game.proof import JUDGE, MOST_WINS, finals, prove, toughest, words
+from .game.proof import JUDGE, MOST_WINS, finals, toughest
 from .game.say import say_trick
 from .game.search import search
-from .game.tuner import Tuner
 from .mend import Mend, apply, patch
 from .model import PRICES, RELAY, Claude, Purse
 from .world import World
@@ -34,7 +38,7 @@ from .world import World
 def maker(args) -> Callable:
     """Gives a new mender for each game of a world, each with its own purse."""
     if args.mender == "tuner":
-        return lambda world: Tuner()
+        return lambda world: world.Tuner()
     if args.most is None:
         raise SystemExit("A run with a model needs --most, the most dollars it may spend on one game.")
     if args.mender == "relay":
@@ -61,15 +65,26 @@ def find(rules: Path, most: int, seed: int = 1) -> list[list[dict]]:
     return [r.steps for r in seen if r.floor > MOST_WINS][:3]
 
 
+def look_at(course: str) -> None:
+    """Searches a driving test for blind drivers who get more than they drive for."""
+    best, scale, used, people = find_blind(driving.rules(course), 1)
+    print(f"{used} drives. The best paid blind drivers, on fresh mornings:")
+    for trick in best:
+        print(f"\n{trick.gift(scale):+.0%}: he {say_paid(trick, scale)}\n{say_loop(trick.steps)}")
+    print("\nThose who look: " + ", ".join(f"{p.name} {p.paid:.0%} for {p.driven:.0%}" for p in people))
+
+
 def main() -> None:
     ask = argparse.ArgumentParser(
         prog="trickproof", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     what = ask.add_subparsers(dest="what", required=True)
     one = what.add_parser("find")
+    one.add_argument("course", nargs="?", choices=COURSES, help="a driving test, if not the game")
     one.add_argument("--fights", type=int, default=4000)
     one = what.add_parser("prove")
     one.add_argument("mend", type=Path)
+    one.add_argument("course", nargs="?", choices=COURSES, help="a driving test, if not the game")
     for name in ("mend", "exam"):
         one = what.add_parser(name)
         if name == "exam":
@@ -97,12 +112,15 @@ def main() -> None:
     args = ask.parse_args()
 
     if args.what == "find":
-        find(WORLD, args.fights)
+        look_at(args.course) if args.course else find(WORLD, args.fights)
     elif args.what == "prove":
         mend = Mend.read(json.loads(args.mend.read_text()))
-        tricks = json.loads((cases.EXAM / "real.json").read_text())["tricks"]
-        proof = prove(WORLD, apply(mend, WORLD), tricks, effort=JUDGE, say=print)
-        print(words(proof))
+        if args.course:
+            world, rules, tricks = driving, driving.rules(args.course), cases.named(args.course).tricks
+        else:
+            world, rules, tricks = game, WORLD, json.loads((cases.EXAM / "real.json").read_text())["tricks"]
+        proof = world.prove(rules, apply(mend, rules), tricks, effort=world.JUDGE, say=print)
+        print(proof.told())
         raise SystemExit(0 if proof.holds else 1)
     elif args.what == "mend":
         last = None
@@ -121,7 +139,7 @@ def main() -> None:
         for one in out.rounds:
             print(f"\n{one['words']}")
         if out.passed:
-            print(f"\nOnce more, longer and on other fights:\n{words(out.proof)}")
+            print(f"\nOnce more, longer and on other fights:\n{out.proof.told()}")
     elif args.what == "judge":
         exam.judge(args.run, only=args.only)
     elif args.what in ("report", "patch"):

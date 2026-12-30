@@ -4,5 +4,6 @@ without a look at the foe."""
 from .alarm import alarm
 from .mender import Fighter as Mender
 from .proof import JUDGE, QUICK, SCREEN, prove, same
+from .tuner import Tuner
 
-__all__ = ["JUDGE", "QUICK", "SCREEN", "Mender", "alarm", "prove", "same"]
+__all__ = ["JUDGE", "QUICK", "SCREEN", "Mender", "Tuner", "alarm", "prove", "same"]

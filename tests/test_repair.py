@@ -8,7 +8,7 @@ from trickproof import game
 from trickproof import repair as loop
 from trickproof.agent import Work
 from trickproof.game.proof import Player, Proof, Record
-from trickproof.mend import Edit, Mend
+from trickproof.mend import Edit, Mend, apply
 
 STEPS = [{"way": "in", "run": False, "button": "heavy", "every": 20, "ticks": 30, "guard": False}]
 OTHER = [{**STEPS[0], "button": "strike"}]
@@ -136,6 +136,14 @@ def test_a_mend_with_many_edits_is_looked_through_to_the_end(ask):
     six = Mend((LONGER, DEARER, *(Edit("fight.js", a, a + " ") for a in SPOTS)), "six")
     out, _, salts = ask(*[proof(20 if i else 0) for i in range(7)], hands=Hands(six), rounds=1)
     assert out.passed and len(out.mend.edits) == 6 and len({s for s, _ in salts}) == 7
+
+
+def test_an_edit_that_another_one_needs_is_not_left_out():
+    """The second edit looks for text that the first one has put there."""
+    first = Edit("rules.js", LONGER.find, LONGER.replace)
+    second = Edit("rules.js", LONGER.replace, LONGER.replace.replace(".56", ".57"))
+    rules = apply(Mend(), game.lab.WORLD)
+    assert loop.smaller(Mend((first, second)), lambda m: bool(apply(m, rules)) and False).edits == (first, second)
 
 
 def test_what_it_costs_to_keep_the_talk_warm_is_counted(ask):
