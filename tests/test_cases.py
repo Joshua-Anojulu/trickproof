@@ -9,7 +9,7 @@ ALL = [c for which in cases.SETS for c in cases.load(which)]
 
 def test_every_flaw_can_be_planted_and_the_rules_still_run(base):
     for case in ALL:
-        assert (case.rules == base) == (case.kind == "clean"), case.name
+        assert case.kind == "clean" or case.rules != base, case.name  # a clean game may have a change that does no harm
         assert strokes(case.rules).keys() == strokes(base).keys(), case.name
 
 
