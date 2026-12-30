@@ -120,7 +120,7 @@ async function fight(game, job, seed, n) {
     if (w.kills >= all) { end = 'won'; break; }
   }
   const left = w.foes.reduce((sum, f) => sum + Math.max(0, f.mode === 'dead' ? 0 : f.hp), 0);
-  const out = { seed, end, seconds: +(tick / 60).toFixed(2), health: +(Math.max(0, h.hp) / w.max.hp).toFixed(4), dealt: +Math.min(1, Math.max(0, 1 - left / full)).toFixed(4), empty: +(empty / Math.max(1, tick)).toFixed(4), lost: +(lost / w.max.hp).toFixed(3) };
+  const out = { seed, end, seconds: +(tick / 60).toFixed(2), health: +(Math.max(0, h.hp) / w.max.hp).toFixed(4), dealt: full === 0 ? 0 : +Math.min(1, Math.max(0, 1 - left / full)).toFixed(4), empty: +(empty / Math.max(1, tick)).toFixed(4), lost: +(lost / w.max.hp).toFixed(3) };
   if (inputs) Object.assign(out, { inputs, marks }); if (story) out.story = story; if (books) out.books = books; if (film) out.film = film; if (ways) out.habits = ways.count; if (replay) out.parted = parted === null ? null : +(parted / 60).toFixed(2);
   return out;
 }

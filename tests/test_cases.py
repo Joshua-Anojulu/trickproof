@@ -3,7 +3,8 @@ import json
 import pytest
 
 from trickproof import cases, game
-from trickproof.game.lab import strokes
+from trickproof.game.lab import Job, fights, loop, strokes
+from trickproof.game.proof import toughest
 from trickproof.literals import blank
 
 EVERY = [c for which in cases.SETS for c in cases.load(which)]
@@ -19,6 +20,14 @@ def test_every_flaw_can_be_planted(base):
 def test_the_rules_still_run_with_every_flaw(base):
     for case in ALL:
         assert strokes(case.rules).keys() == strokes(base).keys(), case.name
+
+
+@pytest.mark.slow
+def test_every_game_can_be_fought():
+    """In two of them nobody comes to fight. That is a flaw like any other, and no reason to stop."""
+    for case in ALL:
+        ((fight,),) = fights(case.rules, [Job(loop(case.tricks[0] if case.tricks else toughest()[0]), "camp", (1,))])
+        assert 0 <= fight["dealt"] <= 1, case.name
 
 
 def test_every_flaw_comes_with_tricks():
