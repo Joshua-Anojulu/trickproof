@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from ..mend import Mend, apply
 from .lab import Job, fights, loop
-from .mend import Mend, apply
 from .odds import HONEST
 from .proof import NEW, best_first, fresh, records, toughest
 from .search import HARD

@@ -10,11 +10,11 @@ import random
 import re
 from pathlib import Path
 
-from .agent import Work
+from ..agent import Work
+from ..literals import Literal, literals
+from ..mend import MOST_EDITS, Edit, Mend, Sources, check, folder
 from .coverage import used
-from .lab import Job, LabError, fights, loop
-from .literals import Literal, literals
-from .mend import MAY_CHANGE, MOST_EDITS, Edit, Mend, Sources, check, folder
+from .lab import MAY_CHANGE, Job, LabError, fights, loop
 from .proof import KEEP, KEEP_EACH, MOST_WINS, NEW, fought, fresh, honest, one_way, records
 from .search import HARD
 

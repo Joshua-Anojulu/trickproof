@@ -1,7 +1,7 @@
-from trickproof.lab import WORLD
+from trickproof.game.lab import WORLD
+from trickproof.game.tuner import edit_at, written
 from trickproof.literals import literals
 from trickproof.mend import Sources, check
-from trickproof.tuner import edit_at, written
 
 
 def test_every_number_is_found_where_it_stands():

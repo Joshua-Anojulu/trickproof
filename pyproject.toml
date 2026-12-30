@@ -6,8 +6,15 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = ["anthropic>=2.25.0"]
 
+[project.optional-dependencies]
+driving = ["highway-env==1.12.2", "numpy>=2.5"]  # the second world: public driving tests
+
 [dependency-groups]
 dev = ["pytest>=9", "ruff>=0.14"]
+
+[tool.uv]
+# highway-env needs these only to draw, to observe and to read recorded traffic, which nobody does here. They are 150 MB.
+override-dependencies = ["matplotlib; sys_platform == 'never'", "pandas; sys_platform == 'never'", "pygame-ce; sys_platform == 'never'"]
 
 [tool.ruff]
 line-length = 120
@@ -15,6 +22,9 @@ line-length = 120
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 ignore = ["E501"]  # the formatter keeps code short, and prompts are easier to read on one line
+
+[tool.ruff.lint.per-file-ignores]
+"trickproof/driving/drive.py" = ["E402"]  # it has to set up numpy before it loads it
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

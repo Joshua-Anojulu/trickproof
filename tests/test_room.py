@@ -1,7 +1,7 @@
 import json
 
 from trickproof import room
-from trickproof.lab import ROOT
+from trickproof.world import ROOT
 
 SCRIPT = """
 import { writeFileSync, readdirSync } from 'node:fs'; import { connect } from 'node:net';
@@ -18,7 +18,7 @@ def test_the_room_is_locked(monkeypatch):
     script.parent.mkdir(exist_ok=True)
     script.write_text(SCRIPT)
     try:
-        seen = json.loads(room.run(str(script), str(ROOT / "work" / "written")).stdout)
+        seen = json.loads(room.run(room.node(), str(script), str(ROOT / "work" / "written")).stdout)
     finally:
         script.unlink()
     assert seen["env"] and "ANTHROPIC_API_KEY" not in seen["env"]

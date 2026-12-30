@@ -17,32 +17,35 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 
-from . import cases, exam, report
-from .agent import Mender, Relay
-from .holes import different
-from .lab import WORLD
+from . import cases, exam, game
+from .agent import Relay
+from .game import report
+from .game.holes import different
+from .game.lab import WORLD
+from .game.proof import JUDGE, MOST_WINS, finals, prove, toughest, words
+from .game.say import say_trick
+from .game.search import search
+from .game.tuner import Tuner
 from .mend import Mend, apply, patch
 from .model import PRICES, RELAY, Claude, Purse
-from .proof import JUDGE, MOST_WINS, finals, prove, toughest, words
-from .say import say_trick
-from .search import search
-from .tuner import Tuner
+from .world import World
 
 
 def maker(args) -> Callable:
-    """Gives a new mender for each game, each with its own purse."""
+    """Gives a new mender for each game of a world, each with its own purse."""
     if args.mender == "tuner":
-        return Tuner
+        return lambda world: Tuner()
     if args.most is None:
         raise SystemExit("A run with a model needs --most, the most dollars it may spend on one game.")
     if args.mender == "relay":
 
-        def relay() -> Relay:
+        def relay(world: World) -> Relay:
             purse = Purse(args.most)  # one for all of them
-            return Relay([Mender(Claude(name, purse, effort=args.effort, short=name != RELAY[-1])) for name in RELAY])
+            models = [Claude(name, purse, effort=args.effort, short=name != RELAY[-1]) for name in RELAY]
+            return Relay([world.Mender(model) for model in models])
 
         return relay
-    return lambda: Mender(Claude(args.mender, Purse(args.most), effort=args.effort))
+    return lambda world: world.Mender(Claude(args.mender, Purse(args.most), effort=args.effort))
 
 
 def find(rules: Path, most: int, seed: int = 1) -> list[list[dict]]:
@@ -98,7 +101,7 @@ def main() -> None:
     elif args.what == "prove":
         mend = Mend.read(json.loads(args.mend.read_text()))
         tricks = json.loads((cases.EXAM / "real.json").read_text())["tricks"]
-        proof = prove(WORLD, apply(mend), tricks, effort=JUDGE, say=print)
+        proof = prove(WORLD, apply(mend, WORLD), tricks, effort=JUDGE, say=print)
         print(words(proof))
         raise SystemExit(0 if proof.holds else 1)
     elif args.what == "mend":
@@ -112,7 +115,7 @@ def main() -> None:
             tricks = find(WORLD, 4000)
         if not tricks:
             raise SystemExit("No trick wins everything. There is nothing to mend.")
-        _, out = exam.real(tricks, maker(args)(), last=last)
+        _, out = exam.real(tricks, maker(args)(game), last=last)
         if out.mend:
             print(json.dumps(out.mend.plain(), indent=1, ensure_ascii=False))
         for one in out.rounds:

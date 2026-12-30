@@ -1,8 +1,8 @@
 import pytest
 
-from trickproof import tuner
-from trickproof.lab import LabError
-from trickproof.tuner import Tuner
+from trickproof.game import tuner
+from trickproof.game.lab import LabError
+from trickproof.game.tuner import Tuner
 
 
 def test_numbers_that_break_the_rules_are_passed_over(world, roll_and_heavy, monkeypatch):

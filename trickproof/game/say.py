@@ -5,9 +5,9 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from ..literals import blank
 from .coverage import used
-from .literals import blank
-from .mend import MAY_CHANGE
+from .lab import MAY_CHANGE
 
 NAME = re.compile(r"(?:export )?(?:async )?function (\w+)\(|(?:export )?(?:const|let) (\w+) = ")
 

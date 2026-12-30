@@ -2,10 +2,10 @@
 
 import pytest
 
-from trickproof.lab import WORLD, Job, fights, loop, style, won
+from trickproof.game.lab import WORLD, Job, fights, loop, style, won
+from trickproof.game.proof import KEEP_EACH, MOST_WINS, NEW, SMALL, fresh, honest, one_way, prove, records, words
+from trickproof.game.search import HARD
 from trickproof.mend import Edit, Mend, apply
-from trickproof.proof import KEEP_EACH, MOST_WINS, NEW, SMALL, fresh, honest, one_way, prove, records, words
-from trickproof.search import HARD
 
 slow = pytest.mark.slow
 
@@ -35,7 +35,8 @@ def test_changing_nothing_proves_nothing(roll_and_heavy):
 def test_a_mend_that_only_holds_against_players_who_never_drink(roll_and_heavy):
     """The first version of this proof let the tricks fight without their flasks, and this mend passed it twice."""
     debt = apply(
-        Mend((Edit("rules.js", "hero.stamina = Math.max(0, hero.stamina - n);", "hero.stamina = hero.stamina - n;"),))
+        Mend((Edit("rules.js", "hero.stamina = Math.max(0, hero.stamina - n);", "hero.stamina = hero.stamina - n;"),)),
+        WORLD,
     )
     steps = [
         {"way": "in", "run": False, "button": "roll", "every": 27, "ticks": 38, "guard": False},

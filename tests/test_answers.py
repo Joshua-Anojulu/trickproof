@@ -1,8 +1,8 @@
 """Each blow of a foe has a right answer, and a mend may not turn the lesson round."""
 
-from trickproof.lab import answers
-from trickproof.proof import swapped, toughest
-from trickproof.search import BUTTONS, WAYS
+from trickproof.game.lab import answers
+from trickproof.game.proof import swapped, toughest
+from trickproof.game.search import BUTTONS, WAYS
 
 
 def test_the_lessons_of_the_real_game(world):

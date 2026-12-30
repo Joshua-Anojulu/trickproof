@@ -4,10 +4,11 @@ import contextlib
 
 import pytest
 
+from trickproof import game
 from trickproof import repair as loop
 from trickproof.agent import Work
+from trickproof.game.proof import Player, Proof, Record
 from trickproof.mend import Edit, Mend
-from trickproof.proof import Player, Proof, Record
 
 STEPS = [{"way": "in", "run": False, "button": "heavy", "every": 20, "ticks": 30, "guard": False}]
 OTHER = [{**STEPS[0], "button": "strike"}]
@@ -61,9 +62,9 @@ def ask(world, monkeypatch):
     def play(*proofs, hands=None, **how):
         proofs, hands, seen = list(proofs), hands or Hands(ONE, TWO), []
         monkeypatch.setattr(
-            loop, "prove", lambda before, after, *a, salt, **k: (seen.append((salt, after)), proofs.pop(0))[1]
+            game, "prove", lambda before, after, *a, salt, **k: (seen.append((salt, after)), proofs.pop(0))[1]
         )
-        return loop.repair(world, [STEPS], hands, **{"rounds": 2, **how}), hands, seen
+        return loop.repair(world, [STEPS], hands, game, **{"rounds": 2, **how}), hands, seen
 
     return play
 
@@ -78,7 +79,7 @@ def test_a_mend_near_a_mark_has_to_hold_twice(ask):
 def test_a_clear_yes_is_enough_unless_the_last_word_is_a_longer_proof(ask):
     out, _, seen = ask(proof(0))
     assert out.passed and len(seen) == 1
-    out, _, seen = ask(proof(0), proof(0), confirm=loop.QUICK)
+    out, _, seen = ask(proof(0), proof(0), confirm=game.QUICK)
     assert out.passed and len(seen) == 2
 
 

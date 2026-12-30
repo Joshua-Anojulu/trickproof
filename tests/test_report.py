@@ -1,7 +1,7 @@
 import json
 
-from trickproof import report
-from trickproof.report import gather, plain_step, write
+from trickproof.game import report
+from trickproof.game.report import gather, plain_step, write
 
 
 def test_a_step_as_a_person_would_say_it():

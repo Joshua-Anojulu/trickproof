@@ -3,10 +3,10 @@ import json
 import pytest
 
 from trickproof import cases, exam
-from trickproof.agent import Mender
+from trickproof.game.mender import Fighter
+from trickproof.game.proof import SMALL
 from trickproof.model import Broke
 from trickproof.pretend import Pretend
-from trickproof.proof import SMALL
 
 
 class Poor(Pretend):
@@ -26,7 +26,7 @@ def silent(*_, **__):
 
 def test_a_run_that_was_stopped_keeps_what_was_paid_for(tmp_path, monkeypatch, few_fights):
     monkeypatch.setattr(exam, "RUNS", tmp_path)
-    make = lambda: Mender(Poor([("find", {"words": "stamina"})]))  # noqa: E731
+    make = lambda world: Fighter(Poor([("find", {"words": "stamina"})]))  # noqa: E731
     there = exam.sit("training", make, only=["p01", "p02"], at_once=2, say=silent)
     for name in ("p01", "p02"):
         kept = json.loads((there / f"{name}.json").read_text())
@@ -61,7 +61,7 @@ def test_the_judge_has_the_last_word(tmp_path):
 def test_the_mender_is_not_told_that_anything_was_planted(few_fights):
     case = cases.named("p01")
     model = Pretend()
-    Mender(model, turns=1).mend(case.rules, case.tricks, meant=cases.base())
+    Fighter(model, turns=1).mend(case.rules, case.tricks, meant=cases.base())
     assert case.what not in str(model.seen) and "plant" not in str(model.seen).lower()
 
 
@@ -69,8 +69,8 @@ def test_the_mender_is_not_told_that_anything_was_planted(few_fights):
 def test_the_whole_loop_on_the_real_game(tmp_path, monkeypatch, right, roll_and_heavy, few_fights):
     """With few fights, so what the proof says is chance. What counts is that every step runs and everything is kept."""
     monkeypatch.setattr(exam, "RUNS", tmp_path)
-    monkeypatch.setattr("trickproof.repair.QUICK", SMALL)
+    monkeypatch.setattr("trickproof.game.QUICK", SMALL)
     model = Pretend([("books", {"who": "trick 1", "place": "king"})], [("hand_in", right.plain())])
-    there, _ = exam.real([roll_and_heavy], Mender(model), effort=SMALL, confirm=SMALL, say=silent)
+    there, _ = exam.real([roll_and_heavy], Fighter(model), effort=SMALL, confirm=SMALL, say=silent)
     kept = json.loads((there / "real.json").read_text())
     assert kept["mend"] and kept["proof"]["words"] and kept["rounds"] and exam.summary(there)["of"] == 1
