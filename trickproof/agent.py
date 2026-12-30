@@ -216,9 +216,11 @@ class Mender:
         meant: Path | None = None,
         last: Mend | None = None,
         told: str = "",
+        holds: bool = False,
         salt: int = 1,
         keep=lambda _: None,
     ) -> Work:
+        """`told`: what the proof said about the last mend. `holds`: it said yes, and only a better mend is wanted now."""
         self.work, self.keep = Work(None), keep
         if self.talk:
             self.best = None  # it was handed in and fell, or something better did
@@ -647,9 +649,18 @@ class Relay:
         self.menders, self.each, self.name = menders, each, "relay"
         self.at, self.used, self.rounds = 0, 0, each * len(menders)
 
-    def mend(self, rules: Path, tricks: list[list[dict]], *, last: Mend | None = None, told: str = "", **more) -> Work:
+    def mend(
+        self,
+        rules: Path,
+        tricks: list[list[dict]],
+        *,
+        last: Mend | None = None,
+        told: str = "",
+        holds: bool = False,
+        **more,
+    ) -> Work:
         whole, salt = Work(None), more.pop("salt", 1)
-        if self.used >= self.each:
+        if self.used >= self.each and not holds:
             self._next()
         while True:
             one = self.menders[self.at]
@@ -662,7 +673,8 @@ class Relay:
                 setattr(whole, name, getattr(whole, name) + getattr(work, name))
             whole.log += work.log
             whole.mend, whole.ended = work.mend, f"{one.name}: {work.ended}"
-            if (work.mend and work.mend.edits != (last and last.edits)) or not self._next():
+            new = work.mend and work.mend.edits != (last and last.edits)
+            if new or holds or not self._next():  # a mend that holds isn't worth a dearer model
                 return whole
 
     def explain(self, mend: Mend) -> tuple[str, float]:

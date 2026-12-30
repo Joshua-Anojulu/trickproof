@@ -202,6 +202,19 @@ class Proof:
     def holds(self) -> bool:
         return self.closed and self.fair
 
+    def room(self) -> list[tuple[float, str]]:
+        """How far each answer stays away from its mark, as a share of the mark, the closest first. 0: right at it."""
+        (_, low, high), asked = self.change, self.questions()
+        pace = max(abs(p.seconds_now / p.seconds_meant - 1) for p in self.players)
+        shares = [
+            (1 - self.best.floor / MOST_WINS, 1),
+            (1 - max(p.change for p in self.one_way) / KEEP_EACH, 2),
+            (1 - max(-low, high) / KEEP, 3),
+            (1 + min(p.change for p in self.players) / KEEP_EACH, 4),
+            (1 - pace / PACE, 5),
+        ]
+        return sorted((share, f"{asked[i][0]}: {asked[i][2]}") for share, i in shares)
+
     @property
     def clear(self) -> bool:
         """It holds, and no answer is near its mark. Another proof of this size would say the same."""

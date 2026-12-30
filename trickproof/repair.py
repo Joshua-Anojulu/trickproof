@@ -12,6 +12,7 @@ from .proof import MOST_WINS, SCREEN, Effort, Proof, prove, same_game, words
 from .say import say_trick, say_wins
 
 ROUNDS = 3
+ENOUGH = 0.2  # a mend that stays so far away from every mark isn't worth another round
 QUICK = replace(SCREEN, search=300, first=2, second=8)  # enough to see whether an edit is needed
 
 
@@ -54,6 +55,12 @@ def failed(proof: Proof) -> str:
     return text
 
 
+def only_just(proof: Proof) -> str:
+    """What a mender is told after a proof that held, but only just."""
+    near = "\n".join(f"- {words}" for share, words in proof.room() if share < ENOUGH)
+    return f"The proof said yes, so this mend counts. But it holds only just:\n{near}\n\nA mend with more room there is worth more. If you see how, hand in a better one. If not, hand in the same one again."
+
+
 def smaller(mend: Mend, holds) -> Mend:
     """Leaves out every edit that isn't needed. `holds` says whether what is left still does."""
     for one in list(mend.edits):
@@ -86,10 +93,12 @@ def repair(
         out.proof = prove(rules, apply(mend, rules), tricks, meant=meant, effort=how, salt=1000 * salt + number)
         return out.proof.holds
 
-    def learn() -> str:
-        if out.proof.best.floor > MOST_WINS and out.proof.best.steps not in tricks:
+    def learn(most: float = MOST_WINS) -> None:
+        if out.proof.best.floor > most and out.proof.best.steps not in tricks:
             tricks.append(out.proof.best.steps)
-        return failed(out.proof)
+
+    best: tuple[float, Mend, Proof] | None = None  # holds already, and could perhaps be better
+    proved = set()
 
     if last:
         out.mend = last
@@ -98,13 +107,16 @@ def repair(
         say(f"the mend from before: {'the proof holds' if ok else 'the proof says no'}")
         if ok:
             return out
-        told = learn()
+        learn()
+        told = failed(out.proof)
     for n in range(1, rounds + 1):
-        work: Work = mender.mend(rules, tricks, meant=meant, last=out.mend, told=told, salt=100 * salt, keep=keep)
+        work: Work = mender.mend(
+            rules, tricks, meant=meant, last=out.mend, told=told, holds=bool(best), salt=100 * salt, keep=keep
+        )
         out.cost, out.fights, out.tries = out.cost + work.cost, out.fights + work.fights, out.tries + work.tries
-        if not work.mend or work.mend.edits == (out.mend and out.mend.edits):
-            out.note = f"no new mend in round {n}: {work.ended}"
-            return out
+        if not work.mend or work.mend.edits in proved or work.mend.edits == (out.mend and out.mend.edits):
+            out.note = "" if best else f"no new mend in round {n}: {work.ended}"
+            break
         out.mend = work.mend
         one = {
             "mend": out.mend.plain(),
@@ -114,6 +126,7 @@ def repair(
             "ended": work.ended,
         }
         out.rounds.append(one)
+        proved.add(work.mend.edits)
         if meant and (same := same_game(apply(out.mend, rules), meant)):
             out.restored, out.proof = same, None
             one |= {"holds": True, "words": f"It gives back the right rules, {same}."}
@@ -140,13 +153,28 @@ def repair(
                     one["smaller"], out.mend, first = small.plain(), small, None
             if first and first.clear and confirm == effort:
                 out.proof = first
-                return out
-            # It may have held by luck, and this mend was chosen because it held. So once more, with fights nobody has seen.
-            ok = held(out.mend, 20 * n + 1, confirm)
-            say(f"once more: {'it holds' if ok else 'it does not hold'}")
-            one["once more"] = words(out.proof)
-            if ok:
-                return out
-        told = learn()
-    out.note = "the proof said no in the last round"
+            else:
+                # It may have held by luck, and this mend was chosen because it held. So once more, with fights nobody has seen.
+                ok = held(out.mend, 20 * n + 1, confirm)
+                say(f"once more: {'it holds' if ok else 'it does not hold'}")
+                one["once more"] = words(out.proof)
+        if not ok and best:
+            break  # it wanted to do better and didn't
+        if ok:
+            proved.add(out.mend.edits)
+            room, again = out.proof.room()[0][0], best is not None
+            if not best or room > best[0]:
+                best = (room, out.mend, out.proof)
+            if room >= ENOUGH or again:
+                break
+            say(f"it holds only just, so there is one more round. The closest: {out.proof.room()[0][1]}")
+            learn(MOST_WINS * (1 - ENOUGH))
+            told = only_just(out.proof)
+        else:
+            learn()
+            told = failed(out.proof)
+    else:
+        out.note = "" if best else "the proof said no in the last round"
+    if best:
+        _, out.mend, out.proof = best
     return out

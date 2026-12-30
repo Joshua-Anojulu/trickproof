@@ -44,7 +44,7 @@ class Hands:
     def __init__(self, *mends):
         self.given, self.told, self.tricks = list(mends), [], []
 
-    def mend(self, rules, tricks, *, meant=None, last=None, told="", salt=1, keep=None):
+    def mend(self, rules, tricks, *, meant=None, last=None, told="", holds=False, salt=1, keep=None):
         self.told.append(told)
         self.tricks.append(len(tricks))
         given = self.given.pop(0) if self.given else None
@@ -78,6 +78,19 @@ def test_a_clear_yes_is_enough_unless_the_last_word_is_a_longer_proof(ask):
     assert out.passed and len(seen) == 1
     out, _, seen = ask(proof(0), proof(0), confirm=loop.QUICK)
     assert out.passed and len(seen) == 2
+
+
+def test_a_mend_that_holds_only_just_gets_one_more_round(ask):
+    close = [proof(6), proof(6)]  # 30%, and 35% is the mark
+    out, hands, _ = ask(*close, proof(0))
+    assert out.passed and out.mend == TWO and "it holds only just" in hands.told[1] and "30%" in hands.told[1]
+    assert hands.tricks == [1, 2]  # and it sees the trick that comes so close
+    out, _, _ = ask(*close, proof(20))  # the second mend is worse, so the first one stays
+    assert out.passed and out.mend == ONE and not out.note
+    out, _, _ = ask(*close, proof(7), proof(7))
+    assert out.passed and out.mend == ONE
+    out, hands, _ = ask(*close, hands=Hands(ONE, ONE))  # it knows nothing better
+    assert out.passed and out.mend == ONE and not out.note and len(hands.told) == 2
 
 
 def test_a_no_goes_back_with_the_new_trick(ask):

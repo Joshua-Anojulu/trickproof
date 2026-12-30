@@ -222,3 +222,11 @@ def test_a_stronger_model_takes_over_with_what_was_measured(world, roll_and_heav
     assert "out of breath for longer: " in asked and "hero.tired = .55; };  ->  hero.tired = .9; };" in asked
     assert "out of breath for longer" in relay.menders[1].named  # it can build on that by name
     assert relay.mend(world, [roll_and_heavy], last=right, told="No.").mend is None  # nobody is left to take over
+
+
+def test_nobody_dearer_is_asked_when_the_mend_holds(world, roll_and_heavy, few_fights, right):
+    small, large = Pretend([("hand_in", right.plain())], [("hand_in", right.plain())]), Pretend()
+    relay = Relay([Mender(small), Mender(large)], each=1)
+    first = relay.mend(world, [roll_and_heavy])
+    again = relay.mend(world, [roll_and_heavy], last=first.mend, told="Yes, but only just.", holds=True)
+    assert again.mend.edits == right.edits and not large.seen
