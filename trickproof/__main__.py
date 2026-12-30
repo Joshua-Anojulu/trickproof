@@ -38,7 +38,7 @@ def maker(args) -> Callable:
 
         def relay() -> Relay:
             purse = Purse(args.most)  # one for all of them
-            return Relay([Mender(Claude(name, purse, effort=args.effort)) for name in RELAY])
+            return Relay([Mender(Claude(name, purse, effort=args.effort, short=name != RELAY[-1])) for name in RELAY])
 
         return relay
     return lambda: Mender(Claude(args.mender, Purse(args.most), effort=args.effort))

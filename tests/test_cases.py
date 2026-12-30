@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from trickproof import cases
 from trickproof.lab import strokes
 from trickproof.literals import blank
@@ -7,9 +9,14 @@ from trickproof.literals import blank
 ALL = [c for which in cases.SETS for c in cases.load(which)]
 
 
-def test_every_flaw_can_be_planted_and_the_rules_still_run(base):
+def test_every_flaw_can_be_planted(base):
     for case in ALL:
         assert case.kind == "clean" or case.rules != base, case.name  # a clean game may have a change that does no harm
+
+
+@pytest.mark.slow
+def test_the_rules_still_run_with_every_flaw(base):
+    for case in ALL:
         assert strokes(case.rules).keys() == strokes(base).keys(), case.name
 
 

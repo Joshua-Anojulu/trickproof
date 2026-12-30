@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from trickproof import agent, cases
+from trickproof import agent, cases, experiment
 from trickproof.lab import WORLD
 from trickproof.mend import Mend
 from trickproof.proof import Effort, toughest
@@ -38,6 +38,9 @@ def few_fights(monkeypatch):
     monkeypatch.setattr(agent, "toughest", lambda: few)
     monkeypatch.setattr(agent, "LEADERS", 2)
     monkeypatch.setattr(agent, "HABITS", (1, 1))
+    monkeypatch.setattr(agent, "LOOK", (1, 1))
+    monkeypatch.setattr(experiment, "ROUNDS", (1, 1, 1))
+    monkeypatch.setattr(experiment, "HONEST_SEEDS", 1)
     monkeypatch.setattr(agent, "search", lambda rules, **how: ([], 0))
     monkeypatch.setattr(agent.kept, "answers", lambda rules, tries: {"brute bash": {"back": 65.0, "side": 40.0}})
     monkeypatch.setattr(agent, "map_of", lambda rules: "rules.js: 368 spend")

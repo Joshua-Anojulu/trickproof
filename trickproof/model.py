@@ -106,9 +106,12 @@ def letters(thing: Any) -> int:
 
 
 class Claude:
-    def __init__(self, name: str, purse: Purse, client: Any = None, effort: str | None = None):
+    """`short`: stop when the talk gets so long that this model costs more. For when somebody else can take over."""
+
+    def __init__(self, name: str, purse: Purse, client: Any = None, effort: str | None = None, *, short: bool = False):
         self.name, self.purse, self.client = name + (f"-{effort}" if effort else ""), purse, client or _client()
         self.model, self.more = name, {"output_config": {"effort": effort}} if effort else {}
+        self.longest = LONG[name][0] if short and name in LONG else None
         self.last: float | None = None  # when it last answered in this talk
         self.counted, self.tokens = 0, 0  # so many turns of this talk are counted already, and they were so many tokens
 
@@ -117,6 +120,8 @@ class Claude:
             self.counted, self.tokens, self.last = 0, (len(system) + letters(tools)) // 2, None
         new = letters(turns[self.counted :]) // 2  # no text here comes near two letters a token
         cached = self.last is not None and time.monotonic() - self.last < FRESH
+        if self.longest and self.tokens + letters(turns[self.counted :]) / 3 > self.longest:
+            raise Broke(f"the talk is longer than {self.longest:,} tokens, and from there on {self.name} costs more")
         old = {"written": new, "read": self.tokens} if cached else {"written": new + self.tokens, "read": 0}
         worst = cost(self.model, 0, old["written"], old["read"], MOST_WORDS)
         self.purse.allow(worst)

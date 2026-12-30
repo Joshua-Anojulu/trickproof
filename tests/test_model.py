@@ -50,6 +50,19 @@ def test_the_answer_is_read_and_paid():
     assert purse.spent == reply.cost == pytest.approx(0.0011)
 
 
+def test_the_cheapest_model_stops_where_it_gets_dearer():
+    line = Line(answer(input_tokens=90_000))
+    model = Claude("claude-haiku-5-5", Purse(9.0), line, short=True)
+    first = [{"role": "user", "content": "go"}]
+    model.ask("s", first, [])
+    more = [*first, {"role": "assistant", "content": "…"}, {"role": "user", "content": "x" * 40_000}]
+    with pytest.raises(Broke, match="longer than 100,000 tokens"):
+        model.ask("s", more, [])
+    other = Claude("claude-haiku-5-5", Purse(9.0), Line(answer(input_tokens=90_000)))
+    other.ask("s", first, [])
+    other.ask("s", more, [])  # nobody could take over, so it goes on
+
+
 def test_it_stops_before_the_limit_and_not_after_it():
     line, worst = Line(answer()), cost("claude-sonnet-5-6", 0, 0, 0, MOST_WORDS)
     with pytest.raises(Broke):
