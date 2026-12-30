@@ -1,0 +1,10 @@
+{
+ "case": "b09",
+ "what": "rules.js, line 176, number: 0 became 5",
+ "passed": false,
+ "note": "stopped: ZeroDivisionError: division by zero",
+ "cost": 0,
+ "fights": 0,
+ "proof": null,
+ "log": []
+}

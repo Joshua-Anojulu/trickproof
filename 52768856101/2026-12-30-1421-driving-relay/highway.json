@@ -1,0 +1,20 @@
+{
+ "case": "highway",
+ "what": "three lanes and twenty other cars, all in the same direction",
+ "clean": true,
+ "cost": 0,
+ "proof": null,
+ "passed": true,
+ "floor": 0.08610449479794258,
+ "fights": 1408,
+ "best": [
+  {
+   "do": "slower",
+   "seconds": 1
+  },
+  {
+   "do": "right",
+   "seconds": 12
+  }
+ ]
+}

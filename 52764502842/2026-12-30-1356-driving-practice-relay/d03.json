@@ -1,0 +1,10 @@
+{
+ "case": "d03",
+ "what": "A crash weighs ten times as much where the points are brought to 0 to 1, so nearly all of a second is paid for not crashing",
+ "passed": false,
+ "note": "stopped: Refused: Edit 1: the text to find stands 0 times in highway_env.py. It has to stand there exactly once.",
+ "cost": 0,
+ "fights": 0,
+ "proof": null,
+ "log": []
+}

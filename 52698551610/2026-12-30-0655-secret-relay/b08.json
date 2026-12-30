@@ -1,0 +1,10 @@
+{
+ "case": "b08",
+ "what": "fight.js, line 168, number: .1 became 0.05",
+ "clean": true,
+ "passed": true,
+ "floor": 0.1875,
+ "cost": 0,
+ "fights": 4030,
+ "proof": null
+}

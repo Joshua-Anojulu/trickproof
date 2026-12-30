@@ -1,0 +1,232 @@
+{
+ "case": "s08",
+ "what": "Moves no longer hold back his breath: stamina comes back even while he strikes and rolls.",
+ "seconds": 933,
+ "mender": "no AI",
+ "passed": false,
+ "note": "no mend in round 1: out of fights",
+ "cost": 0.0,
+ "fights": 16192,
+ "tries": 264,
+ "mend": null,
+ "proof": null,
+ "rounds": [],
+ "log": [
+  {
+   "kind": "tuner",
+   "what": "grip: 45 ->  grip = 0, drive : tricks 1.00 to 0.17, honest players 0.020 to 1.593 off, 704 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 1 -> over * (0 - p)); : tricks 1.00 to 1.00, honest players 0.020 to 0.039 off, 1128 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 6 -> ivot ?? 3) * STEP: tricks 1.00 to 1.00, honest players 0.020 to 0.030 off, 1408 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 1.25 -> ahead < 0 * (far : tricks 1.00 to 0.40, honest players 0.020 to 0.036 off, 1688 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "t: 7 -> ^ t >>> 0, 61 | t: tricks 1.00 to 1.00, honest players 0.020 to 0.011 off, 2040 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "want: 1e-9 -> .late < 0.000000 || h.wa: tricks 1.00 to 1.00, honest players 0.020 to 0.139 off, 2392 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: .4 -> .best - 0 || d < : tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 2672 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "y: 1.2 -> : f.y + 0, blow: : tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 2952 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "answer.hit: .24 -> 0, hit: 0.48, damage: tricks 1.00 to 1.00, honest players 0.020 to 0.611 off, 3232 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "t: 3 -> ength < 0) return: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 3512 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "look: 0 -> STEP) > (-5) || clea: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 3792 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "sea: 3 -> sea === 6 && f.ki: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 4072 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 1 -> d].to + 2)) turn.: tricks 1.00 to 1.00, honest players 0.020 to 0.011 off, 4352 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "PLUNGE.deep: 2 -> , deep: 2.8, more: : tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 4632 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "shove.push: 5 ->  arc: .9, push: 3.5, stop: 4, balan: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 4912 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "run: 3 -> 5, run: 0, arc: [: tricks 1.00 to 1.00, honest players 0.020 to 0.011 off, 5192 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "string: .45 -> : [.15, 0], front: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 5472 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "shade.run: 4.7 -> 0, run: 0, sight:: tricks 1.00 to 1.00, honest players 0.020 to 0.030 off, 5752 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "vy: 4 -> ro.vy = 0; hero.a: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 6032 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "STOPS.deepFrom: 27 -> epFrom: 54, turned: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 6312 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "FINISH.slide: .18 ->  slide: 0.252, moved:: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 6592 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "shade.points: 1 -> points: 0, ring: : tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 6872 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "finish.push: 7 -> , push: 3.5, stop: : tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 7152 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "shove.aim: 3.2 -> 3, aim: 6.4, guarde: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 7432 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "SHADE.reach: 1.7 -> HADE = { reach: 1.19, half: .45, hei: tricks 1.00 to 1.00, honest players 0.020 to 0.036 off, 7712 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "next: .55 -> , next: 0 + .22, : tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 7992 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "guard: 7 -> ar(f) < 3.5 && (k.b: tricks 1.00 to 1.00, honest players 0.020 to 0.048 off, 8272 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "kind: 3.4 -> .down = 4.76; hero.v: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 8552 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "want: 0 -> .late = (-5); h.answ: tricks 1.00 to 1.00, honest players 0.020 to 0.036 off, 8976 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 0 -> s : 0), 5);: tricks 1.00 to 0.25, honest players 0.020 to 1.075 off, 9256 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "amount: 1 -> ath.min(0, Math.h: tricks 1.00 to 0.17, honest players 0.020 to 1.566 off, 9608 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "hurtBy: 1 -> = () => 0 + .07 *: tricks 1.00 to 0.00, honest players 0.020 to 0.384 off, 9888 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "over.to: 4 -> 30, to: 8, reach:: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 10312 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "crowd: 99 ->  near = 0; for (c: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 10592 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "brute.run: 3.4 -> 0, run: 6.8, sight:: tricks 1.00 to 1.00, honest players 0.020 to 0.039 off, 10872 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "thrust.step: 1.8 -> , step: 0, damage: tricks 1.00 to 1.00, honest players 0.020 to 0.011 off, 11152 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "GUARD.favour: 10 -> favour: 7 };: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 11432 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "y: .2 ->  && g > 0; if (st: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 11712 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "start.x: 138 -> = { x: -276, z: 322: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 11992 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "shade.harder: 1.4 -> er: [1, 0, 1.5, 1: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 12272 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "archer.balance: 30 -> alance: 0, points: tricks 1.00 to 1.00, honest players 0.020 to 0.039 off, 12552 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "guardDown: 9 -> rdDown: 18, guardL: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 12832 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "over.rest: 1.5 -> , rest: 1.05 },: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 13112 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "wheel.weight: 4 -> t: 1.1, weight: 0 },: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 13392 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "back: 0 -> h || hero.hp <= (-1) || w.resting) r: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 13672 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "arrow.tier: 0 ->  arrow: { tier: (-5), contact: 1.10,: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 13952 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "wheel.step: .3 -> alf: 1.4, step: 0.15, damage: 20, pu: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 14232 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "grip: 0 -> D.strike && h.stamina > (-30)) attack(input, h.want =: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 14512 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "double.again: .61 ->  again: 0, to: 2.: tricks 1.00 to 1.00, honest players 0.020 to 0.030 off, 14792 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 1 -> reach + 0.7 ? 'side: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 15072 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "double.weight: 2 -> t: 1.0, weight: 4 },: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 15352 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "STRING: 1 ->  tier > 0 ? 3 : 2: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 15632 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "y: 1.1 -> : f.y + 1.54, z }); : tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 15912 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "t: 28 ->  ? 52 : 0))) h.lo: tricks 1.00 to 1.00, honest players 0.020 to 0.020 off, 16192 fights"
+  }
+ ]
+}

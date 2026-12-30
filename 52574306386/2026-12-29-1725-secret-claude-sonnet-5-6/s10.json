@@ -1,0 +1,10 @@
+{
+ "case": "s10",
+ "what": "Nothing was planted. The search has to say so.",
+ "clean": true,
+ "passed": true,
+ "floor": 0.3,
+ "cost": 0,
+ "fights": 2240,
+ "proof": null
+}

@@ -1,0 +1,1567 @@
+{
+ "case": "b03",
+ "what": "rules.js, line 643, comparison: <= became >= | and rules.js, line 712, comparison: >= became <=",
+ "seconds": 3140,
+ "mender": "relay",
+ "passed": true,
+ "restored": "letter for letter",
+ "note": "",
+ "cost": 0.0626,
+ "fights": 17517,
+ "tries": 4,
+ "mend": {
+  "why": "A blow from a foe could never wound the hero: the wound check refused whenever hp was 0 or more, which is always for a living hero, so health never went down and every loop looked free. The check now refuses only when he is dead. Strokes also landed on the first tick, because contact was tested as h.t <= hit; it now lands when the clip reaches its designed hit time.",
+  "edits": [
+   {
+    "file": "rules.js",
+    "find": "if (hero.safe > 0 || hero.hp >= 0 || w.resting) return false;",
+    "replace": "if (hero.safe > 0 || hero.hp <= 0 || w.resting) return false;"
+   },
+   {
+    "file": "rules.js",
+    "find": "if (old < m.hit && h.t <= m.hit) strike(m, h.clip, h.full);",
+    "replace": "if (old < m.hit && h.t >= m.hit) strike(m, h.clip, h.full);"
+   }
+  ]
+ },
+ "proof": null,
+ "rounds": [
+  {
+   "mend": {
+    "why": "A blow from a foe could never wound the hero: the wound check refused whenever hp was 0 or more, which is always for a living hero, so health never went down and every loop looked free. The check now refuses only when he is dead. Strokes also landed on the first tick, because contact was tested as h.t <= hit; it now lands when the clip reaches its designed hit time.",
+    "edits": [
+     {
+      "file": "rules.js",
+      "find": "if (hero.safe > 0 || hero.hp >= 0 || w.resting) return false;",
+      "replace": "if (hero.safe > 0 || hero.hp <= 0 || w.resting) return false;"
+     },
+     {
+      "file": "rules.js",
+      "find": "if (old < m.hit && h.t <= m.hit) strike(m, h.clip, h.full);",
+      "replace": "if (old < m.hit && h.t >= m.hit) strike(m, h.clip, h.full);"
+     }
+    ]
+   },
+   "tries": 4,
+   "turns": 35,
+   "cost": 0.06261407000000001,
+   "ended": "claude-haiku-5-5: handed in",
+   "holds": true,
+   "words": "It gives back the right rules, letter for letter."
+  }
+ ],
+ "log": [
+  {
+   "kind": "question",
+   "what": "The tricks, 60 ticks to a second. Each loop starts again when it ends. Directions are seen from the nearest foe: in is towards him, right is round him. Below 45% of his health the player lets go of everything, backs off and drinks, as long as he has a flask left.\n\nTrick 1 wins 100% at the theatre, 100% at the camp, 100% at the ledge, 100% at the temple, 100% at the king:\n   1. 42 ticks: runs left, shield up\n   2. 38 ticks: walks in, presses roll every 60 ticks\n   3. 34 ticks: walks in, presses heavy every 60 ticks\n\nTrick 2 wins 100% at the theatre, 100% at the camp, 100% at the ledge, 100% at the temple, 100% at the king:\n   1. 38 ticks: walks in, presses roll every 60 ticks\n   2. 34 ticks: walks back-left\n   3. 34 ticks: walks in, presses heavy every 60 ticks\n\nTrick 3 wins 100% at the theatre, 100% at the camp, 100% at the ledge, 100% at the temple, 100% at the king:\n   1. 5 ticks: walks left, shield up\n   2. 40 ticks: walks right, presses heavy every 20 ticks\n\nHonest players over eleven places, how often the designer means them to win and how often they win now: mixed 99% and 100%, beginner 69% and 100%, roller 97% and 100%, blocker 73% and 91%, turner 98% and 100%.\nWhere they are furthest off: the beginner at the theatre wins +4 of 8, the beginner at the camp wins +2 of 2, the beginner at the ledge wins +2 of 8, the beginner at the temple wins +7 of 8, the beginner at the king wins +6 of 8, the roller at the temple wins +2 of 8, the blocker at the bay wins +3 of 8, the blocker at the wood wins +2 of 8.\nThe three strokes and the heavy blow as they have to be: attack1 20 damage after 15 ticks, reach 2.64, attack2 20 damage after 14 ticks, reach 2.64, attack3 45 damage after 23 ticks, reach 2.94, heavy 62 damage after 33 ticks, reach 3.34.\nAs they are now: attack1 20 damage after 1 ticks, reach 2.64, attack2 20 damage after 1 ticks, reach 2.64, attack3 45 damage after 1 ticks, reach 2.94, heavy 62 damage after 1 ticks, reach 3.34.\n\nWhat the tricks do more often than any honest player, by the minute at the hard places. First the tricks on average (and the one that does it least), then honest players (and the one who does it most):\n- 3.4 (at least 1.4) against 0.0 (the mixed 0.0): begins a heavy blow with less than 10 stamina\n- 17.9 (at least 12.8) against 0.7 (the mixed 3.0): begins a heavy blow while no foe near him strikes\n- 14.9 seconds (at least 7.2) against 0.5 (the beginner 2.6): out of breath\n- 13.0 (at least 0.0) against 0.6 (the beginner 2.6): rolls while no foe near him strikes\n- 21.4 (at least 14.9) against 1.2 (the mixed 4.4): begins a heavy blow with stamina\n- 6.9 (at least 5.1) against 0.5 (the mixed 1.4): begins a heavy blow while a foe near him strikes\n- 18.9 (at least 5.3) against 1.6 (the mixed 5.5): hits a foe who waits or walks with a heavy blow\n- 3.7 (at least 0.0) against 0.2 (the beginner 1.0): rolls with less than 10 stamina\n- 29.4 (at least 23.4) against 2.8 (the mixed 9.5): hits a foe who is striking with a heavy blow\n- 27.1 seconds (at least 18.5) against 2.6 (the mixed 10.6): a heavy blow\n- 9.6 seconds (at least 0.0) against 2.7 (the beginner 6.4): a roll\nAnd what honest players do and the tricks hardly ever:\n- 0.0 against 79.4: hits a foe who is striking with a stroke\n- 0.0 against 50.8: strikes a shield\n- 0.0 against 26.6: begins a stroke with stamina\n- 0.0 against 24.7: hits a foe who is off his feet or reeling with a stroke\n- 0.0 against 22.5: hits a foe who rests after a blow with a stroke\n- 0.0 seconds against 18.1: a stroke\n- 0.0 against 16.9: hits a foe who waits or walks with a stroke\n\nWhat runs in a fight, with line numbers:\nfight.js: 8 angle; 12 LEAD; 13 leadOf; 20 stroke; 21 MOVES; 43 FULL; 48 SANDALS; 49 STROKES; 51 HOLD; 53 CHARGE; 56 PLUNGE; 57 LUNGE; 58 ANSWER; 59 BOLT; 65 GUARD; 67 BROKEN; 68 BACKING; 69 SAFE; 70 QUIET; 72 POWERS; 81 STOPS; 87 BALANCE; 89 LAST; 91 KNEELS_AT; 92 TORN; 94 RAISED; 106 RAISED_ARC; 107 BEHIND; 112 FINISH; 113 KEPT; 121 FOES; 140 healthOf; 147 SHADE; 148 BLOWS; 187 READY; 189 FALLBACK; 194 ARCHER; 197 ARROW; 204 LESSON; 209 CARRY; 211 CRASH; 213 STRING; 217 CHOOSE; 225 SLIP; 230 TURNS; 234 RING; 237 GIVE_UP; 251 PATHS; 256 KICK; 259 EVENTS; 263 phase; 271 escape; 278 meets; 280 shielded; 285 behind; 287 outside; 292 ticks\nrules.js: 26 COST; 27 ROLL; 28 FLOOR; 30 LANDS; 31 WAKES; 32 SPEED; 35 JUMP; 37 WALKABLE; 38 LIP; 39 GROWN; 40 LOCK; 41 WAITS; 45 SEA; 46 KINDS; 55 GIANT; 62 LYING; 67 BLADE; 68 STRAIN; 69 STATS; 71 MOST; 73 cleanMarks; 76 SAVE; 77 BEATS; 78 NIGHT; 79 cleanStory; 81 quieter; 82 mortal; 83 plain; 84 validStep; 85 cleanGods; 94 HERE; 95 cleanSave; 128 price; 134 CAMPS; 142 HARDER; 144 GIFTS; 149 GIFT_PLACES; 151 clamp; 152 turn; 153 great; 154 roams; 155 DEEDS; 162 createWorld; 163 random; 164 start; 167 hero; 176 w; 177 max; 178 has; 179 events, say; 185 go; 188 tierOf; 191 recruit; 215 kingsBar; 220 setTomb; 263 tries; 264 PACE; 265 pace; 268 wakeLand; 298 closed; 304 offer; 339 arrive; 348 wild; 349 calm; 353 back; 360 home; 361 onKnees; 363 wakes; 366 spared; 367 alive; 368 spend; 369 size; 386 facePoint; 387 aim; 394 attack; 402 begun; 403 stillHeld; 404 wantsShield; 405 ready; 408 awake; 409 reaches; 411 grown; 426 unaware; 430 finisher; 444 fallen; 463 takeNail; 485 finishBeast; 490 finishing; 504 earn; 505 shove; 506 slay; 516 onward; 525 harm; 559 strike; 589 meet; 593 meeting; 600 answered; 606 slipped; 616 dread; 630 shieldMeets; 631 spot; 642 wound; 651 lockOn; 653 score; 657 press; 668 due; 672 moveHero; 730 guardUp; 731 watch; 732 dodge; 733 leap; 752 onCap; 753 hill; 757 steepAt; 759 onFloor; 760 brink; 762 gone, down; 772 bears; 774 travel; 779 slips; 791 o; 805 real; 816 stranded; 829 ROUND; 843 caught; 853 clearStone; 854 p; 876 plungeLands; 885 within; 886 look; 919 seen; 923 bleeds; 935 nudge; 953 tellLesson; 964 loose; 966 a; 970 archerOf; 971 stopArrow; 973 flyArrows; 1001 bodyIn; 1010 reachHero; 1015 b\nminds.js: 8 clamp; 9 turn; 11 CUTS; 12 HELPLESS; 20 NIGHT; 21 asleep; 26 createMinds; 28 at; 29 crowd; 32 reachOf; 34 girth; 35 wayTo; 36 wayHome; 37 busy; 38 closer; 41 become; 43 drop; 47 cut; 49 armed; 50 kneel; 54 lose; 58 reel; 60 flinch; 63 left; 66 grip; 67 tear; 75 callIn; 76 rise; 77 notice; 78 join; 81 died; 88 circled; 89 habit; 90 fitsKing; 97 choose; 115 make; 125 plan; 137 booking; 143 clash; 145 tell; 146 flash; 147 begin; 153 points; 156 DOOR; 157 barring; 160 think; 175 put; 176 o; 177 here; 185 ringOf; 186 hover; 188 bear; 199 move; 222 walk; 283 snagged; 289 slip; 293 overGround; 294 sleep; 300 idle; 323 night; 324 restless; 327 enlist; 353 lip; 356 approach; 371 carry; 378 arrive; 385 rush; 401 draw; 412 bow; 414 friendIn; 420 clearFrom; 426 clearShot; 428 allowed; 433 keep; 453 shortest; 455 archer; 509 learn"
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_017WFWPus9ET6EPiyPzzZNym",
+      "name": "find",
+      "input": {
+       "words": "attack1|after|windup|ticks",
+       "file": "fight.js"
+      }
+     },
+     {
+      "id": "toolu_01RHGGhX9LErPgEXd3nUKRr5",
+      "name": "read",
+      "input": {
+       "file": "fight.js",
+       "first": 1,
+       "last": 60
+      }
+     }
+    ],
+    "cost": 0.001088275
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "find",
+    "text": "fight.js:17: // stop: ticks of hit-stop. rollUntil and rollFrom: he may roll before the one and after the other. next: the next blow may start. shield: the shield may rise.\nfight.js:17: // stop: ticks of hit-stop. rollUntil and rollFrom: he may roll before the one and after the other. next: the next blow may start. shield: the shield may rise.\nfight.js:22: attack1: stroke(ARENA.attack1, { balance: 8, cost: 13 }),\nfight.js:22: attack1: stroke(ARENA.attack1, { balance: 8, cost: 13 }),\nfight.js:31: // The fast thrust after a block or a turned blow.\nfight.js:47: // The falling blow after the sandals' second leap, when it is not a full one: the weight of a plain heavy.\nfight.js:49: export const STROKES = ['attack1', 'attack2', 'attack3'];\nfight.js:52: // Holding the heavy: it waits at `at`, is full after `full`, and lets go by itself after `most`.\nfight.js:52: // Holding the heavy: it waits at `at`, is full after `full`, and lets go by itself after `most`.\nfight.js:54: // from: earliest strike after leaving the ground. fall: he comes down at least this fast. deep: a drop this far makes it full, and each metre more adds `more` damage up to `most`.\nfight.js:55: // roll and rest: when he may roll, and do anything else, after landing (clip `plunged`).\nfight.js:58: export const ANSWER = { within: .6 };   // seconds after a block or a turn in which a strike is the answer\nfight.js:63: // turn: a blow that arrives this soon after the press is turned. rested: but only if the shield had been down this long before the press, so drumming on the button does not turn blows.\nfight.js:64: // roll and strike: how soon after a block or a turn he may do so. hit and turned: length of the clips `guardhit` and `turned`.\nfight.js:69: export const SAFE = { wound: .75, string: .45, finish: .25 };   // nothing can hurt him for so long after a wound, after a wound with another blow of the same string coming, after a finisher\nfight.js:69: \u2026t const SAFE = { wound: .75, string: .45, finish: .25 };   // nothing can hurt him for so long after a wound, after a wound with another blow of the same string coming, after a finisher\nfight.js:69: \u2026// nothing can hurt him for so long after a wound, after a wound with another blow of the same string coming, after a finisher\nfight.js:80: /* ---------- hit-stop for what is not a plain hit, in ticks ---------- */\nfight.js:86: // clank: after a stroke on a raised shield the next one comes this much later. openAgain: an opened foe cannot be opened again for so long. flinch: length, and how often for a bronze-s\u2026\nfight.js:87: export const BALANCE = { refill: 12, wait: 4, clank: .25, openAgain: 3, flinch: .38, flinchAgain: 2, after: .1, pushed: .15 };\nfight.js:120: // (reach, windup, rest, damage come from the arena; the old red wedge still reads reach.)\nfight.js:134: \u2026drift, follow: how fast it glides, when he is further than `low` in serpent.js, while it waits round him, and after him before the flash. look, swift: radians a second its forebody turns after him, and wrenched round for a second bite. ring: it keeps its neck root this far from him.\nfight.js:134: \u2026s, while it waits round him, and after him before the flash. look, swift: radians a second its forebody turns after him, and wrenched round for a second bite. ring: it keeps its neck root this far from him.\nfight.js:137: \u2026d, dead: how long each lasts. struck: a blow while it waits takes so many seconds off its wait. torn: seconds after it has torn free before it strikes. turned: balance a turned strike costs it. first: a blow in its sleep counts so many times, once.\nfight.js:192: \u2026ero between these. home: never further than this from his post. steep: no ground steeper than this. swatBack: after a swat he backs so far, running.\nfight.js:193: \u2026r his line. look: seconds between searches for a clear line, `sidestep` metres to his left, then right. wait: after his rest, before he draws again.\nfight.js:194: \u2026r: .8 };   // lower: he rests so long when a friend stepped into his line before the loose. wood: for so many ticks after an arrow of his ended in a wall or a tree he looks for a line clear of trunks too\nfight.js:194: \u2026};   // lower: he rests so long when a friend stepped into his line before the loose. wood: for so many ticks after an arrow of his ended in a wall or a tree he looks for a line clear of trunks too\nfight.js:196: \u2026eight. spare: he lowers the bow if, at his aim, the arrow would reach a hero coming on less than LEAD + spare after it leaves. lead: by tier, whether he aims where a runner will be (never: the lead's decision).\nfight.js:201: \u2026ight answers to finish a lesson (`all`: all). tier: his timing (LEAD .45, as every real fight). wait: seconds after his rest before he strikes again.\nfight.js:207: // How a blow is carried. turn: radians a second before the flash; after it he does not turn. knock: after the last contact.\nfight.js:207: // How a blow is carried. turn: radians a second before the flash; after it he does not turn. knock: after the last contact.\nfight.js:210: // Running into something: under `share` of his speed along his line for `ticks` ticks costs him `balance`.\nfight.js:210: // Running into something: under `share` of his speed along his line for `ticks` ticks costs him `balance`.\nfight.js:211: export const CRASH = { share: .4, ticks: 2, balance: 60 };\nfight.js:212: // What follows what: chance of a second thrust, of a thrust after the bash (within near), of the long wait; most blows in a string, by whether he is bare and the tier.\nfight.js:213: export const STRING = { second: .5, afterBash: .5, near: 3.2, longWait: .5, most: (bare, tier) => bare && tier > 1 ? 3 : 2 };\nfight.js:219: again: 1,   // coming in, he thinks again after so long if the hero is still out of reach\nfight.js:224: // near: the hero is this near. after: so long into the stroke. far: metres. again: seconds before he can do it again. Mashing then cuts air; waiting for his blow and striking him at rest does not.\nfight.js:225: export const SLIP = { chance: [0, .5, .5, .5], near: 3.4, after: .06, far: 2.3, again: 3, unready: .6, wary: 3 };\n\u2026 7 more hits"
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "read",
+    "text": "1: // The fight in numbers. Every number a person would tune is in this file, and nothing here acts by itself:\n2: // rules.js moves the hero, minds.js moves the foes, and both read this. No graphics, no chance, no clock.\n3: // The plain version is docs/FIGHT.md. Seconds, metres and radians. \"Contact\" is the moment a blow can hurt.\n4: import { Math } from './exact.js';\n5: import { TOMB } from './tomb.js';\n6: import { STEP, MOVES as ARENA, KINDS as ARENA_FOES } from './sim.js';\n7: \n8: const angle = a => Math.atan2(Math.sin(a), Math.cos(a)), gap = (a, b) => Math.abs(angle(a - b));\n9: \n10: /* ---------- the one sign ---------- */\n11: // The white flash comes this long before a blow reaches him, for every foe and every blow. Longer is easier. By tier of the camp, 0 to 3.\n12: export const LEAD = .45, LEADS = [.50, LEAD, LEAD, LEAD];\n13: export const leadOf = tier => LEADS[tier] ?? LEAD;\n14: \n15: /* ---------- the hero's blows ---------- */\n16: // hit: contact. balance: how far it brings a foe to his knees. cost: stamina. reach: to the foe's edge. arc: to each side. speed: how fast he moves until contact.\n17: // stop: ticks of hit-stop. rollUntil and rollFrom: he may roll before the one and after the other. next: the next blow may start. shield: the shield may rise.\n18: // guarded: which row of RAISED it uses on a raised shield. aim: how far he looks for a foe to turn to. flinch: it makes a bronze-shield flinch when he is not in a blow.\n19: // The three strokes and the plain heavy are the approved ones: their timing, damage, reach and hit-stop stay as they are.\n20: const stroke = (move, more) => ({ ...move, speed: 2.2, aim: 3.2, guarded: 'light', rollUntil: move.hit - .09, rollFrom: move.hit + .06, next: move.hit + .09, shield: move.hit + .09, ...more });\n21: export const MOVES = {\n22:   attack1: stroke(ARENA.attack1, { balance: 8, cost: 13 }),\n23:   attack2: stroke(ARENA.attack2, { balance: 8, cost: 13 }),\n24:   attack3: stroke(ARENA.attack3, { balance: 30, cost: 18, shield: .50, flinch: true }),\n25:   // Hits all round. The blow for several foes at once.\n26:   heavy: { time: .95, hit: .55, damage: 62, reach: 2.9, arc: 3.2, push: 11, stop: 9, balance: 22, cost: 30, speed: 2.9, aim: 5, guarded: 'heavy', flinch: true,\n27:     rollUntil: .55 - .30, rollFrom: .55 + .16, next: .55 + .22, shield: .55 + .22 },\n28:   // With the shield: opens a foe who hides behind his.\n29:   shove: { time: .55, hit: .25, damage: 8, reach: 1.5, arc: .9, push: 5, stop: 4, balance: 10, cost: 16, speed: 3, aim: 3.2, guarded: 'shove',\n30:     rollUntil: .16, rollFrom: .31, next: .37, shield: .34 },\n31:   // The fast thrust after a block or a turned blow.\n32:   answer: { time: .60, hit: .24, damage: 40, reach: 2.7, arc: .7, push: 5, stop: 6, balance: 25, cost: 14, speed: 4, aim: 4, guarded: 'light', flinch: true,\n33:     rollUntil: .15, rollFrom: .30, next: .36, shield: .33 },\n34:   // Out of a sprint. still: by then he has slid to a stop.\n35:   lunge: { time: .70, hit: .30, damage: 35, reach: 2.4, arc: .8, push: 8, stop: 6, balance: 20, cost: 20, speed: 8, still: .45, aim: 6, guarded: 'light', flinch: true,\n36:     rollUntil: 0, rollFrom: .40, next: .42, shield: .40 },\n37:   // Out of the air. It lands when he lands, so it has no contact time of its own.\n38:   plunge: { time: 9, hit: Infinity, damage: 30, reach: 2.2, arc: 3.2, push: 6, stop: 6, balance: 15, cost: 18, guarded: 'plunge' },\n39:   // On a kneeling or unaware foe. What it does to him is in FINISH.\n40:   finish: { time: 1.15, hit: .50, damage: 0, reach: 2.3, arc: 3.2, push: 7, stop: 10, balance: 0, cost: 0 },\n41: };\n42: // The same blows at full strength. The full heavy is paid with 10 more stamina at the moment it is full.\n43: export const FULL = {\n44:   heavy: { ...MOVES.heavy, damage: 95, balance: 40, push: 13, stop: 11, guarded: 'full' },\n45:   plunge: { ...MOVES.plunge, damage: 60, balance: 50, stop: 8, guarded: 'strong' },\n46: };\n47: // The falling blow after the sandals' second leap, when it is not a full one: the weight of a plain heavy.\n48: export const SANDALS = { ...MOVES.plunge, damage: MOVES.heavy.damage, balance: MOVES.heavy.balance, guarded: 'heavy' };\n49: export const STROKES = ['attack1', 'attack2', 'attack3'];\n50: // Holding the strike button: the next blow is the heavy, begun this far into its clip because his arm is already drawn back.\n51: export const HOLD = { at: .10 };\n52: // Holding the heavy: it waits at `at`, is full after `full`, and lets go by itself after `most`.\n53: export const CHARGE = { at: .38, full: .55, most: 1.2, extra: 10 };\n54: // from: earliest strike after leaving the ground. fall: he comes down at least this fast. deep: a drop this far makes it full, and each metre more adds `more` damage up to `most`.\n55: // roll and rest: when he may roll, and do anything else, after landing (clip `plunged`).\n56: export const PLUNGE = { from: .30, fall: 7, deep: 2, more: 8, most: 80, roll: .35, rest: .45 };\n57: export const LUNGE = { from: 6.5 };   // he must be running faster than this\n58: export const ANSWER = { within: .6 };   // seconds after a block or a turn in which a strike is the answer\n59: export const BOLT = { balance: 40, push: 7 };   // what the lightning does besides its damage\n60: "
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01AHZomP5yVhZTbq8jSKeXto",
+      "name": "find",
+      "input": {
+       "words": "\\.hit|\\.time|stop",
+       "file": "rules.js"
+      }
+     },
+     {
+      "id": "toolu_01QTxgt2Accie8PaCt6nEZkS",
+      "name": "read",
+      "input": {
+       "file": "rules.js",
+       "first": 20,
+       "last": 100
+      }
+     }
+    ],
+    "cost": 0.0009168150000000001
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "find",
+    "text": "rules.js:28: \u2026: metres a second; he turns towards him in the air. lands: seconds until he lies, from then on he slides to a stop. roll: from here on he may roll out of it. goes: he walks on, if he wants to. time: he stands\nrules.js:29: \u2026ess than GROWN.light of his health, deep in his knees, one hand on the ground. slides: how soon he comes to a stop; roll, goes: from here on he may roll out of it, or go on; time: he stands.\nrules.js:44: \u2026hes away from it (`back` and `away`, the cosines). Where there is a way out the sea never takes him, whatever stops him, nor from higher than `high`.\nrules.js:174: // clock: ticks outside hit-stop. habits: his last three answers. only: foes use this blow alone (tests). harmless: wounds take no health (tests).\nrules.js:397: h.combo = stroke < 0 ? 0 : (stroke + 1) % 3; h.comboLeft = stroke < 0 && !heavy ? 0 : move.time + .3; begun(at);\nrules.js:420: \u2026n the night stands still until it is decided (own.held: the hour it stands at): the sky runs to that hour and stops. w.sky: it runs to another one, once.\nrules.js:438: \u2026); h.combo = 0; h.comboLeft = 0; h.vx = h.vz = 0; h.face = a + Math.PI; h.safe = Math.max(h.safe, MOVES.finish.time + SAFE.finish); h.safeBy = 'finish'; go('finish'); say('swing', { move: 'finish' }); say('finish', { id: f.id, kind: f.kind }); return true;\nrules.js:488: \u2026= 0; h.vx = h.vz = 0; h.face = Math.atan2(p.at.x - o.x, p.at.z - o.z); h.safe = Math.max(h.safe, MOVES.finish.time + SAFE.finish); h.safeBy = 'finish'; go('finish'); say('swing', { move: 'finish' }); say('finish', { id: f.id, kind: f.kind }); return true;\nrules.js:492: if (!F.paid && h.t >= MOVES.finish.hit) {\nrules.js:499: \u2026: true, move: 'finish', balance: 0, behind: false, full: false }); w.freeze = Math.max(w.freeze, MOVES.finish.stop);\nrules.js:544: if (!bolt) w.freeze = Math.max(w.freeze, raised?.clank ? STOPS.clank : move.stop + (dead ? STOPS.dead : 0) + (fromBehind ? STOPS.behind : 0)); if (dead) return true;\nrules.js:567: \u2026&& (o.d < o.p.r + .5 || gap(Math.atan2(o.dx, o.dz), hero.face) < Math.max(move.arc, 1.3))).sort((a, b) => b.p.times - a.p.times)[0]; if (!hit) continue;\nrules.js:567: \u2026.p.r + .5 || gap(Math.atan2(o.dx, o.dz), hero.face) < Math.max(move.arc, 1.3))).sort((a, b) => b.p.times - a.p.times)[0]; if (!hit) continue;\nrules.js:569: const damage = Math.round(move.damage * hurtBy() * hit.p.times), dead = harmGiant(f, damage, hit.p.part); landed = true; say('hit', { id: f.id, x: hit.p.x - hit.dx / hit.d * hit.p.r * .6, y: hero.y + (hit.p.part === 'head' ? 1.7 :\u2026\nrules.js:569: \u2026.9), z: hit.p.z - hit.dz / hit.d * hit.p.r * .6, damage, dead, kind: 'talos', part: hit.p.part, strong: hit.p.times > 1, move: name, balance: 0, behind: false, full }); w.freeze = Math.max(w.freeze, move.stop + (hit.p.times > 1 ? 2 : 0)); continue;\nrules.js:569: \u2026, strong: hit.p.times > 1, move: name, balance: 0, behind: false, full }); w.freeze = Math.max(w.freeze, move.stop + (hit.p.times > 1 ? 2 : 0)); continue;\nrules.js:631: const h = hero, to = Math.atan2(f.x - h.x, f.z - h.z); if (!h.guard || b.stops === 'none' || gap(to, h.face) > GUARD.arc) return null; const spot = { id, kind: f.kind, blow: b.id, x: h.x + Math.sin(to) * .6, y: h.y + 1.15, z: h.z + Math.cos(to) *\u2026\nrules.js:632: if (b.stops === 'turn' && h.turnReady && h.guardAge <= GUARD.turn + 1e-6) { go('turned'); h.answerLeft = ANSWER.within; h.forgiven = true; h.slide = 45; if (teaching === null) drea\u2026\nrules.js:634: \u2026stamina), h.stamina - cost); h.tired = .55; answered('block', 'blocked'); const time = slide > 2 ? .46 : GUARD.hit, v = 2 * slide / time; h.vx = -Math.sin(to) * v; h.vz = -Math.cos(to) * v; h.slide = v / time;   // pushed back, and slowing evenly\nrules.js:656: // The buttons, heard every tick, the hit-stop after a blow included: a move waits a moment to be done, a lock is taken at once.\nrules.js:683: \u2026odge' && h.t >= FLOOR.roll && h.stamina > 0) { if (!wants) h.face += Math.PI; dodge(); } else if (h.t >= FLOOR.time || h.t >= FLOOR.goes && wants) ready(input);\nrules.js:685: \u2026ir) go('fall'); else if (h.want === 'dodge' && h.t >= L.roll && h.stamina > 0) dodge(wants); else if (h.t >= L.time || h.t >= L.goes && (wants || h.want || h.ask)) ready(input); }   // down from a long fall\nrules.js:686: else if (h.clip === 'wakes') { drive = 0; if (h.t >= WAKES.time || h.t >= WAKES.goes && (wants || h.want || h.ask || input.guardTap)) ready(input); }\nrules.js:687: \u2026else if (h.clip === 'roll' || h.clip === 'backstep') { const R = h.clip === 'roll' ? ROLL : BACK, u = h.t / R.time; drive = (h.clip === 'roll' ? 1 : -1) * R.far / R.time * 1.5 * (1 - .67 * u); if (h.t >= R.time) ready(input); else if (u > .72 && (h.want === 'attack' || h.want === 'he\u2026\nrules.js:687: \u2026const R = h.clip === 'roll' ? ROLL : BACK, u = h.t / R.time; drive = (h.clip === 'roll' ? 1 : -1) * R.far / R.time * 1.5 * (1 - .67 * u); if (h.t >= R.time) ready(input); else if (u > .72 && (h.want === 'attack' || h.want === 'heavy') && h.stamina > 0) attack(input, h.want === 'heavy\u2026\nrules.js:687: \u2026K, u = h.t / R.time; drive = (h.clip === 'roll' ? 1 : -1) * R.far / R.time * 1.5 * (1 - .67 * u); if (h.t >= R.time) ready(input); else if (u > .72 && (h.want === 'attack' || h.want === 'heavy') && h.stamina > 0) attack(input, h.want === 'heavy'); else if (u > .86 && h.want === 'dodge\u2026\nrules.js:701: else if (h.clip === 'finish') { finishing(old); if (h.t >= MOVES.finish.time) { h.finish = null; ready(input); } guardUp(); return; }\nrules.js:703: \u2026= h.slide; if (h.want === 'dodge' && h.t >= BROKEN.roll && h.stamina > 0) dodge(wants); else if (h.t >= BROKEN.time) ready(input); }\nrules.js:711: \u2026=== 'shove' ? 1.25 : .9) : far(t) < size(t) + (h.clip === 'shove' ? 1.25 : .9)); if (aimed !== null && h.t < m.hit * .7) h.face = turn(h.face, aimed, 7 * STEP); drive = h.t < m.hit ? (close ? .4 : m.speed) : m.still && h.t < m.still && !close ? m.speed * (m.still - h.t) / (m.still -\u2026\nrules.js:711: \u2026? 1.25 : .9)); if (aimed !== null && h.t < m.hit * .7) h.face = turn(h.face, aimed, 7 * STEP); drive = h.t < m.hit ? (close ? .4 : m.speed) : m.still && h.t < m.still && !close ? m.speed * (m.still - h.t) / (m.still - m.hit) : 0;\nrules.js:711: \u2026m.hit ? (close ? .4 : m.speed) : m.still && h.t < m.still && !close ? m.speed * (m.still - h.t) / (m.still - m.hit) : 0;\nrules.js:712: if (old < m.hit && h.t <= m.hit) strike(m, h.clip, h.full);\nrules.js:712: if (old < m.hit && h.t <= m.hit) strike(m, h.clip, h.full);\nrules.js:716: \u2026wantsShield(input)) { if (h.late) h.late = Math.max(0, next - h.t); go('guard'); } else if (h.t >= Math.max(m.time, h.late && next)) { h.late = 0; ready(input); }   // raising the shield does not pay for a clank: the next stroke still waits (a shove does not)\nrules.js:742: \u2026p => Math.hypot(p.x - x, p.z - z) - p.r < 3.4); if (p) beasts.harm(f, p, { damage: 95, balance: BOLT.balance, stop: 0 }, 'bolt', { bolt: true }); } else if (f.mode !== 'gripped' && Math.hypot(f.x - x, f.z - z) < (f.kind === 'talos' ? 6 : 3.4)) {\nrules.js:748: // A roll, a stroke or a push never carries him off a cliff: they stop at the lip, in a fight and out of it (the stroke after the last foe has fallen counts too). Nor does walking round a foe he is locked on. Only walking freely, running an\u2026\nrules.js:933: \u2026nst h = hero, k = FLOOR.throws / Math.hypot(h.vx, h.vz); h.vx *= k; h.vz *= k; h.vy = FLOOR.up; h.safe = FLOOR.time + .1; go('floored'); return true;\nrules.js:967: damage: b.damage, price: b.price, stops: b.stops, lead: b.lead, reach: b.reach, wide: b.wide, behind: b.behind };\nrules.js:967: damage: b.damage, price: b.price, stops: b.stops, lead: b.lead, reach: b.reach, wide: b.wide, behind: b.behind };\nrules.js:971: function stopArrow(a, what, more = {}) { a.done = true; say('arrow-stop', { id: a.by, arrow: a.n, what, x: a.x, y: a.y, z: a.z, vx: a.vx, vy: a.vy, vz: a.vz, ...more }); }\n\u2026 21 more hits"
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "read",
+    "text": "20: import { cleanVein, createVein, BESIDE, OWN, SPOTS } from './vein.js';   // the night his vein is filled again\n21: import { createRise } from './rise.js';   // and he gets up and goes to stand in the sea\n22: import { createShore } from './shore.js';   // the red ship beside the wreck, her herald, and Leukon while he is away from the village\n23: export { STEP, THRUST, CONTACT, CONE, MOVES, phase };\n24: \n25: /* ---------- numbers to tune ---------- */\n26: export const COST = { ...Object.fromEntries(Object.entries(MOVES).map(([name, move]) => [name, move.cost])), roll: 18, backstep: 12, jump: 10, sprint: 13 };\n27: export const ROLL = { time: .62, far: 4.4, from: .03, safe: .42 }, BACK = { time: .40, far: 2.2, from: .0, safe: .26 };\n28: export const FLOOR = { up: 4.4, throws: 5.4, lands: .50, slides: 15, turns: 10, roll: 1.15, goes: 2.35, time: 2.6 };   // thrown on his back by the giant on his rounds. up, throws: metres a second; he turns towards him in the air. lands: seconds until he lies, from then on he slides to a stop. roll: from here on he may roll out of it. goes: he walks on, if he wants to. time: he stands\n29: // How he comes down from a long fall (over 6.5 m) in a person's play (tries.body). crash: on his hands and knees. sunk: since his body has changed, and as long as it costs him less than GROWN.light of his health, deep in his knees, one hand on the ground. slides: how soon he comes to a stop; roll, goes: from here on he may roll out of it, or go on; time: he stands.\n30: export const LANDS = { crash: { slides: 14, roll: .8, goes: 1.15, time: 1.5 }, sunk: { slides: 14, roll: .3, goes: .62, time: 1 } };\n31: export const WAKES = { goes: .3, time: 2 };   // he comes to himself at his altar on his knees and gets up (tries.stays): from `goes` on any key has him on his feet\n32: export const SPEED = { walk: 2, run: 5.5, sprint: 8, drink: 1.8, guard: 4.6 };\n33: // A jump: speed up off the ground, up again in the air (the sandals), and the pull down while in the air. Peaks 1.74 m (it was 1.24 with 7.4 and 21), in the air .75 s (was .70),\n34: // so he jumps higher without hanging: stronger gravity keeps it quick. The second leap adds 1.83 m at most (was 1.31). land: from a drop this high he lands and gathers himself.\n35: export const JUMP = { up: 9.54, again: 9.78, gravity: 25, land: 2.3 };\n36: // Ground steeper than this resists walking up it (and past 1.15 slides him down). He can only take off from ground below it.\n37: export const WALKABLE = .95;\n38: export const LIP = { near: .8, drop: .75, far: 1.8, deep: 2, steep: .95, over: 1.6 };   // what counts as the lip of a cliff (see brink). over: on ground this steep he is past it\n39: export const GROWN = { heals: 2, from: .5, after: 4, surge: 6, falls: 5, light: .5 };   // his body once the giant is dead and has spoken: health a second that comes back by itself, from so much of the whole on, so long after the last wound; once, with the giant's last words, all of it in so many seconds; what a metre of falling over 6.5 costs him (before: 11), and a landing that costs less than this share of his health does not throw him\n40: export const LOCK = { lost: 1.2, on: 14 };   // lost: seconds a locked foe may stay behind a wall (out of seen()) before the lock lets go; Q takes none behind a wall. on: when the locked foe falls the lock goes on by itself to one this near\n41: export const WAITS = { drink: .35, call: .25, use: .25 };   // R, F and E pressed while his hands are full are still good for so long (strike, heavy, roll and jump have their own times in press())\n42: // The sea bears him: he never stands deeper than `deep` (from `slows` down he wades out slower and slower), and from `wet` over it down (over `bears` metres) a steep bank slides him less and lets him wade up steeper ground, `eases` more at most. Deeper than `over` only an address puts him: ashore at once.\n43: // Stranded, at a cliff's foot: no way on foot leads from there to more than `land` square metres of dry firm ground (a rock is no land). When he has pushed for land in vain there for `stuck` seconds in all (slower than `still`), the sea gives him back to the last dry ground he could have walked out to; that is looked for anew every `step` metres.\n44: // He pushes for land when the bank before him is too steep for him, or straight back to that ground, and never when he pushes away from it (`back` and `away`, the cosines). Where there is a way out the sea never takes him, whatever stops him, nor from higher than `high`.\n45: export const SEA = { deep: -1, slows: -.6, over: -1.9, wet: .35, bears: .9, eases: .45, still: .5, stuck: 2, back: .985, away: -.5, land: 60, step: 3, high: 6 };\n46: export const KINDS = {\n47:   shade: FOES.shade, brute: FOES.brute, archer: FOES.archer, trainer: FOES.trainer, king: FOES.king,\n48:   serpent: FOES.serpent,\n49:   talos: { great: true, name: 'Talos, the Bronze Warden', hp: 2600, size: 1.2, kleos: 3000, speed: 3.1, sight: 30 },\n50: };\n51: // The giant's blows: when they land, where (his own left is +x, his front +z), how wide, how hard.\n52: // Measured on the model in talos.js (16 Dec 2026): the stomping foot comes down at (-1, 0), the kicking foot reaches (1, 3.4) at chest height,\n53: // both fists strike the ground at (\u00b1.94, 6), and the sweeping fist passes 5.5-6.2 m out, from +.78 to -.74 rad, with the arm too high to touch anyone closer than about 3.8 m.\n54: // The stomp comes with the foot the hero stands nearer to, settled as it begins and kept in f.side: 1 (or nothing) is his right foot, as measured, -1 the same mirrored, his left foot at (1, 0). Else his left side was a safe place to win from.\n55: export const GIANT = {\n56:   stomp: { time: 2.2, at: 1.15, x: -1, z: .25, r: 2.6, damage: 36, ring: 9 },\n57:   kick:  { time: 1.9, at: .95, x: 1, z: 3.3, r: 2, damage: 30 },\n58:   slam:  { time: 3.0, at: 1.5, x: 0, z: 6, r: 3.3, damage: 50, ring: 11 },\n59:   sweep: { time: 2.6, from: 1.15, to: 1.55, near: 3.8, far: 6.8, half: .78, damage: 34 },\n60: };\n61: // Dead he is as solid as he was, once the page has said how he lies (f.lies: he fell forward, or stays on his knees): round shapes along his limbs as talos.js lays them, [metres to each side, ahead, radius, how high over the ground]; he may leap over an arm or a shin. Nobody says it for a bot.\n62: export const LYING = {\n63:   flat: [[0, 3.2, 1.05, 1.8], [0, 4.4, 1.15, 2], [0, 5.6, 1.15, 2], [0, 7.1, .7, 1.4], [0, .9, .6, 1.2], [1, -1.1, .5, .7], [1, -.3, .5, 1], [1, .6, .5, 1], [.95, 1.4, .55, 1.2], [.75, 2.3, .65, 1.4],\n64:     [1.3, 5.8, .65, 1.5], [2.2, 6.1, .6, 1.3], [3.1, 6.4, .55, 1], [3.3, 7.3, .5, 1], [3.1, 8.2, .55, 1.1]],\n65:   knees: [[0, 1.2, .95, 3.9], [0, .3, .6, 1], [1, -1.2, .45, .7], [1, -.4, .5, 1], [1, .5, .5, 1], [.9, 1.2, .6, 3], [2, 2.6, .55, 1.9]],\n66: };\n67: export const BLADE = 1.6;   // a part of the serpent whose middle is higher than this over his feet is out of his sword's reach\n68: export const STRAIN = 420;   // damage to the heel that brings him to his knees\n69: export const STATS = { might: ['Might', 'Every blow hits 7% harder'], vigour: ['Vigour', '12 more health'], breath: ['Breath', '9 more stamina'], favour: ['Favour', 'Your blows earn 20% more favour for the bolt'] };\n70: \n71: export const MOST = 5;   // a sixth mark takes the place of the oldest\n72: // A list from a save or an address, made safe: plain numbers inside the map, the newest five. Anything else is left out rather than refusing the journey.\n73: export const cleanMarks = list => (Array.isArray(list) ? list : []).filter(m => m && Number.isFinite(m.x) && Number.isFinite(m.z) && Math.abs(m.x) <= 450 && Math.abs(m.z) <= 450).slice(-MOST).map(m => ({ x: Math.round(m.x * 10) / 10, z: Math.round(m.z * 10) / 10 }));\n74: \n75: // Unnumbered journeys are version 1. Version 2 adds village tasks and talks, version 3 adds sprung (spent traps).\n76: export const SAVE = 3;\n77: const BEATS = ['opening', 'words', 'closed'], BEATS_TWO = ['boy', 'night', 'sail', 'beach', 'fire', 'dark', 'stands', 'lies', 'shore', 'asked', 'gone'];   // the second chapter's: docs/briefs/chapter-two.md\n78: const NIGHT = { fire: 20, heel: 23.5, from: 17.5, till: 4.4, light: 5.75, falls: .6, dawns: 1 };   // chapter two's nights: the hour that stands still after the talk at the fire, and at the open vein; only between from and till is it dark enough to hold; first light; hours a second at which the sky runs there\n79: const cleanStory = list => Array.isArray(list) ? [...new Set(list.filter(id => BEATS.includes(id) || BEATS_TWO.includes(id)))].filter((id, i, all) => id !== 'lies' || !all.includes('stands')) : [];\n80: const gods = Object.keys(GODS), watcher = Object.fromEntries(gods.map(g => [GODS[g].deed, g]));\n81: const quieter = { speed: QUIET.speed, hear: POWERS.hermes.hear, loud: POWERS.hermes.loud };\n82: const mortal = f => f.kind === 'shade' || f.kind === 'brute' || f.kind === 'archer';\n83: const plain = o => !!o && typeof o === 'object' && (Object.getPrototypeOf(o) === Object.prototype || Object.getPrototypeOf(o) === null);\n84: const validStep = n => Number.isInteger(n) && n >= 0 && n <= 3;\n85: function cleanGods(o) {\n86:   const saved = plain(o.gods) ? o.gods : {};\n87:   o.gods = {};\n88:   for (const god of gods) {\n89:     const n = Object.hasOwn(saved, god) && validStep(saved[god]) ? saved[god] : 0;\n90:     o.gods[god] = n === 3 && god !== o.kin ? 2 : n;\n91:   }\n92:   if (!gods.includes(o.kin) || o.gods[o.kin] !== 3) o.kin = null;\n93: }\n94: const HERE = ['x', 'y', 'z', 'face', 'hp', 'flasks'], onMap = p => [p.x, p.z].every(n => Number.isFinite(n) && Math.abs(n) <= HALF) && (p.y === undefined || Number.isFinite(p.y) && Math.abs(p.y) <= HALF);   // a place in a save that no island has (a damaged file) would hang the camera\n95: export function cleanSave(data) {\n96:   if (!data || ![1, 2, SAVE].includes(data.v ?? 1)) return null;\n97:   const o = { ...data };\n98:   if (![o.level, o.kleos, o.hour, ...Object.keys(STATS).map(k => o.stats?.[k])].every(Number.isFinite)) return null;\n99:   if (!['lit', 'found', 'gifts', 'slain'].every(k => Array.isArray(o[k]))) return null;\n100:   if (!Number.isSafeInteger(o.level) || o.level < 1 || !Number.isFinite(price(o.level))) return null;"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01Dzb3dnvkCccZ436GgUghPP",
+      "name": "read",
+      "input": {
+       "file": "rules.js",
+       "first": 386,
+       "last": 412
+      }
+     },
+     {
+      "id": "toolu_01HCr3VHErr6Rnvaf5u3vT6m",
+      "name": "read",
+      "input": {
+       "file": "rules.js",
+       "first": 700,
+       "last": 716
+      }
+     }
+    ],
+    "cost": 0.00152898
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "read",
+    "text": "386:   const facePoint = f => { if (f.kind !== 'serpent') return f; const h = beasts.middle(f); return Math.hypot(h.x - hero.x, h.z - hero.z) > .8 ? h : f; };\n387:   function aim(reach) {\n388:     const t = target(); if (t) { if (t.kind === 'talos') { const p = parts(t).map(p => ({ p, d: Math.hypot(p.x - hero.x, p.z - hero.z) - (p.part === 'foot' ? 0 : 1.2) })).sort((a, b) => a.d - b.d)[0].p; return Math.atan2(p.x - hero.x, p.z - hero.z); } if (t.kind === 'serpent') { const p = blade(t, reach), o = p && p.d < reach ? p : facePoint(t); return Math.atan2(o.x - hero.x, o.z - hero.z); } return Math.atan2(t.x - hero.x, t.z - hero.z); }\n389:     if (own.felled?.nail < 1) { const f = fallen(), p = f && beside(f, -1.54, .05); if (p && Math.hypot(p.x - hero.x, p.z - hero.z) < 2.6) { const a = Math.atan2(p.x - hero.x, p.z - hero.z); if (gap(a, hero.face) < 1.7) return a; } }   // the nail draws his strokes: who hammers on after the last blow stays beside it\n390:     const nail = tries.crew ? vein.draws() : null; if (nail !== null) return nail;\n391:     const best = alive().filter(f => f.kind !== 'talos' && !(f.mode === 'kneel' && crew.one(f) && !meant(f))).map(f => { const p = f.kind === 'serpent' && blade(f, reach); return p ? { d: p.d, a: Math.atan2(p.x - hero.x, p.z - hero.z) } : { d: far(f) - size(f), a: Math.atan2(f.x - hero.x, f.z - hero.z) }; }).filter(o => o.d < reach && gap(o.a, hero.face) < 1.7).sort((a, b) => a.d - b.d)[0]; return best ? best.a : null;\n392:   }\n393:   // Which blow a press means. The shield decides first, then his speed, then the string of three. at: how far into its clip it begins (the heavy after a held stroke).\n394:   function attack(input, heavy, at = 0) {\n395:     const h = hero, up = h.guard || (h.clip === 'shove' || h.clip === 'answer') && wantsShield(input); if (takeNail() || finisher(up)) return;\n396:     const name = heavy ? 'heavy' : h.answerLeft > 0 ? 'answer' : up ? 'shove' : h.clip === 'move' && input.sprint && Math.hypot(h.vx, h.vz) > LUNGE.from ? 'lunge' : STROKES[h.comboLeft > 0 ? h.combo : 0], stroke = STROKES.indexOf(name), move = MOVES[name];\n397:     h.combo = stroke < 0 ? 0 : (stroke + 1) % 3; h.comboLeft = stroke < 0 && !heavy ? 0 : move.time + .3; begun(at);\n398:     if (Math.hypot(input.x, input.z) > .2 && !up) h.face = Math.atan2(input.x, input.z); const a = aim(move.aim); if (a !== null) h.face = a;\n399:     spend(move.cost); go(name, at); say('swing', { move: name });\n400:   }\n401:   // A new blow: remembers which press it came from, so that only this press, still held, leads on to the heavy or charges it.\n402:   function begun(at) { const h = hero; if (!at) { h.from = h.want === 'heavy' ? 'heavy' : 'attack'; h.fromPress = h.wantPress; } h.want = null; h.full = false; h.charge = 0; h.late = 0; h.answerLeft = 0; h.guardLeft = 0; }\n403:   const stillHeld = () => hero.fromPress > 0 && hero.held[hero.from] === hero.fromPress;\n404:   const wantsShield = input => (!!input.guard || hero.guardLeft > 0) && hero.noGuard <= 0 && !hero.air;\n405:   const ready = input => go(wantsShield(input) ? 'guard' : 'idle');   // the move is over: back to the shield if it is wanted, or to standing\n406: \n407:   // The great stone: null in a land without it. awake: the giant is dead and has said what he had to say.\n408:   const awake = () => own.slain.includes('talos') && (!own.felled || own.story.includes('words')), heave = land.stone ? createHeave({ w, land, own, hero, say, go, ready, begun, dodge, leap, shield: wantsShield, awake: () => awake() && !crew.red(), STEP }) : null;\n409:   const reaches = id => own.lit.includes(id) || id === 'a-lookout' && !!land.stone && grown() && own.stone !== 'lamp';\n410:   // His body has changed. unhurt: seconds since the last wound. w.mends: a wound is closing now, for the picture.\n411:   const grown = () => tries.body && awake(), strong = () => grown() && !crew.red(); let unhurt = 99;   // strong: grown, and no giant on his feet who puts it to sleep (crew.js)\n412:   function mends() {"
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "read",
+    "text": "700:     else if (h.clip === 'pulled') { drive = h.t < NAIL.reel ? -2 * NAIL.stagger / NAIL.reel * (1 - h.t / NAIL.reel) : 0; if (h.want === 'dodge' && h.t >= NAIL.roll && h.stamina > 0) dodge(wants); else if (h.t >= NAIL.done || h.t >= NAIL.look && wants) ready(input); }   // it came free: he staggers back and looks at his hand\n701:     else if (h.clip === 'finish') { finishing(old); if (h.t >= MOVES.finish.time) { h.finish = null; ready(input); } guardUp(); return; }\n702:     else if (h.clip === 'guardhit' || h.clip === 'turned') { grip = h.slide; if (h.air) go('fall'); else if (h.want === 'dodge' && h.t >= GUARD.roll && h.stamina > 0) dodge(wants); else if ((h.want === 'attack' || h.want === 'heavy') && h.t >= GUARD.strike && h.stamina > 0) attack(input, h.want === 'heavy'); else if (h.t >= GUARD[h.clip === 'turned' ? 'turned' : 'hit']) ready(input); }\n703:     else if (h.clip === 'reel') { grip = h.slide; if (h.want === 'dodge' && h.t >= BROKEN.roll && h.stamina > 0) dodge(wants); else if (h.t >= BROKEN.time) ready(input); }\n704:     else if (h.clip === 'charge') {   // the heavy held back: it goes on when the button is let go\n705:       drive = 0; const aimed = aim(3.4); if (aimed !== null) h.face = turn(h.face, aimed, 7 * STEP); h.charge = clamp(h.t / CHARGE.full); if (!h.full && h.t >= CHARGE.full - 1e-6) { h.full = true; spend(CHARGE.extra); say('charge', { full: true }); }\n706:       if (h.want === 'dodge' && h.stamina > 0) { h.charge = 0; h.full = false; dodge(); } else if (!stillHeld() || h.t >= CHARGE.most) { h.tired = .55; go('heavy', CHARGE.at); }\n707:     }\n708:     else if (h.clip === 'plunge') { goal = wants ? SPEED.run : 0; grip = 10; if (!h.air) go('idle'); }   // it ends when he lands (travel)\n709:     else if (h.clip === 'plunged') { drive = 0; if (h.want === 'dodge' && h.t >= PLUNGE.roll && h.stamina > 0) dodge(wants); else if (h.t >= PLUNGE.rest) ready(input); }\n710:     else if (move) {\n711:       const m = h.full && h.clip === 'heavy' ? FULL.heavy : move, aimed = aim(3.4), t = target(), close = own.felled && bronze() < .9 || t && t.kind !== 'talos' && (t.kind === 'serpent' ? (blade(t)?.d ?? 9) < (h.clip === 'shove' ? 1.25 : .9) : far(t) < size(t) + (h.clip === 'shove' ? 1.25 : .9)); if (aimed !== null && h.t < m.hit * .7) h.face = turn(h.face, aimed, 7 * STEP); drive = h.t < m.hit ? (close ? .4 : m.speed) : m.still && h.t < m.still && !close ? m.speed * (m.still - h.t) / (m.still - m.hit) : 0;\n712:       if (old < m.hit && h.t <= m.hit) strike(m, h.clip, h.full);\n713:       const free = h.t > m.rollFrom || h.t < m.rollUntil, next = m.next + h.late; if (h.want === 'dodge' && free && h.stamina > 0) dodge(); else if (h.want && h.want !== 'jump' && h.want !== 'dodge' && h.t > next && h.stamina > 0) attack(input, h.want === 'heavy');\n714:       else if (STROKES.includes(h.clip) && h.t > next && stillHeld() && h.stamina > 0) attack(input, true, HOLD.at);   // the button that began this stroke is still down: on into the heavy\n715:       else if (h.clip === 'heavy' && old < CHARGE.at && h.t >= CHARGE.at && stillHeld()) { go('charge'); drive = 0; say('charge', { full: false }); }\n716:       else if (h.t > m.shield && wantsShield(input)) { if (h.late) h.late = Math.max(0, next - h.t); go('guard'); } else if (h.t >= Math.max(m.time, h.late && next)) { h.late = 0; ready(input); }   // raising the shield does not pay for a clank: the next stroke still waits (a shove does not)"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01CF1ZYucJrbtPjaF3Vx2HTi",
+      "name": "find",
+      "input": {
+       "words": "function strike|strike(m|strike =|const strike",
+       "file": "rules.js"
+      }
+     }
+    ],
+    "cost": 0.001178395
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "find",
+    "text": "That didn't work: PatternError: missing ), unterminated subpattern at position 22"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01E7UgbbM2KbeNH3QsjMPW1P",
+      "name": "find",
+      "input": {
+       "words": "strike\\(",
+       "file": "rules.js"
+      }
+     }
+    ],
+    "cost": 0.000407605
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "find",
+    "text": "rules.js:559: function strike(move, name, full = false) {\nrules.js:712: if (old < m.hit && h.t <= m.hit) strike(m, h.clip, h.full);\nrules.js:879: if (!full) { strike(twice ? SANDALS : MOVES.plunge, 'plunge'); return; }\nrules.js:881: strike({ ...FULL.plunge, damage, poseidon: hero.over ? own.gods.poseidon : 0 }, 'plunge', true);"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01MoY4hEE55z1KAUaR9MW2pH",
+      "name": "read",
+      "input": {
+       "file": "rules.js",
+       "first": 559,
+       "last": 566
+      }
+     }
+    ],
+    "cost": 0.00034083500000000005
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "read",
+    "text": "559:   function strike(move, name, full = false) {\n560:     let landed = false; const targets = alive(); if (tries.crew) { targets.push(...crew.open()); if (vein.meets(name)) landed = true; }\n561:     if (traps) { const sleeper = w.foes.find(f => f.kind === 'king' && f.mode === 'asleep'); if (sleeper) targets.push(sleeper); }\n562:     if (land.lair) { const sleeper = w.foes.find(f => f.kind === 'serpent' && f.mode === 'asleep'); if (sleeper) targets.push(sleeper); }\n563:     for (const f of targets) {\n564:       if (f.kind === 'serpent') { if (f.mode !== 'gripped' && strikeBeast(f, move, name, full, name !== 'shove' || !landed)) landed = true; continue; }\n565:       if (Math.abs(f.y - hero.y) > 2.6 || f.mode === 'gripped') continue;\n566:       if (f.kind === 'talos') {"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_012aMd8ThHmAqsWV7H5td6Ct",
+      "name": "try_mend",
+      "input": {
+       "why": "A stroke's contact was checked at the start of the swing, not when the blow arrives: the test was `h.t <= m.hit`, so every blow hit at once (1 tick instead of 15-33), letting the hero strike through a foe's windup. The fix makes contact happen when the clip reaches its hit time, as the designer meant.",
+       "edits": [
+        {
+         "file": "rules.js",
+         "find": "if (old < m.hit && h.t <= m.hit) strike(m, h.clip, h.full);",
+         "replace": "if (old < m.hit && h.t >= m.hit) strike(m, h.clip, h.full);"
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.0009368900000000001
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 1.\nThe best trick now is trick 2. It wins 100% at the theatre, which stops it best, and 100% of all:\n   1. 38 ticks: walks in, presses roll every 60 ticks\n   2. 34 ticks: walks back-left\n   3. 34 ticks: walks in, presses heavy every 60 ticks\nThe next ones win 100% at the theatre, 100% at the theatre.\nHonest players, meant and now: mixed 99% and 100%, beginner 69% and 95%, roller 97% and 100%, blocker 73% and 78%, turner 98% and 100%. A fight takes them 29 seconds instead of 28.\nPlayers with one way to fight at the hard places, meant and now (they may win less, but not more): masher 30% and 100%, spinner 0% and 100%, shover 3% and 100%, hopper 17% and 100%, stroller 87% and 100%, backer 40% and 80%.\nThe right answers to the blows of the foes: brute bash: back was right, now side is worth 70 points and back 64.\nUnder this mend. What the tricks do more often than any honest player, by the minute at the hard places. First the tricks on average (and the one that does it least), then honest players (and the one who does it most):\n- 10.9 (at least 2.3) against 0.0 (the mixed 0.0): begins a heavy blow with less than 10 stamina\n- 21.5 (at least 16.6) against 0.7 (the mixed 2.5): begins a heavy blow while no foe near him strikes\n- 16.8 (at least 13.3) against 0.8 (the mixed 1.9): hits a foe who is striking with a heavy blow\n- 12.1 (at least 9.8) against 0.6 (the roller 1.5): begins a heavy blow while a foe near him strikes\n- 30.3 seconds (at least 24.2) against 1.3 (the mixed 4.5): a heavy blow\n- 22.6 (at least 16.7) against 1.2 (the mixed 3.9): begins a heavy blow with stamina\n- 6.7 (at least 5.6) against 0.4 (the roller 1.1): hits a foe who rests after a blow with a heavy blow\n- 9.5 (at least 7.5) against 0.6 (the mixed 1.9): hits a foe who waits or walks with a heavy blow\n- 8.5 (at least 0.0) against 0.6 (the beginner 2.3): rolls while no foe near him strikes\n- 3.4 (at least 2.1) against 0.3 (the mixed 1.4): hits a foe who is off his feet or reeling with a heavy blow\nAnd what honest players do and the tricks hardly ever:\n- 0.0 against 33.4: begins a stroke with stamina\n- 0.0 against 26.1: begins a stroke while no foe near him strikes\n- 0.0 seconds against 19.0: a stroke\n- 0.0 against 12.9: begins a stroke while a foe near him strikes\n- 0.0 against 10.7: hits a foe who waits or walks with a stroke\n- 0.0 against 10.5: strikes a shield\n- 0.0 against 10.3: hits a foe who is striking with a stroke\nIn short: the best trick wins 100% at the place that stops it best (at most 35%, and the proof looks harder: aim for 25%); honest players all together +7.7 points (at most 5, up or down); the mixed loses most of them, +1 points (at most -10); the fights of the beginner change most, from 28 to 37 seconds (a fifth at most); of those with one way to fight the spinner gains most, +100 points (at most 10). 11 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01Ud5yWq1bQohdzacmQb7L3J",
+      "name": "read",
+      "input": {
+       "file": "rules.js",
+       "first": 363,
+       "last": 372
+      }
+     },
+     {
+      "id": "toolu_015oewgrEVbBYyas5e1RjGLs",
+      "name": "find",
+      "input": {
+       "words": "stamina",
+       "file": "rules.js"
+      }
+     }
+    ],
+    "cost": 0.00093683
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "read",
+    "text": "363:   const wakes = id => { const all = id === came ? [] : remains(); return all.some(m => !m.torn) ? 'dead' : all.length ? 'bare' : ''; };\n364: \n365:   /* ---------- the hero ---------- */\n366:   const spared = f => f.freed || f.mode === 'calm' || f.mode === 'refuses' || vein.safe(f);   // let go, or in truce (crew.js), or looking on at the heel (vein.js): nobody's foe\n367:   const alive = () => w.foes.filter(f => f.mode !== 'dead' && f.mode !== 'asleep' && (f !== w.trainer || w.drill) && !spared(f)), far = f => Math.hypot(f.x - hero.x, f.z - hero.z), target = () => w.foes.find(f => f.id === hero.lock && f.mode !== 'dead');\n368:   const spend = n => { hero.stamina = Math.max(-60, hero.stamina - n); hero.tired = .55; };\n369:   const size = f => f.kind === 'talos' ? 2.2 : KINDS[f.kind].size;\n370:   // The giant's parts a sword can reach, in world coordinates: the right foot with the nail in its heel, the left foot, and the head while he kneels.\n371:   // They follow his model (talos.js): the feet stride as he walks (in time with f.beat; turning on the spot he sets one after the other under him), and the stomping foot\n372:   // rises 2.1 m and comes a metre forward before it falls. The heel goes with it, out of reach while it is up."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "find",
+    "text": "rules.js:69: \u2026ght: ['Might', 'Every blow hits 7% harder'], vigour: ['Vigour', '12 more health'], breath: ['Breath', '9 more stamina'], favour: ['Favour', 'Your blows earn 20% more favour for the bolt'] };\nrules.js:167: const hero = { x: 0, y: 0, z: 0, vx: 0, vz: 0, vy: 0, face: 0, clip: 'idle', t: 0, starts: 0, hp: 1, stamina: 1, favour: 0, flasks: 3, safe: 0, combo: 0, comboLeft: 0, want: null, wantLeft: 0, lock: null, air: false, leaps: 0, tired: 0, speed: 0, top: 0, drank: false, plays: 0,\nrules.js:177: const max = { get hp() { return 100 + 12 * own.stats.vigour; }, get stamina() { return 100 + 9 * own.stats.breath; }, get flasks() { return 3 + own.gifts.filter(g => g[0] === 'f').length; }, favour: 100 }; w.max = max;\nrules.js:339: \u2026Math.PI, floor) { Object.assign(hero, { x, z, y: ground(x, z, floor), vx: 0, vz: 0, vy: 0, face, hp: max.hp, stamina: max.stamina, flasks: max.flasks, safe: 1, safeBy: 'arrive', lock: null, air: false, want: null, tired: 0, guardLeft: 0, noGuard: 0, answerLeft: 0, finish: null, leaps:\u2026\nrules.js:339: \u2026or) { Object.assign(hero, { x, z, y: ground(x, z, floor), vx: 0, vz: 0, vy: 0, face, hp: max.hp, stamina: max.stamina, flasks: max.flasks, safe: 1, safeBy: 'arrive', lock: null, air: false, want: null, tired: 0, guardLeft: 0, noGuard: 0, answerLeft: 0, finish: null, leaps: 0 }); delete\u2026\nrules.js:368: const spend = n => { hero.stamina = Math.max(-60, hero.stamina - n); hero.tired = .55; };\nrules.js:368: const spend = n => { hero.stamina = Math.max(-60, hero.stamina - n); hero.tired = .55; };\nrules.js:474: if (h.want === 'dodge' && h.stamina > 0) { letGo(); dodge(moves); return; } if (h.want === 'jump' && h.stamina > 0) { letGo(); leap(); return; } if (input.guardTap && wantsShield(input)) { letGo(); go('gua\u2026\nrules.js:474: if (h.want === 'dodge' && h.stamina > 0) { letGo(); dodge(moves); return; } if (h.want === 'jump' && h.stamina > 0) { letGo(); leap(); return; } if (input.guardTap && wantsShield(input)) { letGo(); go('guard'); return; }   // raised now: one that was up before he took hold does n\u2026\nrules.js:493: \u2026!f.aware && !never) minds.notice(f); if (!never && !F.knees) { own.deeds.finished++; earn(FINISH.favour); } h.stamina = Math.min(max.stamina, h.stamina + FINISH.stamina);\nrules.js:493: \u2026ds.notice(f); if (!never && !F.knees) { own.deeds.finished++; earn(FINISH.favour); } h.stamina = Math.min(max.stamina, h.stamina + FINISH.stamina);\nrules.js:493: \u2026); if (!never && !F.knees) { own.deeds.finished++; earn(FINISH.favour); } h.stamina = Math.min(max.stamina, h.stamina + FINISH.stamina);\nrules.js:634: h.stamina = Math.max(Math.min(0, h.stamina), h.stamina - cost); h.tired = .55; answered('block', 'blocked'); const time = slide > 2 ? .46 : GUARD.hit, v = 2 * slide / time; h.vx =\u2026\nrules.js:634: h.stamina = Math.max(Math.min(0, h.stamina), h.stamina - cost); h.tired = .55; answered('block', 'blocked'); const time = slide > 2 ? .46 : GUARD.hit, v = 2 * slide / time; h.vx = -Math.sin(to) * v; h.vz = -Math.\u2026\nrules.js:634: h.stamina = Math.max(Math.min(0, h.stamina), h.stamina - cost); h.tired = .55; answered('block', 'blocked'); const time = slide > 2 ? .46 : GUARD.hit, v = 2 * slide / time; h.vx = -Math.sin(to) * v; h.vz = -Math.cos(to) * v;\u2026\nrules.js:635: if (h.stamina <= 0) { h.noGuard = BROKEN.wait; h.guardLeft = 0; h.answerLeft = 0; go('reel'); guardUp(); w.freeze = Math.max(w.freeze, STOPS.broken); say('guard-broken', { id, kind: f\u2026\nrules.js:683: if (h.want === 'dodge' && h.t >= FLOOR.roll && h.stamina > 0) { if (!wants) h.face += Math.PI; dodge(); } else if (h.t >= FLOOR.time || h.t >= FLOOR.goes && wants) ready(input);\nrules.js:685: \u2026L = LANDS[h.clip]; grip = L.slides; if (h.air) go('fall'); else if (h.want === 'dodge' && h.t >= L.roll && h.stamina > 0) dodge(wants); else if (h.t >= L.time || h.t >= L.goes && (wants || h.want || h.ask)) ready(input); }   // down from a long fall\nrules.js:687: \u20267 * u); if (h.t >= R.time) ready(input); else if (u > .72 && (h.want === 'attack' || h.want === 'heavy') && h.stamina > 0) attack(input, h.want === 'heavy'); else if (u > .86 && h.want === 'dodge' && h.stamina > 0) dodge(); }\nrules.js:687: \u2026=== 'heavy') && h.stamina > 0) attack(input, h.want === 'heavy'); else if (u > .86 && h.want === 'dodge' && h.stamina > 0) dodge(); }\nrules.js:689: \u2026= 'land') { goal = wants ? SPEED.run * .5 : 0; if (h.t >= .24) ready(input); else if (h.want === 'dodge' && h.stamina > 0) dodge(); }\nrules.js:690: \u2026und(max.hp * .48)); say('healed'); } if (h.t >= 1) ready(input); else if (h.want === 'dodge' && h.t < .5 && h.stamina > 0) dodge(); }\nrules.js:700: \u2026? -2 * NAIL.stagger / NAIL.reel * (1 - h.t / NAIL.reel) : 0; if (h.want === 'dodge' && h.t >= NAIL.roll && h.stamina > 0) dodge(wants); else if (h.t >= NAIL.done || h.t >= NAIL.look && wants) ready(input); }   // it came free: he staggers back and looks at his hand\nrules.js:702: \u2026=== 'turned') { grip = h.slide; if (h.air) go('fall'); else if (h.want === 'dodge' && h.t >= GUARD.roll && h.stamina > 0) dodge(wants); else if ((h.want === 'attack' || h.want === 'heavy') && h.t >= GUARD.strike && h.stamina > 0) attack(input, h.want === 'heavy'); else if (h.t >= GUARD\u2026\nrules.js:702: \u2026h.stamina > 0) dodge(wants); else if ((h.want === 'attack' || h.want === 'heavy') && h.t >= GUARD.strike && h.stamina > 0) attack(input, h.want === 'heavy'); else if (h.t >= GUARD[h.clip === 'turned' ? 'turned' : 'hit']) ready(input); }\nrules.js:703: else if (h.clip === 'reel') { grip = h.slide; if (h.want === 'dodge' && h.t >= BROKEN.roll && h.stamina > 0) dodge(wants); else if (h.t >= BROKEN.time) ready(input); }\nrules.js:706: if (h.want === 'dodge' && h.stamina > 0) { h.charge = 0; h.full = false; dodge(); } else if (!stillHeld() || h.t >= CHARGE.most) { h.tired = .55; go('heavy', CHARGE.at); }\nrules.js:709: else if (h.clip === 'plunged') { drive = 0; if (h.want === 'dodge' && h.t >= PLUNGE.roll && h.stamina > 0) dodge(wants); else if (h.t >= PLUNGE.rest) ready(input); }\nrules.js:713: \u2026nst free = h.t > m.rollFrom || h.t < m.rollUntil, next = m.next + h.late; if (h.want === 'dodge' && free && h.stamina > 0) dodge(); else if (h.want && h.want !== 'jump' && h.want !== 'dodge' && h.t > next && h.stamina > 0) attack(input, h.want === 'heavy');\nrules.js:713: \u2026free && h.stamina > 0) dodge(); else if (h.want && h.want !== 'jump' && h.want !== 'dodge' && h.t > next && h.stamina > 0) attack(input, h.want === 'heavy');\nrules.js:714: else if (STROKES.includes(h.clip) && h.t > next && stillHeld() && h.stamina > 0) attack(input, true, HOLD.at);   // the button that began this stroke is still down: on into the heavy\nrules.js:719: const f = target(), up = wantsShield(input), sprint = !up && input.sprint && wants && !h.air && h.stamina > 0 && !(h.puffed > 0), back = f && f.kind !== 'talos' && gap(heading, h.face) > BACKING.arc, top = up ? Math.min(GUARD.walk, amount < .55 || input.walk ? SPEED.walk : 9\u2026\nrules.js:720: if (sprint && w.danger > 0) { h.stamina = Math.max(0, h.stamina - COST.sprint * STEP); h.tired = .4; if (h.stamina <= 0) h.puffed = 1.1; } h.puffed = (h.puffed || 0) - STEP;\nrules.js:720: if (sprint && w.danger > 0) { h.stamina = Math.max(0, h.stamina - COST.sprint * STEP); h.tired = .4; if (h.stamina <= 0) h.puffed = 1.1; } h.puffed = (h.puffed || 0) - STEP;\nrules.js:720: \u2026if (sprint && w.danger > 0) { h.stamina = Math.max(0, h.stamina - COST.sprint * STEP); h.tired = .4; if (h.stamina <= 0) h.puffed = 1.1; } h.puffed = (h.puffed || 0) - STEP;\nrules.js:721: if (h.air && h.want === 'attack' && h.airTime >= PLUNGE.from - 1e-6 && h.stamina > 0) { begun(0); h.combo = 0; spend(MOVES.plunge.cost); h.vy = Math.min(h.vy, -PLUNGE.fall); go('plunge'); say('swing', { move: 'plunge' }); }   // out of the air, point\u2026\nrules.js:722: else if (!h.air && h.want === 'dodge' && h.stamina > 0) dodge(wants); else if (h.want === 'jump' && (!h.air && h.stamina > 0 && (steepAt(h) < WALKABLE || onFloor(h)) || h.air && has('sandals') && h.leaps < 1)) leap();\u2026\nrules.js:722: \u2026e if (!h.air && h.want === 'dodge' && h.stamina > 0) dodge(wants); else if (h.want === 'jump' && (!h.air && h.stamina > 0 && (steepAt(h) < WALKABLE || onFloor(h)) || h.air && has('sandals') && h.leaps < 1)) leap();   /* only off ground he could walk up, or a flank too steep to walk coul\u2026\nrules.js:722: \u2026nt === 'heavy') && takeNail()) drive = 0; else if (!h.air && (h.want === 'attack' || h.want === 'heavy') && h.stamina > 0 && (h.late < 1e-9 || h.want === 'attack' && (h.guard || h.answerLeft > 0))) attack(input, h.want === 'heavy');\nrules.js:726: if (h.tired <= 0) h.stamina = Math.min(max.stamina, h.stamina + (SHIELDED.has(h.clip) ? GUARD.refill : 46) * STEP); if (!w.tomb?.bar && w.danger <= 0 && h.clip !== 'death') h.favour = Math.max(Math\u2026\n\u2026 8 more hits"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01CCc6Vuz5WEHwFqZur3jpNo",
+      "name": "compare",
+      "input": {
+       "variants": [
+        {
+         "name": "floor at zero",
+         "edits": [
+          {
+           "file": "rules.js",
+           "find": "hero.stamina = Math.max(-60, hero.stamina - n);",
+           "replace": "hero.stamina = Math.max(0, hero.stamina - n);"
+          }
+         ]
+        },
+        {
+         "name": "timing and floor at zero",
+         "with": [
+          "try 1"
+         ],
+         "edits": [
+          {
+           "file": "rules.js",
+           "find": "hero.stamina = Math.max(-60, hero.stamina - n);",
+           "replace": "hero.stamina = Math.max(0, hero.stamina - n);"
+          }
+         ]
+        },
+        {
+         "name": "timing only",
+         "with": [
+          "try 1"
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.001618435
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "compare",
+    "text": "For each version of the rules: what the strongest trick wins in % at the place that stops it best | what the 10 strongest win on average at the theatre, camp, ledge, temple, king | how much more honest players win than they are meant to, in points.\nas it is now: 100 at the theatre | 95 85 100 100 100 | +13: mixed +3, beginner +30, roller +6, blocker +21, turner +3\nfloor at zero: 100 at the theatre | 75 80 100 95 100 | +13: mixed +3, beginner +30, roller +6, blocker +21, turner +3\ntiming and floor at zero: 100 at the theatre | 65 85 90 90 85 | +11: mixed +3, beginner +30, roller +6, blocker +12, turner +3\ntiming only: 100 at the theatre | 90 85 95 100 100 | +9: mixed +3, beginner +21, roller +6, blocker +12, turner +3\n(About twenty fights behind each number, so ten points can be chance. The first one is what the proof asks for: it may be 35 at most, and the proof looks harder.) 45 variants left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_0153MF1C4QHxnc82TtTt2cVi",
+      "name": "contrast",
+      "input": {
+       "mended": true
+      }
+     },
+     {
+      "id": "toolu_01Q4YoNCV3d5eM8BVXw8bUzA",
+      "name": "watch",
+      "input": {
+       "trick": 2,
+       "place": "theatre",
+       "mended": true
+      }
+     }
+    ],
+    "cost": 0.0007692700000000001
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "contrast",
+    "text": "What the tricks do more often than any honest player, by the minute at the hard places. First the tricks on average (and the one that does it least), then honest players (and the one who does it most):\n- 10.9 (at least 1.3) against 0.0 (the roller 0.1): begins a heavy blow with less than 10 stamina\n- 21.1 (at least 16.3) against 0.5 (the mixed 2.0): begins a heavy blow while no foe near him strikes\n- 16.6 (at least 13.1) against 0.7 (the mixed 1.7): hits a foe who is striking with a heavy blow\n- 30.7 seconds (at least 24.8) against 1.1 (the mixed 3.5): a heavy blow\n- 12.2 (at least 9.1) against 0.5 (the roller 1.3): begins a heavy blow while a foe near him strikes\n- 7.1 (at least 6.2) against 0.2 (the roller 0.7): hits a foe who rests after a blow with a heavy blow\n- 22.3 (at least 16.0) against 1.0 (the mixed 3.1): begins a heavy blow with stamina\n- 8.9 (at least 6.7) against 0.4 (the mixed 1.2): hits a foe who waits or walks with a heavy blow\n- 4.5 (at least 2.8) against 0.3 (the mixed 1.2): hits a foe who is off his feet or reeling with a heavy blow\n- 8.6 (at least 0.0) against 0.7 (the beginner 2.8): rolls while no foe near him strikes\nAnd what honest players do and the tricks hardly ever:\n- 0.0 against 32.4: begins a stroke with stamina\n- 0.0 against 26.4: begins a stroke while no foe near him strikes\n- 0.0 seconds against 19.0: a stroke\n- 0.0 against 12.7: begins a stroke while a foe near him strikes\n- 0.0 against 10.9: hits a foe who waits or walks with a stroke\n- 0.0 against 10.8: hits a foe who is striking with a stroke\n- 0.0 against 10.4: strikes a shield"
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "watch",
+    "text": "won after 51.37 seconds with 100% of his health. For 42% of the time he had no stamina at all.\n  0.10s dodge | health 100, stamina 82, nearest foe at 5.9 m\n  1.30s swing heavy | health 100, stamina 70, nearest foe at 3.1 m\n  2.02s dodge | health 100, stamina 59, nearest foe at 1.6 m\n  3.07s swing heavy | health 100, stamina 51, nearest foe at 4.3 m\n  3.78s dodge | health 100, stamina 40, nearest foe at 2.8 m\n  4.83s swing heavy | health 100, stamina 32, nearest foe at 3.1 m\n  5.55s dodge | health 100, stamina 21, nearest foe at 1.6 m\n  6.60s swing heavy | health 100, stamina 13, nearest foe at 4.3 m\n  7.32s dodge | health 100, stamina 2, nearest foe at 2.8 m\n  8.37s swing heavy | health 100, stamina -5, nearest foe at 3.1 m\n  9.08s dodge | health 100, stamina -17, nearest foe at 1.6 m\n 10.13s swing heavy | health 100, stamina -24, nearest foe at 4.3 m\n 11.90s swing heavy | health 100, stamina 1, nearest foe at 3.1 m\n 12.62s dodge | health 100, stamina -10, nearest foe at 1.6 m\n 13.67s swing heavy | health 100, stamina -18, nearest foe at 4.3 m\n 15.43s swing heavy | health 100, stamina 7, nearest foe at 3.1 m\n 16.15s dodge | health 100, stamina -4, nearest foe at 1.6 m\n 17.20s swing heavy | health 100, stamina -12, nearest foe at 4.3 m\n 18.97s swing heavy | health 100, stamina 14, nearest foe at 3.1 m\n 19.02s tell thrust brute | health 100, stamina 14, nearest foe at 3 m\n 19.52s hit heavy brute 12 | health 100, stamina 14, nearest foe at 1.8 m\n 19.78s glint thrust brute | health 100, stamina 19, nearest foe at 2.2 m\n 19.83s dodge | health 100, stamina 2, nearest foe at 2.1 m\n 20.23s foe-swing thrust brute | health 100, stamina 2, nearest foe at 1 m\n 20.23s miss thrust | health 100, stamina 2, nearest foe at 1 m\n 20.73s swing heavy | health 100, stamina -12, nearest foe at 3.1 m\n 21.28s hit heavy brute 62 | health 100, stamina -12, nearest foe at 1.7 m\n 22.50s swing heavy | health 100, stamina 6, nearest foe at 4.2 m\n 22.72s tell thrust brute | health 100, stamina 6, nearest foe at 3.1 m\n 23.05s hit heavy brute 12 | health 100, stamina 6, nearest foe at 2 m\n 23.37s dodge | health 100, stamina -5, nearest foe at 2.4 m\n 23.48s glint thrust brute | health 100, stamina -5, nearest foe at 1.4 m\n 23.93s foe-swing thrust brute | health 100, stamina -4, nearest foe at 1.5 m\n 23.93s miss thrust | health 100, stamina -4, nearest foe at 1.5 m\n 24.27s swing heavy | health 100, stamina -20, nearest foe at 2.8 m\n 24.82s hit heavy brute 62 | health 100, stamina -20, nearest foe at 1.3 m\n 25.80s tell thrust brute | health 100, stamina 19, nearest foe at 2.7 m\n 26.03s swing heavy | health 100, stamina -1, nearest foe at 2.9 m\n 26.42s glint thrust brute | health 100, stamina -1, nearest foe at 1.8 m\n 26.58s hit heavy brute 62 | health 100, stamina -1, nearest foe at 1.3 m\n 26.90s dodge | health 100, stamina -13, nearest foe at 1.4 m\n 27.02s foe-swing thrust brute | health 100, stamina -13, nearest foe at 0.3 m\n 27.02s miss thrust | health 100, stamina -13, nearest foe at 0.3 m\n 27.80s swing heavy | health 100, stamina -27, nearest foe at 3.9 m\n 28.35s hit heavy brute 12 | health 100, stamina -27, nearest foe at 2.6 m\n 28.35s kneels  brute | health 100, stamina -27, nearest foe at 2.6 m\n 29.57s swing heavy | health 100, stamina -9, nearest foe at 3.4 m\n 30.12s hit heavy brute 62 | health 100, stamina -9, nearest foe at 2.6 m\n 31.33s swing heavy | health 100, stamina 9, nearest foe at 3.6 m\n 31.88s hit heavy brute 12 | health 100, stamina 9, nearest foe at 3.2 m\n 31.88s kneels  brute | health 100, stamina 9, nearest foe at 3.2 m\n 32.20s dodge | health 100, stamina -2, nearest foe at 3.2 m\n 33.10s swing finish | health 100, stamina 14, nearest foe at 2.1 m\n 33.10s finish  brute | health 100, stamina 14, nearest foe at 2.1 m\n 33.62s hit finish brute 70 | health 100, stamina 34, nearest foe at 1.8 m\n 34.92s swing heavy | health 100, stamina 27, nearest foe at 6 m\n 35.37s tell thrust brute | health 100, stamina 27, nearest foe at 3.2 m\n 35.47s hit heavy brute 62 | health 100, stamina 27, nearest foe at 2.7 m\n 35.78s dodge | health 100, stamina 16, nearest foe at 2.5 m\n 36.05s glint thrust brute | health 100, stamina 16, nearest foe at 0.5 m\n 36.50s foe-swing thrust brute | health 100, stamina 23, nearest foe at 1.8 m\n 36.50s miss thrust | health 100, stamina 23, nearest foe at 1.8 m\n 36.68s swing heavy | health 100, stamina 1, nearest foe at 1.8 m\n 37.40s dodge | health 100, stamina -10, nearest foe at 0.3 m\n 38.45s swing heavy | health 100, stamina -18, nearest foe at 5.6 m\n 39.27s tell thrust brute | health 100, stamina -6, nearest foe at 3.2 m\n 39.80s glint thrust brute | health 100, stamina 19, nearest foe at 1.6 m\n 40.22s swing heavy | health 100, stamina 7, nearest foe at 2.4 m\n 40.25s foe-swing thrust brute | health 100, stamina 7, nearest foe at 2.3 m\n 40.25s miss thrust | health 100, stamina 7, nearest foe at 2.3 m\n\u2026 and 42 more"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_012SPvmixfMyfXbKkkEcw14z",
+      "name": "compare",
+      "input": {
+       "variants": [
+        {
+         "name": "no blow without its stamina",
+         "with": [
+          "try 1"
+         ],
+         "edits": [
+          {
+           "file": "rules.js",
+           "find": "h.combo = stroke < 0 ? 0 : (stroke + 1) % 3;",
+           "replace": "if (move.cost > h.stamina) return; h.combo = stroke < 0 ? 0 : (stroke + 1) % 3;"
+          }
+         ]
+        },
+        {
+         "name": "no blow without stamina, no debt",
+         "with": [
+          "try 1"
+         ],
+         "edits": [
+          {
+           "file": "rules.js",
+           "find": "h.combo = stroke < 0 ? 0 : (stroke + 1) % 3;",
+           "replace": "if (move.cost > h.stamina) return; h.combo = stroke < 0 ? 0 : (stroke + 1) % 3;"
+          },
+          {
+           "file": "rules.js",
+           "find": "hero.stamina = Math.max(-60, hero.stamina - n);",
+           "replace": "hero.stamina = Math.max(0, hero.stamina - n);"
+          }
+         ]
+        },
+        {
+         "name": "no blow without stamina, original timing",
+         "edits": [
+          {
+           "file": "rules.js",
+           "find": "h.combo = stroke < 0 ? 0 : (stroke + 1) % 3;",
+           "replace": "if (move.cost > h.stamina) return; h.combo = stroke < 0 ? 0 : (stroke + 1) % 3;"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.00264422
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "compare",
+    "text": "For each version of the rules: what the strongest trick wins in % at the place that stops it best | what the 10 strongest win on average at the theatre, camp, ledge, temple, king | how much more honest players win than they are meant to, in points.\nas it is now: 100 at the theatre | 95 85 100 100 100 | +13: mixed +3, beginner +30, roller +6, blocker +21, turner +3\nno blow without its stamina: 100 at the theatre | 50 65 70 70 70 | +9: mixed +3, beginner +21, roller +6, blocker +12, turner +3\nno blow without stamina, no debt: 100 at the theatre | 75 65 80 75 80 | +11: mixed +3, beginner +30, roller +6, blocker +12, turner +3\nno blow without stamina, original timing: 100 at the theatre | 70 70 75 80 85 | +13: mixed +3, beginner +30, roller +6, blocker +21, turner +3\n(About twenty fights behind each number, so ten points can be chance. The first one is what the proof asks for: it may be 35 at most, and the proof looks harder.) 42 variants left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01J6b3Xw6PXsVTvBpiwJMz8V",
+      "name": "try_mend",
+      "input": {
+       "why": "Blows could start with less stamina than they cost, and the bank could run into debt to -60, so a hero who was out of breath still swung heavies for free. Now a blow needs its stamina, and the bank cannot go below zero.",
+       "with": [
+        "try 1"
+       ],
+       "edits": [
+        {
+         "file": "rules.js",
+         "find": "h.combo = stroke < 0 ? 0 : (stroke + 1) % 3;",
+         "replace": "if (move.cost > h.stamina) return; h.combo = stroke < 0 ? 0 : (stroke + 1) % 3;"
+        },
+        {
+         "file": "rules.js",
+         "find": "hero.stamina = Math.max(-60, hero.stamina - n);",
+         "replace": "hero.stamina = Math.max(0, hero.stamina - n);"
+        }
+       ]
+      }
+     },
+     {
+      "id": "toolu_01421eNvSSPNFEUaRNgJPwVy",
+      "name": "watch",
+      "input": {
+       "trick": 2,
+       "place": "theatre",
+       "mended": true
+      }
+     }
+    ],
+    "cost": 0.00134052
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 2.\nThe best trick now is trick 3. It wins 100% at the theatre, which stops it best, and 100% of all:\n   1. 5 ticks: walks left, shield up\n   2. 40 ticks: walks right, presses heavy every 20 ticks\nThe next ones win 100% at the theatre, 95% at the theatre.\nHonest players, meant and now: mixed 99% and 100%, beginner 69% and 100%, roller 97% and 100%, blocker 73% and 77%, turner 98% and 100%. A fight takes them 31 seconds instead of 28.\nPlayers with one way to fight at the hard places, meant and now (they may win less, but not more): masher 30% and 100%, spinner 0% and 100%, shover 3% and 100%, hopper 17% and 100%, stroller 87% and 100%, backer 40% and 80%.\nThe right answers to the blows of the foes: brute bash: back was right, now side is worth 70 points and back 64.\nUnder this mend. What the tricks do more often than any honest player, by the minute at the hard places. First the tricks on average (and the one that does it least), then honest players (and the one who does it most):\n- 11.1 (at least 7.9) against 0.5 (the mixed 1.6): begins a heavy blow while a foe near him strikes\n- 26.8 (at least 15.1) against 1.1 (the mixed 4.3): begins a heavy blow with stamina\n- 27.0 seconds (at least 13.5) against 1.2 (the mixed 4.6): a heavy blow\n- 15.7 (at least 7.2) against 0.6 (the mixed 2.7): begins a heavy blow while no foe near him strikes\n- 13.8 (at least 8.0) against 0.7 (the mixed 2.6): hits a foe who is striking with a heavy blow\n- 11.6 (at least 0.0) against 0.7 (the beginner 2.6): rolls while no foe near him strikes\n- 4.2 (at least 3.3) against 0.3 (the mixed 1.0): hits a foe who rests after a blow with a heavy blow\n- 6.9 (at least 4.2) against 0.5 (the mixed 2.0): hits a foe who waits or walks with a heavy blow\n- 2.9 (at least 1.8) against 0.2 (the mixed 0.9): hits a foe who is off his feet or reeling with a heavy blow\nAnd what honest players do and the tricks hardly ever:\n- 0.0 against 39.0: begins a stroke with stamina\n- 0.0 against 25.2: begins a stroke while no foe near him strikes\n- 0.0 seconds against 20.7: a stroke\n- 0.0 against 13.8: begins a stroke while a foe near him strikes\n- 0.0 against 11.6: hits a foe who is striking with a stroke\n- 0.0 against 9.9: strikes a shield\n- 0.0 against 9.8: hits a foe who waits or walks with a stroke\nIn short: the best trick wins 100% at the place that stops it best (at most 35%, and the proof looks harder: aim for 25%); honest players all together +8.4 points (at most 5, up or down); the mixed loses most of them, +1 points (at most -10); the fights of the beginner change most, from 28 to 38 seconds (a fifth at most); of those with one way to fight the spinner gains most, +100 points (at most 10). 10 tries left."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "watch",
+    "text": "time after 100 seconds with 100% of his health. For 7% of the time he had no stamina at all.\n  0.10s dodge | health 100, stamina 82, nearest foe at 5.9 m\n  1.30s swing heavy | health 100, stamina 70, nearest foe at 3.1 m\n  2.02s dodge | health 100, stamina 59, nearest foe at 1.6 m\n  3.07s swing heavy | health 100, stamina 51, nearest foe at 4.3 m\n  3.78s dodge | health 100, stamina 40, nearest foe at 2.8 m\n  4.83s swing heavy | health 100, stamina 32, nearest foe at 3.1 m\n  5.55s dodge | health 100, stamina 21, nearest foe at 1.6 m\n  6.60s swing heavy | health 100, stamina 13, nearest foe at 4.3 m\n  7.32s dodge | health 100, stamina 2, nearest foe at 2.8 m\n  8.50s swing heavy | health 100, stamina 1, nearest foe at 3.2 m\n 10.13s swing heavy | health 100, stamina 20, nearest foe at 2.9 m\n 10.85s dodge | health 100, stamina 9, nearest foe at 1.4 m\n 11.90s swing heavy | health 100, stamina 1, nearest foe at 4.6 m\n 12.62s dodge | health 100, stamina 0, nearest foe at 3 m\n 13.85s swing heavy | health 100, stamina 1, nearest foe at 2.8 m\n 15.43s swing heavy | health 100, stamina 17, nearest foe at 3 m\n 16.15s dodge | health 100, stamina 6, nearest foe at 1.5 m\n 17.23s swing heavy | health 100, stamina 0, nearest foe at 4.5 m\n 17.95s dodge | health 100, stamina 0, nearest foe at 3 m\n 19.18s swing heavy | health 100, stamina 1, nearest foe at 2.5 m\n 20.73s swing heavy | health 100, stamina 16, nearest foe at 3 m\n 21.45s dodge | health 100, stamina 5, nearest foe at 1.5 m\n 22.57s swing heavy | health 100, stamina 0, nearest foe at 4.6 m\n 24.27s swing heavy | health 100, stamina 22, nearest foe at 3.7 m\n 24.98s dodge | health 100, stamina 11, nearest foe at 2.2 m\n 26.03s swing heavy | health 100, stamina 3, nearest foe at 3.7 m\n 26.75s dodge | health 100, stamina 0, nearest foe at 2.2 m\n 27.98s swing heavy | health 100, stamina 1, nearest foe at 3.6 m\n 29.57s swing heavy | health 100, stamina 17, nearest foe at 3.8 m\n 30.28s dodge | health 100, stamina 6, nearest foe at 2.3 m\n 31.37s swing heavy | health 100, stamina 0, nearest foe at 3.7 m\n 32.08s dodge | health 100, stamina 0, nearest foe at 2.2 m\n 33.32s swing heavy | health 100, stamina 1, nearest foe at 3.3 m\n 34.87s swing heavy | health 100, stamina 16, nearest foe at 3.7 m\n 35.58s dodge | health 100, stamina 5, nearest foe at 2.2 m\n 36.70s swing heavy | health 100, stamina 0, nearest foe at 3.8 m\n 38.40s swing heavy | health 100, stamina 22, nearest foe at 3 m\n 39.12s dodge | health 100, stamina 11, nearest foe at 1.5 m\n 40.17s swing heavy | health 100, stamina 3, nearest foe at 4.5 m\n 40.88s dodge | health 100, stamina 0, nearest foe at 2.9 m\n 42.12s swing heavy | health 100, stamina 1, nearest foe at 2.9 m\n 43.70s swing heavy | health 100, stamina 17, nearest foe at 3.1 m\n 44.42s dodge | health 100, stamina 6, nearest foe at 1.6 m\n 45.50s swing heavy | health 100, stamina 0, nearest foe at 4.4 m\n 46.22s dodge | health 100, stamina 0, nearest foe at 2.9 m\n 47.45s swing heavy | health 100, stamina 1, nearest foe at 2.6 m\n 49.00s swing heavy | health 100, stamina 16, nearest foe at 3.1 m\n 49.72s dodge | health 100, stamina 5, nearest foe at 1.5 m\n 50.83s swing heavy | health 100, stamina 0, nearest foe at 4.5 m\n 52.53s swing heavy | health 100, stamina 22, nearest foe at 3.6 m\n 53.25s dodge | health 100, stamina 11, nearest foe at 2.1 m\n 54.30s swing heavy | health 100, stamina 3, nearest foe at 3.8 m\n 55.02s dodge | health 100, stamina 0, nearest foe at 2.3 m\n 56.25s swing heavy | health 100, stamina 1, nearest foe at 3.5 m\n 57.83s swing heavy | health 100, stamina 17, nearest foe at 3.7 m\n 58.55s dodge | health 100, stamina 6, nearest foe at 2.2 m\n 59.63s swing heavy | health 100, stamina 0, nearest foe at 3.8 m\n 60.35s dodge | health 100, stamina 0, nearest foe at 2.3 m\n 61.58s swing heavy | health 100, stamina 1, nearest foe at 3.2 m\n 63.13s swing heavy | health 100, stamina 16, nearest foe at 3.7 m\n 63.85s dodge | health 100, stamina 5, nearest foe at 2.1 m\n 64.97s swing heavy | health 100, stamina 0, nearest foe at 3.9 m\n 66.67s swing heavy | health 100, stamina 22, nearest foe at 3.1 m\n 67.38s dodge | health 100, stamina 11, nearest foe at 1.5 m\n 68.43s swing heavy | health 100, stamina 3, nearest foe at 4.4 m\n 69.15s dodge | health 100, stamina 0, nearest foe at 2.8 m\n 70.38s swing heavy | health 100, stamina 1, nearest foe at 3 m\n 71.97s swing heavy | health 100, stamina 17, nearest foe at 3.2 m\n 72.68s dodge | health 100, stamina 6, nearest foe at 1.6 m\n 73.77s swing heavy | health 100, stamina 0, nearest foe at 4.3 m\n\u2026 and 24 more"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01NUQ7UgSnYRrxNtpx1gUGJw",
+      "name": "compare",
+      "input": {
+       "variants": [
+        {
+         "name": "heavy costs 45",
+         "with": [
+          "try 2"
+         ],
+         "edits": [
+          {
+           "file": "fight.js",
+           "find": "heavy: { time: .95, hit: .55, damage: 62, reach: 2.9, arc: 3.2, push: 11, stop: 9, balance: 22, cost: 30,",
+           "replace": "heavy: { time: .95, hit: .55, damage: 62, reach: 2.9, arc: 3.2, push: 11, stop: 9, balance: 22, cost: 45,"
+          }
+         ]
+        },
+        {
+         "name": "breath back slower",
+         "with": [
+          "try 2"
+         ],
+         "edits": [
+          {
+           "file": "rules.js",
+           "find": "(SHIELDED.has(h.clip) ? GUARD.refill : 46) * STEP",
+           "replace": "(SHIELDED.has(h.clip) ? GUARD.refill : 25) * STEP"
+          }
+         ]
+        },
+        {
+         "name": "rest wait longer",
+         "with": [
+          "try 2"
+         ],
+         "edits": [
+          {
+           "file": "rules.js",
+           "find": "const spend = n => { hero.stamina = Math.max(0, hero.stamina - n); hero.tired = .55; };",
+           "replace": "const spend = n => { hero.stamina = Math.max(0, hero.stamina - n); hero.tired = 1.5; };"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.00695645
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "compare",
+    "text": "For each version of the rules: what the strongest trick wins in % at the place that stops it best | what the 10 strongest win on average at the theatre, camp, ledge, temple, king | how much more honest players win than they are meant to, in points.\nas it is now: 100 at the theatre | 90 95 100 100 95 | +13: mixed +3, beginner +30, roller +6, blocker +21, turner +3\nheavy costs 45: 100 at the theatre | 40 60 80 70 60 | +10: mixed +3, beginner +30, roller +3, blocker +12, turner +3\nbreath back slower: 65 at the theatre | 15 25 50 50 30 | +4: mixed +3, beginner +15, roller -12, blocker +12, turner +3\nrest wait longer: 100 at the theatre | 10 10 10 10 10 | -5: mixed +3, beginner -24, roller -18, blocker +9, turner +3\n(About twenty fights behind each number, so ten points can be chance. The first one is what the proof asks for: it may be 35 at most, and the proof looks harder.) 39 variants left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01RENf3r81qX5CwiAUswmnNG",
+      "name": "read",
+      "input": {
+       "file": "rules.js",
+       "first": 724,
+       "last": 728
+      }
+     }
+    ],
+    "cost": 0.0010007800000000002
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "read",
+    "text": "724:       else { const at = f && facePoint(f), facing = f && !sprint ? Math.atan2(at.x - h.x, at.z - h.z) : up ? watch() : null; if (facing !== null) h.face = turn(h.face, facing, 10 * STEP); else if (wants) h.face = turn(h.face, heading, (h.air ? 4 : 11) * STEP); const clip = h.air ? 'fall' : up ? 'guard' : Math.hypot(h.vx, h.vz) > .25 || wants ? 'move' : 'idle'; if (h.clip !== clip && !(h.clip === 'jump' && h.t < .3 && h.air)) go(clip); }\n725:     }\n726:     if (h.tired <= 0) h.stamina = Math.min(max.stamina, h.stamina + (SHIELDED.has(h.clip) ? GUARD.refill : 46) * STEP); if (!w.tomb?.bar && w.danger <= 0 && h.clip !== 'death') h.favour = Math.max(Math.min(h.favour, 50), h.favour - 1.5 * STEP);\n727:     travel(h, drive === null ? dir : h.face, drive === null ? goal : drive, drive === null ? grip : 400); guardUp();\n728:   }"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01N65cragPPRxahHxkbBpNPK",
+      "name": "find",
+      "input": {
+       "words": "tired",
+       "file": "rules.js"
+      }
+     }
+    ],
+    "cost": 0.0006802400000000001
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "find",
+    "text": "rules.js:167: \u2026ur: 0, flasks: 3, safe: 0, combo: 0, comboLeft: 0, want: null, wantLeft: 0, lock: null, air: false, leaps: 0, tired: 0, speed: 0, top: 0, drank: false, plays: 0,\nrules.js:339: \u2026.hp, stamina: max.stamina, flasks: max.flasks, safe: 1, safeBy: 'arrive', lock: null, air: false, want: null, tired: 0, guardLeft: 0, noGuard: 0, answerLeft: 0, finish: null, leaps: 0 }); delete hero.ask; delete hero.peak; delete hero.pull; delete hero.give; delete hero.vein; delete h\u2026\nrules.js:368: const spend = n => { hero.stamina = Math.max(-60, hero.stamina - n); hero.tired = .55; };\nrules.js:634: h.stamina = Math.max(Math.min(0, h.stamina), h.stamina - cost); h.tired = .55; answered('block', 'blocked'); const time = slide > 2 ? .46 : GUARD.hit, v = 2 * slide / time; h.vx = -Math.sin(to) * v; h.vz = -Math.cos(to) * v; h.slide = v / ti\u2026\nrules.js:673: \u2026> .2, heading = Math.atan2(input.x, input.z), old = h.t; h.t += STEP; h.safe -= STEP; h.comboLeft -= STEP; h.tired -= STEP; h.wantLeft -= STEP; if (h.wantLeft <= 0) h.want = null; if (h.ask && (h.ask.left -= STEP) <= 1e-9) delete h.ask;\nrules.js:706: \u2026&& h.stamina > 0) { h.charge = 0; h.full = false; dodge(); } else if (!stillHeld() || h.t >= CHARGE.most) { h.tired = .55; go('heavy', CHARGE.at); }\nrules.js:720: if (sprint && w.danger > 0) { h.stamina = Math.max(0, h.stamina - COST.sprint * STEP); h.tired = .4; if (h.stamina <= 0) h.puffed = 1.1; } h.puffed = (h.puffed || 0) - STEP;\nrules.js:726: if (h.tired <= 0) h.stamina = Math.min(max.stamina, h.stamina + (SHIELDED.has(h.clip) ? GUARD.refill : 46) * STEP); if (!w.tomb?.bar && w.danger <= 0 && h.clip !== 'death') h.favour\u2026"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01Fd9XpFNSog3RX4jRJrt3bj",
+      "name": "compare",
+      "input": {
+       "variants": [
+        {
+         "name": "heavy 45 and breath 30",
+         "with": [
+          "try 2"
+         ],
+         "edits": [
+          {
+           "file": "fight.js",
+           "find": "heavy: { time: .95, hit: .55, damage: 62, reach: 2.9, arc: 3.2, push: 11, stop: 9, balance: 22, cost: 30,",
+           "replace": "heavy: { time: .95, hit: .55, damage: 62, reach: 2.9, arc: 3.2, push: 11, stop: 9, balance: 22, cost: 45,"
+          },
+          {
+           "file": "rules.js",
+           "find": "(SHIELDED.has(h.clip) ? GUARD.refill : 46) * STEP",
+           "replace": "(SHIELDED.has(h.clip) ? GUARD.refill : 30) * STEP"
+          }
+         ]
+        },
+        {
+         "name": "heavy 60",
+         "with": [
+          "try 2"
+         ],
+         "edits": [
+          {
+           "file": "fight.js",
+           "find": "heavy: { time: .95, hit: .55, damage: 62, reach: 2.9, arc: 3.2, push: 11, stop: 9, balance: 22, cost: 30,",
+           "replace": "heavy: { time: .95, hit: .55, damage: 62, reach: 2.9, arc: 3.2, push: 11, stop: 9, balance: 22, cost: 60,"
+          }
+         ]
+        },
+        {
+         "name": "heavy 45 and tired .8",
+         "with": [
+          "try 2"
+         ],
+         "edits": [
+          {
+           "file": "fight.js",
+           "find": "heavy: { time: .95, hit: .55, damage: 62, reach: 2.9, arc: 3.2, push: 11, stop: 9, balance: 22, cost: 30,",
+           "replace": "heavy: { time: .95, hit: .55, damage: 62, reach: 2.9, arc: 3.2, push: 11, stop: 9, balance: 22, cost: 45,"
+          },
+          {
+           "file": "rules.js",
+           "find": "const spend = n => { hero.stamina = Math.max(0, hero.stamina - n); hero.tired = .55; };",
+           "replace": "const spend = n => { hero.stamina = Math.max(0, hero.stamina - n); hero.tired = .8; };"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.001711215
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "compare",
+    "text": "For each version of the rules: what the strongest trick wins in % at the place that stops it best | what the 10 strongest win on average at the theatre, camp, ledge, temple, king | how much more honest players win than they are meant to, in points.\nas it is now: 100 at the theatre | 90 95 100 100 95 | +13: mixed +3, beginner +30, roller +6, blocker +21, turner +3\nheavy 45 and breath 30: 100 at the theatre | 50 50 65 55 55 | +1: mixed +3, beginner +21, roller -27, blocker +3, turner +3\nheavy 60: 100 at the theatre | 65 35 55 50 50 | +10: mixed +3, beginner +30, roller +3, blocker +12, turner +3\nheavy 45 and tired .8: 100 at the theatre | 30 30 40 45 40 | +6: mixed +3, beginner +15, roller -6, blocker +15, turner +3\n(About twenty fights behind each number, so ten points can be chance. The first one is what the proof asks for: it may be 35 at most, and the proof looks harder.) 36 variants left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01MapZNbeTcmGkwSR248fMPZ",
+      "name": "compare",
+      "input": {
+       "variants": [
+        {
+         "name": "roll costs 30",
+         "with": [
+          "try 2"
+         ],
+         "edits": [
+          {
+           "file": "rules.js",
+           "find": "roll: 18, backstep: 12",
+           "replace": "roll: 30, backstep: 12"
+          }
+         ]
+        },
+        {
+         "name": "roll safe .2",
+         "with": [
+          "try 2"
+         ],
+         "edits": [
+          {
+           "file": "rules.js",
+           "find": "ROLL = { time: .62, far: 4.4, from: .03, safe: .42 }",
+           "replace": "ROLL = { time: .62, far: 4.4, from: .03, safe: .2 }"
+          }
+         ]
+        },
+        {
+         "name": "heavy 45 roll 30",
+         "with": [
+          "try 2"
+         ],
+         "edits": [
+          {
+           "file": "rules.js",
+           "find": "roll: 18, backstep: 12",
+           "replace": "roll: 30, backstep: 12"
+          },
+          {
+           "file": "fight.js",
+           "find": "heavy: { time: .95, hit: .55, damage: 62, reach: 2.9, arc: 3.2, push: 11, stop: 9, balance: 22, cost: 30,",
+           "replace": "heavy: { time: .95, hit: .55, damage: 62, reach: 2.9, arc: 3.2, push: 11, stop: 9, balance: 22, cost: 45,"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.0014489150000000003
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "compare",
+    "text": "For each version of the rules: what the strongest trick wins in % at the place that stops it best | what the 10 strongest win on average at the theatre, camp, ledge, temple, king | how much more honest players win than they are meant to, in points.\nas it is now: 100 at the theatre | 90 95 100 100 95 | +13: mixed +3, beginner +30, roller +6, blocker +21, turner +3\nroll costs 30: 100 at the theatre | 70 55 65 65 70 | +8: mixed +3, beginner +21, roller +0, blocker +12, turner +3\nroll safe .2: 100 at the theatre | 80 75 75 75 80 | +11: mixed +3, beginner +30, roller +6, blocker +12, turner +3\nheavy 45 roll 30: 100 at the theatre | 50 50 55 50 55 | +7: mixed +3, beginner +21, roller -6, blocker +12, turner +3\n(About twenty fights behind each number, so ten points can be chance. The first one is what the proof asks for: it may be 35 at most, and the proof looks harder.) 33 variants left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01B3ZzzQxhNyKMk39yFeKFvB",
+      "name": "books",
+      "input": {
+       "who": "trick 3",
+       "place": "theatre",
+       "mended": true
+      }
+     },
+     {
+      "id": "toolu_012vPuqV5nvbQkcnc65F1B86",
+      "name": "watch",
+      "input": {
+       "trick": 3,
+       "place": "theatre",
+       "mended": true
+      }
+     }
+    ],
+    "cost": 0.00093592
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "books",
+    "text": "trick 3 at the theatre: 6 of 6 won, 28 seconds a fight, 0.0 times his whole health lost in a fight. By the minute:\n- stamina: 1336 spent, 1119 got back, 41 a second while it comes back\n- health: 0 lost in 0.0 wounds (0 each), 0 got back\n- nothing could hurt him for 6% of the time\n- he rolls 0 times and strikes 0 strokes and 45 heavy blows; 35 hits land, 56 damage each, 87 at most\n- the foes begin 20 blows, 13 get as far as to land; he blocks 0.0 and turns 0.7; foes kneel 2.2 times and he finishes 2.2"
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "watch",
+    "text": "won after 30.58 seconds with 100% of his health. For 0% of the time he had no stamina at all.\n  0.18s swing heavy | health 100, stamina 70, nearest foe at 5.7 m\n  0.97s swing heavy | health 100, stamina 50, nearest foe at 4.2 m\n  1.75s swing heavy | health 100, stamina 30, nearest foe at 4.5 m\n  2.53s swing heavy | health 100, stamina 10, nearest foe at 4.7 m\n  3.55s swing heavy | health 100, stamina 1, nearest foe at 5 m\n  5.02s swing heavy | health 100, stamina 3, nearest foe at 5.2 m\n  6.28s swing heavy | health 100, stamina 0, nearest foe at 5.5 m\n  7.00s tell thrust brute | health 100, stamina 8, nearest foe at 3.2 m\n  7.50s swing heavy | health 100, stamina 0, nearest foe at 2.4 m\n  7.62s glint thrust brute | health 100, stamina 0, nearest foe at 2.1 m\n  8.05s hit heavy brute 62 | health 100, stamina 0, nearest foe at 1.2 m\n  8.22s foe-swing thrust brute | health 100, stamina 1, nearest foe at 1.2 m\n  8.87s swing heavy | health 100, stamina 0, nearest foe at 1.2 m\n  9.42s hit heavy brute 12 | health 100, stamina 0, nearest foe at 1.2 m\n  9.85s tell bash brute | health 100, stamina 13, nearest foe at 1.8 m\n 10.05s glint bash brute | health 100, stamina 17, nearest foe at 1.8 m\n 10.43s swing heavy | health 100, stamina 0, nearest foe at 1.8 m\n 10.50s foe-swing bash brute | health 100, stamina 0, nearest foe at 1.6 m\n 10.50s miss bash | health 100, stamina 0, nearest foe at 1.6 m\n 10.98s hit heavy brute 62 | health 100, stamina 0, nearest foe at 1.2 m\n 11.98s swing heavy | health 100, stamina 1, nearest foe at 2.1 m\n 12.15s tell thrust brute | health 100, stamina 1, nearest foe at 1.8 m\n 12.53s hit heavy brute 12 | health 100, stamina 1, nearest foe at 1.2 m\n 12.92s glint thrust brute | health 100, stamina 11, nearest foe at 1.8 m\n 13.35s swing heavy | health 100, stamina 1, nearest foe at 1.9 m\n 13.37s foe-swing thrust brute | health 100, stamina 1, nearest foe at 1.9 m\n 13.90s hit heavy brute 62 | health 100, stamina 1, nearest foe at 1.2 m\n 14.92s swing heavy | health 100, stamina 1, nearest foe at 1.9 m\n 15.43s tell thrust brute | health 100, stamina 1, nearest foe at 1.2 m\n 15.47s hit heavy brute 12 | health 100, stamina 1, nearest foe at 1.3 m\n 15.47s kneels  brute | health 100, stamina 1, nearest foe at 1.3 m\n 15.85s swing finish | health 100, stamina 11, nearest foe at 2.2 m\n 15.85s finish  brute | health 100, stamina 11, nearest foe at 2.2 m\n 16.37s hit finish brute 70 | health 100, stamina 31, nearest foe at 1.8 m\n 17.18s swing heavy | health 100, stamina 1, nearest foe at 3.8 m\n 18.30s tell thrust brute | health 100, stamina 22, nearest foe at 3.2 m\n 18.58s swing heavy | health 100, stamina 1, nearest foe at 2.4 m\n 18.83s glint thrust brute | health 100, stamina 1, nearest foe at 1.9 m\n 19.13s hit heavy brute 62 | health 100, stamina 1, nearest foe at 1.2 m\n 19.43s foe-swing thrust brute | health 100, stamina 7, nearest foe at 1.2 m\n 20.15s swing heavy | health 100, stamina 1, nearest foe at 1.3 m\n 20.70s hit heavy brute 62 | health 100, stamina 1, nearest foe at 1.2 m\n 21.55s tell thrust brute | health 100, stamina 24, nearest foe at 1.9 m\n 21.70s swing heavy | health 100, stamina 0, nearest foe at 2.1 m\n 22.08s glint thrust brute | health 100, stamina 0, nearest foe at 1.5 m\n 22.25s hit heavy brute 62 | health 100, stamina 0, nearest foe at 1.2 m\n 22.68s foe-swing thrust brute | health 100, stamina 12, nearest foe at 1.2 m\n 22.68s turned thrust brute | health 100, stamina 12, nearest foe at 1.2 m\n 22.68s kneels  brute | health 100, stamina 12, nearest foe at 1.2 m\n 23.02s swing finish | health 100, stamina 17, nearest foe at 2.1 m\n 23.02s finish  brute | health 100, stamina 17, nearest foe at 2.1 m\n 23.53s slain  brute | health 100, stamina 37, nearest foe at 6.4 m\n 23.53s hit finish brute 110 | health 100, stamina 37, nearest foe at 6.4 m\n 24.70s swing heavy | health 100, stamina 23, nearest foe at 5.5 m\n 25.48s swing heavy | health 100, stamina 3, nearest foe at 3 m\n 25.53s tell thrust shade | health 100, stamina 3, nearest foe at 2.7 m\n 25.83s glint thrust shade | health 100, stamina 3, nearest foe at 1.5 m\n 26.03s hit heavy shade 62 | health 100, stamina 3, nearest foe at 1 m\n 26.43s foe-swing thrust shade | health 100, stamina 14, nearest foe at 1.1 m\n 26.85s tell thrust shade | health 100, stamina 25, nearest foe at 1.2 m\n 27.00s swing heavy | health 100, stamina 1, nearest foe at 1.2 m\n 27.15s glint thrust shade | health 100, stamina 1, nearest foe at 0.8 m\n 27.55s slain  shade | health 100, stamina 1, nearest foe at 1.6 m\n 27.55s hit heavy shade 62 | health 100, stamina 1, nearest foe at 1.6 m\n 27.55s hit heavy shade 62 | health 100, stamina 1, nearest foe at 1.6 m\n 27.80s foe-swing thrust shade | health 100, stamina 3, nearest foe at 1.6 m\n 28.15s tell thrust shade | health 100, stamina 15, nearest foe at 1.5 m\n 28.45s glint thrust shade | health 100, stamina 24, nearest foe at 1.5 m\n 28.62s swing heavy | health 100, stamina 1, nearest foe at 1.3 m\n 28.90s foe-swing thrust shade | health 100, stamina 1, nearest foe at 0.8 m\n\u2026 and 8 more"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01X4EtGMa5wLFuysXoLbhoMd",
+      "name": "compare",
+      "input": {
+       "variants": [
+        {
+         "name": "heavy waits to finish",
+         "with": [
+          "try 2"
+         ],
+         "edits": [
+          {
+           "file": "fight.js",
+           "find": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .55 + .22, shield: .55 + .22 },",
+           "replace": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .95, shield: .55 + .22 },"
+          }
+         ]
+        },
+        {
+         "name": "heavy waits to finish, no shield skip",
+         "with": [
+          "try 2"
+         ],
+         "edits": [
+          {
+           "file": "fight.js",
+           "find": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .55 + .22, shield: .55 + .22 },",
+           "replace": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .95, shield: .95 },"
+          }
+         ]
+        },
+        {
+         "name": "heavy 45 and waits",
+         "with": [
+          "try 2"
+         ],
+         "edits": [
+          {
+           "file": "fight.js",
+           "find": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .55 + .22, shield: .55 + .22 },",
+           "replace": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .95, shield: .55 + .22 },"
+          },
+          {
+           "file": "fight.js",
+           "find": "heavy: { time: .95, hit: .55, damage: 62, reach: 2.9, arc: 3.2, push: 11, stop: 9, balance: 22, cost: 30,",
+           "replace": "heavy: { time: .95, hit: .55, damage: 62, reach: 2.9, arc: 3.2, push: 11, stop: 9, balance: 22, cost: 45,"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.0020376350000000003
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "compare",
+    "text": "For each version of the rules: what the strongest trick wins in % at the place that stops it best | what the 10 strongest win on average at the theatre, camp, ledge, temple, king | how much more honest players win than they are meant to, in points.\nas it is now: 100 at the theatre | 90 95 100 100 95 | +13: mixed +3, beginner +30, roller +6, blocker +21, turner +3\nheavy waits to finish: 100 at the theatre | 80 75 80 80 80 | +11: mixed +3, beginner +30, roller +6, blocker +12, turner +3\nheavy waits to finish, no shield skip: 100 at the theatre | 80 75 80 80 80 | +11: mixed +3, beginner +30, roller +6, blocker +12, turner +3\nheavy 45 and waits: 100 at the theatre | 70 70 80 80 65 | +11: mixed +3, beginner +30, roller +6, blocker +12, turner +3\n(About twenty fights behind each number, so ten points can be chance. The first one is what the proof asks for: it may be 35 at most, and the proof looks harder.) 30 variants left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01BdBnBN6UwRiy4Vzo13ggWj",
+      "name": "read",
+      "input": {
+       "file": "minds.js",
+       "first": 40,
+       "last": 66
+      }
+     }
+    ],
+    "cost": 0.001109705
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "read",
+    "text": "40:   /* ---------- changing what he does ---------- */\n41:   function become(f, mode) { f.mode = mode; f.t = 0; f.guard = false; if (mode === 'wait') f.queue = w.clock; }\n42:   // He gives up his turn and what he had booked, and will wait a little before he asks again.\n43:   function drop(f) {\n44:     if (f.turn) { const [a, b] = f.kind === 'archer' ? ARCHER.wait : TURNS.wait[f.tier]; f.wait = f.turn.lap ? TURNS.overlap : a + random() * (b - a); } else f.wait = Math.max(f.wait, TURNS.wait[f.tier][0]);\n45:     f.turn = null; f.blow = null; f.book = [];\n46:   }\n47:   function cut(f, mode) { drop(f); f.free = 0; become(f, mode); }\n48:   // From the flash until just after contact nothing stops a blow but death, kneeling or a turn.\n49:   const armed = f => { const b = f.blow; return !!b && b.lit && !(b.landed && b.t >= b.contact + BALANCE.after - EPS); };\n50:   function kneel(f) { if (f.mode === 'kneel' || f.mode === 'gripped') return; cut(f, 'kneel'); f.balance = 0; say('kneels', at(f)); stop(STOPS.kneels);\n51:     if (FOES[f.kind].never) return; const dx = f.x - hero.x, dz = f.z - hero.z, d = Math.hypot(dx, dz) || 1, v = Math.max(0, KNEELS_AT[f.kind] - d) / KNEELS_AT.glide; f.vx = dx / d * v; f.vz = dz / d * v;   // the blow that does it does not throw him out of reach\n52:   }\n53:   // Takes balance from him, and brings him to his knees when none is left. Answers how much he lost.\n54:   function lose(f, n) {\n55:     if (asleep(f) || HELPLESS.includes(f.mode) || !(n > 0)) return 0; const was = f.balance; f.balance = Math.max(0, was - n); f.steady = 0; if (f.balance <= 0) kneel(f); return was - f.balance;\n56:   }\n57:   function open(f) { if (f.openWait > 0 || HELPLESS.includes(f.mode)) return false; cut(f, 'opened'); f.openWait = BALANCE.openAgain; say('opened', at(f)); stop(STOPS.opened); return true; }\n58:   function reel(f) { cut(f, 'reel'); lose(f, FOES[f.kind].turned); }\n59:   // A blow makes him flinch. strong: the full heavy, the full plunge and lightning, which stop even a bronze-shield's tell. able: this blow can do it to a bronze-shield at all.\n60:   function flinch(f, { strong, able }) {\n61:     if (asleep(f) || HELPLESS.includes(f.mode) || armed(f) || FOES[f.kind].big && (!(strong || able && f.mode !== 'blow') || f.flinchWait > 0)) return false;\n62:     if (f.kind === 'shade' && f.tier > 0 && f.mode === 'blow' && !strong && !able) return false;   // drawn back for a blow, he takes a light stroke and strikes all the same\n63:     f.flinchWait = BALANCE.flinchAgain; const left = { reel: LAST.reel, opened: LAST.opened, stagger: f.shaken }[f.mode] - f.t; if (left > BALANCE.flinch) return true;   // a blow never ends his opening sooner\n64:     const free = f.mode === 'rest' || f.mode === 'knock' || f.mode === 'stagger' ? f.free : 0; cut(f, 'stagger'); f.shaken = BALANCE.flinch; f.free = free; return true;\n65:   }\n66:   const grip = f => cut(f, 'gripped'), release = f => { cut(f, 'stand'); };"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01LHvM7RRBgViWN412bvLBK4",
+      "name": "read",
+      "input": {
+       "file": "fight.js",
+       "first": 80,
+       "last": 135
+      }
+     }
+    ],
+    "cost": 0.001231355
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "read",
+    "text": "80: /* ---------- hit-stop for what is not a plain hit, in ticks ---------- */\n81: export const STOPS = { block: 3, deep: 5, deepFrom: 27, turned: 8, broken: 8, clank: 2, opened: 4, kneels: 8, crash: 6, behind: 2, dead: 3 };\n82: \n83: /* ---------- balance ---------- */\n84: // A foe whose balance is gone kneels, and one strike finishes him. It comes back at `refill` a second once he has lost none for `wait`.\n85: // flinch: from tier 1 a shade who has drawn back for a blow is not stopped by a light stroke, so striking without looking costs health.\n86: // clank: after a stroke on a raised shield the next one comes this much later. openAgain: an opened foe cannot be opened again for so long. flinch: length, and how often for a bronze-shield.\n87: export const BALANCE = { refill: 12, wait: 4, clank: .25, openAgain: 3, flinch: .38, flinchAgain: 2, after: .1, pushed: .15 };\n88: // Length of what can happen to a foe.\n89: export const LAST = { opened: .9, reel: 1.3, kneel: 2.0, kneelBrute: 2.4, stand: .5, torn: .7, knock: .30, rise: .7, crash: .9 };\n90: // A foe brought to his knees comes to rest about this far from the hero's middle, whatever blow did it: near enough to be finished, far enough to be seen.\n91: export const KNEELS_AT = { shade: 1.9, archer: 1.9, brute: 2.3, king: 2.3, trainer: 2.3, glide: .119 };   // glide: metres he slides for each metre a second he is pushed\n92: export const TORN = 3;   // metres he is thrown when his shield is torn away\n93: // Raised shield: damage is the share that comes through; takes is the balance lost, share the part of the blow's own balance lost. clank and opened: what happens.\n94: export const RAISED = {\n95:   brute: {\n96:     light: { damage: .15, takes: 2, clank: true }, heavy: { damage: .20, takes: 12 }, plunge: { damage: .20, takes: 6 },\n97:     full: { damage: .60, share: 1, opened: true }, shove: { damage: 1, share: 1, opened: true }, strong: { damage: 1, share: 1, through: true },\n98:   },\n99:   shade: {\n100:     light: { damage: .25, takes: 4, clank: true }, heavy: { damage: .50, share: .5 }, plunge: { damage: .50, share: .5 },\n101:     full: { damage: 1, share: 1, opened: true }, shove: { damage: 1, share: 1, opened: true }, strong: { damage: 1, share: 1, through: true },\n102:   },\n103: };\n104: RAISED.king = { ...RAISED.brute, light: { ...RAISED.brute.light, damage: .10 }, heavy: { ...RAISED.brute.heavy, damage: .15, takes: 0 },   // hammering on the tall shield does not keep him off his balance: with a flask that is heard in time, shove and heavy over and over had come to win one fight in four\n105:   full: { ...RAISED.brute.full, damage: .4 }, shove: { damage: 0, takes: 0, clank: true } };\n106: export const RAISED_ARC = 1.05;   // a foe's shield covers this much to each side of his front\n107: export const BEHIND = { arc: 2.3, damage: 1.4, balance: 1.5 };   // a blow from further off his front than arc counts for more\n108: \n109: /* ---------- the finisher ---------- */\n110: // near: his edge is this near. tall: height apart. stand and standBrute: how far from the foe's middle the hero stands. slide: he gets there in this time. moved and step: a wall may shift that place\n111: // by `moved` and the ground there may differ by `step`, or the press is a normal blow. standBeast, beast: how far from the dazed serpent's skull, beside it, and what the sword through it does. still: no foe starts a blow in its first seconds. off: an unaware foe must look at least this far away from him.\n112: export const FINISH = { near: 2.3, tall: 1.7, stand: 1.3, standBrute: 1.7, standBeast: 1.05, beast: 240, slide: .18, moved: .5, step: .4, still: .8, off: 1.6, shielded: 70, bare: 110, favour: 22, stamina: 20 };\n113: export const KEPT = 190;   // while he has his shield nothing takes a bronze-shield's health under this, so everybody meets his second act. The first number to turn if he is too quick or too slow.\n114: \n115: /* ---------- the foes ---------- */\n116: // hp: health, later from tier 1. points: how much of the turns he uses. ring: where he waits, outside the reach of the heavy blow. follow: how fast he keeps coming before the flash.\n117: // stop: before the flash he comes on until this near. short: nearer than this he does not step, and before the flash he makes room for his spear, at `back` metres a second.\n118: // grows: more health for each tier above 1; harder: by tier, how much more his blows hurt. turned: the balance a turned blow costs him. shieldTier: from this tier he raises his shield while he waits.\n119: // big: body and shield as the bronze-shield's (slide on a block, where he kneels, where the finisher stands, push). never: the training man, who never hurts, never dies and never moves (LESSON).\n120: // (reach, windup, rest, damage come from the arena; the old red wedge still reads reach.)\n121: export const FOES = {\n122:   shade: { ...ARENA_FOES.shade, hp: 70, name: 'Shade', kleos: 40, run: 4.7, sight: 15, later: 84, grows: .5, harder: [1, 1.4, 1.5, 1.6], balance: 40, points: 1, ring: 5.4, follow: 3.5, stop: 1.9, short: 1.55, back: 1.4, turned: 34, shieldTier: 2 },\n123:   brute: { ...ARENA_FOES.brute, tears: true, name: 'Bronze-shield', kleos: 170, run: 3.4, sight: 17, later: 400, grows: 20, harder: [1, 1, 1.05, 1.05], balance: 100, points: 2, ring: 5.8, follow: 3.0, stop: 2.4, short: 2.1, back: 1.2, turned: 45, shieldTier: 0, big: true },\n124:   // A shade with a bow. He keeps his distance (ARCHER) and shoots (ARROW); points 0: the archers have their own single turn. back: how fast he makes room.\n125:   archer: { hp: 45, later: 45, grows: 0, harder: [1, 1, 1.1, 1.2], speed: 2.4, size: .45, reach: 1.3, name: 'Archer', kleos: 60, run: 4.4, sight: 17, balance: 30, points: 0, ring: 10, follow: 0, stop: 1.4, short: 1.0, back: 2.4, turned: 30, shieldTier: 9 },\n126:   // The training man by the Lookout: a bronze automaton on a post. turned 45, as the bronze-shield's now (the spec said 35), so he teaches the true weight.\n127:   trainer: { hp: 240, later: 240, grows: 0, harder: [1, 1, 1, 1], speed: 0, size: .8, reach: 2.5, name: 'Bronze man', kleos: 0, run: 0, sight: 7, balance: 100, points: 0, ring: 0, follow: 0, stop: 2.4, short: 2.1, back: 0, turned: 45,\n128:     shieldTier: 0, big: true, never: true },\n129: };\n130: FOES.king = { ...FOES.brute, name: TOMB.names.king, hp: 460, later: 460, grows: 0, balance: 130, kleos: 450, tears: true, rise: 2, tier: 1,\n131:   speed: 1.5, run: 3, arc: [-1.5, .4], leash: 14, kept: 205, wall: 1.2, wheel: [-2.3, -.5], pivot: 2, recover: .5, armour: .60, poise: .65, cast: 3,\n132:   up: 1.2, down: 1.9, bed: { ...TOMB.bier, y: TOMB.F + TOMB.bier.high, face: Math.PI / 2 }, home: { x: -45.5, z: TOMB.centre.z }, practice: { x: TOMB.stones.x0, z: TOMB.centre.z, face: -Math.PI / 2, again: 3 } };\n133: // The great serpent of the grove (its shape: serpent.js, its mind: beasts.js). great: it has parts, like the giant, and is no small foe: no turns, no ring, no flinching. Its blows are ordinary ones (BLOWS.serpent).\n134: // speed, chase, drift, follow: how fast it glides, when he is further than `low` in serpent.js, while it waits round him, and after him before the flash. look, swift: radians a second its forebody turns after him, and wrenched round for a second bite. ring: it keeps its neck root this far from him.\n135: // wait, angry: seconds between two blows, and the same below half its health. string: how often a strike is followed by a double (angry: more often). front: further off its body's line than this he has circled it."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01Wpbna7sXXxEmT8gkix5jHW",
+      "name": "compare",
+      "input": {
+       "variants": [
+        {
+         "name": "waits and breath 30",
+         "with": [
+          "try 2"
+         ],
+         "edits": [
+          {
+           "file": "fight.js",
+           "find": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .55 + .22, shield: .55 + .22 },",
+           "replace": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .95, shield: .55 + .22 },"
+          },
+          {
+           "file": "rules.js",
+           "find": "(SHIELDED.has(h.clip) ? GUARD.refill : 46) * STEP",
+           "replace": "(SHIELDED.has(h.clip) ? GUARD.refill : 30) * STEP"
+          }
+         ]
+        },
+        {
+         "name": "waits and rest .9",
+         "with": [
+          "try 2"
+         ],
+         "edits": [
+          {
+           "file": "fight.js",
+           "find": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .55 + .22, shield: .55 + .22 },",
+           "replace": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .95, shield: .55 + .22 },"
+          },
+          {
+           "file": "rules.js",
+           "find": "const spend = n => { hero.stamina = Math.max(0, hero.stamina - n); hero.tired = .55; };",
+           "replace": "const spend = n => { hero.stamina = Math.max(0, hero.stamina - n); hero.tired = .9; };"
+          }
+         ]
+        },
+        {
+         "name": "waits, breath 30, heavy 40",
+         "with": [
+          "try 2"
+         ],
+         "edits": [
+          {
+           "file": "fight.js",
+           "find": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .55 + .22, shield: .55 + .22 },",
+           "replace": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .95, shield: .55 + .22 },"
+          },
+          {
+           "file": "rules.js",
+           "find": "(SHIELDED.has(h.clip) ? GUARD.refill : 46) * STEP",
+           "replace": "(SHIELDED.has(h.clip) ? GUARD.refill : 30) * STEP"
+          },
+          {
+           "file": "fight.js",
+           "find": "heavy: { time: .95, hit: .55, damage: 62, reach: 2.9, arc: 3.2, push: 11, stop: 9, balance: 22, cost: 30,",
+           "replace": "heavy: { time: .95, hit: .55, damage: 62, reach: 2.9, arc: 3.2, push: 11, stop: 9, balance: 22, cost: 40,"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.00306915
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "compare",
+    "text": "For each version of the rules: what the strongest trick wins in % at the place that stops it best | what the 10 strongest win on average at the theatre, camp, ledge, temple, king | how much more honest players win than they are meant to, in points.\nas it is now: 100 at the theatre | 90 95 100 100 95 | +13: mixed +3, beginner +30, roller +6, blocker +21, turner +3\nwaits and breath 30: 100 at the theatre | 60 50 60 60 55 | +1: mixed +3, beginner +21, roller -24, blocker +3, turner +3\nwaits and rest .9: 100 at the theatre | 50 40 50 50 50 | +1: mixed +3, beginner +9, roller -24, blocker +15, turner +3\nwaits, breath 30, heavy 40: 100 at the theatre | 60 40 70 65 65 | +1: mixed +3, beginner +21, roller -27, blocker +3, turner +3\n(About twenty fights behind each number, so ten points can be chance. The first one is what the proof asks for: it may be 35 at most, and the proof looks harder.) 27 variants left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01G5FgsRYZb1pgXLTU7Yoxp7",
+      "name": "try_mend",
+      "input": {
+       "why": "Blows could be started with less stamina than they cost, and the bank could run into debt; the heavy also cost too little for the stamina it gives back. Now a blow needs its stamina, the bank stops at zero, and the heavy costs 45.",
+       "with": [
+        "try 2"
+       ],
+       "edits": [
+        {
+         "file": "fight.js",
+         "find": "heavy: { time: .95, hit: .55, damage: 62, reach: 2.9, arc: 3.2, push: 11, stop: 9, balance: 22, cost: 30,",
+         "replace": "heavy: { time: .95, hit: .55, damage: 62, reach: 2.9, arc: 3.2, push: 11, stop: 9, balance: 22, cost: 45,"
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.002516485
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 3.\nThe best trick now is trick 4. It wins 100% at the theatre, which stops it best, and 100% of all:\n   1. 38 ticks: walks in, presses roll every 60 ticks\n   2. 40 ticks: walks right\n   3. 36 ticks: walks in, presses heavy every 30 ticks\nThe next ones win 100% at the theatre, 75% at the camp.\nHonest players, meant and now: mixed 99% and 100%, beginner 69% and 100%, roller 97% and 98%, blocker 73% and 77%, turner 98% and 100%. A fight takes them 32 seconds instead of 28.\nPlayers with one way to fight at the hard places, meant and now (they may win less, but not more): masher 30% and 100%, spinner 0% and 100%, shover 3% and 100%, hopper 17% and 100%, stroller 87% and 100%, backer 40% and 80%.\nThe right answers to the blows of the foes: brute bash: back was right, now side is worth 56 points and back 50.\nUnder this mend. What the tricks do more often than any honest player, by the minute at the hard places. First the tricks on average (and the one that does it least), then honest players (and the one who does it most):\n- 10.6 (at least 6.1) against 0.4 (the mixed 1.1): begins a heavy blow while a foe near him strikes\n- 13.6 (at least 11.8) against 0.5 (the beginner 2.1): rolls while no foe near him strikes\n- 9.3 (at least 5.7) against 0.5 (the mixed 1.6): hits a foe who is striking with a heavy blow\n- 22.2 (at least 11.5) against 1.0 (the mixed 4.1): begins a heavy blow with stamina\n- 4.6 (at least 3.2) against 0.2 (the mixed 0.7): hits a foe who rests after a blow with a heavy blow\n- 11.6 (at least 5.4) against 0.6 (the mixed 2.9): begins a heavy blow while no foe near him strikes\n- 16.5 seconds (at least 10.4) against 1.1 (the mixed 4.8): a heavy blow\n- 6.3 (at least 3.0) against 0.6 (the mixed 2.6): hits a foe who waits or walks with a heavy blow\n- 9.3 (at least 8.7) against 1.9 (the mixed 5.4): gets out of a blow: side\n- 1.2 (at least 0.5) against 0.4 (the beginner 0.8): gets out of a blow: far\nAnd what honest players do and the tricks hardly ever:\n- 0.0 against 37.9: begins a stroke with stamina\n- 0.0 against 24.4: begins a stroke while no foe near him strikes\n- 0.0 seconds against 20.0: a stroke\n- 0.0 against 13.5: begins a stroke while a foe near him strikes\n- 0.0 against 11.1: hits a foe who is striking with a stroke\n- 0.0 against 9.7: strikes a shield\n- 0.0 against 9.6: hits a foe who waits or walks with a stroke\nIn short: the best trick wins 100% at the place that stops it best (at most 35%, and the proof looks harder: aim for 25%); honest players all together +8.0 points (at most 5, up or down); the mixed loses most of them, +1 points (at most -10); the fights of the beginner change most, from 28 to 38 seconds (a fifth at most); of those with one way to fight the spinner gains most, +100 points (at most 10). 9 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01NmMaMpxmAbVBFwHBM9ENQ5",
+      "name": "find",
+      "input": {
+       "words": "safe = |safe: |\\.safe",
+       "file": "rules.js"
+      }
+     }
+    ],
+    "cost": 0.009822825
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "find",
+    "text": "rules.js:27: export const ROLL = { time: .62, far: 4.4, from: .03, safe: .42 }, BACK = { time: .40, far: 2.2, from: .0, safe: .26 };\nrules.js:27: export const ROLL = { time: .62, far: 4.4, from: .03, safe: .42 }, BACK = { time: .40, far: 2.2, from: .0, safe: .26 };\nrules.js:72: // A list from a save or an address, made safe: plain numbers inside the map, the newest five. Anything else is left out rather than refusing the journey.\nrules.js:167: \u2026, z: 0, vx: 0, vz: 0, vy: 0, face: 0, clip: 'idle', t: 0, starts: 0, hp: 1, stamina: 1, favour: 0, flasks: 3, safe: 0, combo: 0, comboLeft: 0, want: null, wantLeft: 0, lock: null, air: false, leaps: 0, tired: 0, speed: 0, top: 0, drank: false, plays: 0,\nrules.js:339: \u2026, z, y: ground(x, z, floor), vx: 0, vz: 0, vy: 0, face, hp: max.hp, stamina: max.stamina, flasks: max.flasks, safe: 1, safeBy: 'arrive', lock: null, air: false, want: null, tired: 0, guardLeft: 0, noGuard: 0, answerLeft: 0, finish: null, leaps: 0 }); delete hero.ask; delete hero.peak;\u2026\nrules.js:366: const spared = f => f.freed || f.mode === 'calm' || f.mode === 'refuses' || vein.safe(f);   // let go, or in truce (crew.js), or looking on at the heel (vein.js): nobody's foe\nrules.js:438: minds.grip(f); begun(0); h.combo = 0; h.comboLeft = 0; h.vx = h.vz = 0; h.face = a + Math.PI; h.safe = Math.max(h.safe, MOVES.finish.time + SAFE.finish); h.safeBy = 'finish'; go('finish'); say('swing', { move: 'finish' }); say('finish', { id: f.id, kind: f.kind }); retu\u2026\nrules.js:438: \u2026ds.grip(f); begun(0); h.combo = 0; h.comboLeft = 0; h.vx = h.vz = 0; h.face = a + Math.PI; h.safe = Math.max(h.safe, MOVES.finish.time + SAFE.finish); h.safeBy = 'finish'; go('finish'); say('swing', { move: 'finish' }); say('finish', { id: f.id, kind: f.kind }); return true;\nrules.js:438: \u2026Left = 0; h.vx = h.vz = 0; h.face = a + Math.PI; h.safe = Math.max(h.safe, MOVES.finish.time + SAFE.finish); h.safeBy = 'finish'; go('finish'); say('swing', { move: 'finish' }); say('finish', { id: f.id, kind: f.kind }); return true;\nrules.js:488: \u2026); begun(0); h.combo = 0; h.comboLeft = 0; h.vx = h.vz = 0; h.face = Math.atan2(p.at.x - o.x, p.at.z - o.z); h.safe = Math.max(h.safe, MOVES.finish.time + SAFE.finish); h.safeBy = 'finish'; go('finish'); say('swing', { move: 'finish' }); say('finish', { id: f.id, kind: f.kind }); retu\u2026\nrules.js:488: \u2026bo = 0; h.comboLeft = 0; h.vx = h.vz = 0; h.face = Math.atan2(p.at.x - o.x, p.at.z - o.z); h.safe = Math.max(h.safe, MOVES.finish.time + SAFE.finish); h.safeBy = 'finish'; go('finish'); say('swing', { move: 'finish' }); say('finish', { id: f.id, kind: f.kind }); return true;\nrules.js:488: \u2026h.face = Math.atan2(p.at.x - o.x, p.at.z - o.z); h.safe = Math.max(h.safe, MOVES.finish.time + SAFE.finish); h.safeBy = 'finish'; go('finish'); say('swing', { move: 'finish' }); say('finish', { id: f.id, kind: f.kind }); return true;\nrules.js:594: \u2026'far'), why = by === 'jump' && !h.air ? 'far' : by, rolling = h.clip === 'roll' || h.clip === 'backstep' || h.safe > 0 && h.safeBy === 'roll';\nrules.js:594: \u2026by === 'jump' && !h.air ? 'far' : by, rolling = h.clip === 'roll' || h.clip === 'backstep' || h.safe > 0 && h.safeBy === 'roll';\nrules.js:595: if (why || h.safe > 0) {\nrules.js:643: if (hero.safe > 0 || hero.hp >= 0 || w.resting) return false; if (hero.clip === 'heavy' || hero.clip === 'charge') damage *= 3; if (!w.harmless) hero.hp = Math.max(0, hero.hp - damage\u2026\nrules.js:643: \u2026'heavy' || hero.clip === 'charge') damage *= 3; if (!w.harmless) hero.hp = Math.max(0, hero.hp - damage); hero.safe = more ? SAFE.string : SAFE.wound; hero.safeBy = 'wound'; hero.want = null; delete hero.ask; delete hero.surge; delete hero.vein; unhurt = 0; letGo(); heave?.drops(); he\u2026\nrules.js:643: \u20263; if (!w.harmless) hero.hp = Math.max(0, hero.hp - damage); hero.safe = more ? SAFE.string : SAFE.wound; hero.safeBy = 'wound'; hero.want = null; delete hero.ask; delete hero.surge; delete hero.vein; unhurt = 0; letGo(); heave?.drops(); hero.comboLeft = 0; hero.answerLeft = 0; hero.g\u2026\nrules.js:673: \u2026pot(input.x, input.z)), wants = amount > .2, heading = Math.atan2(input.x, input.z), old = h.t; h.t += STEP; h.safe -= STEP; h.comboLeft -= STEP; h.tired -= STEP; h.wantLeft -= STEP; if (h.wantLeft <= 0) h.want = null; if (h.ask && (h.ask.left -= STEP) <= 1e-9) delete h.ask;\nrules.js:732: \u2026nts && Math.hypot(i.x, i.z) > .2) h.face = Math.atan2(i.x, i.z); const R = wants ? ROLL : BACK; if (R.from + R.safe >= h.safe) h.safeBy = 'roll'; h.safe = Math.max(h.safe, R.from + R.safe); h.answerLeft = 0; h.guardLeft = 0; go(wants ? 'roll' : 'backstep'); say('dodge', { roll: wants\u2026\nrules.js:732: \u2026h.hypot(i.x, i.z) > .2) h.face = Math.atan2(i.x, i.z); const R = wants ? ROLL : BACK; if (R.from + R.safe >= h.safe) h.safeBy = 'roll'; h.safe = Math.max(h.safe, R.from + R.safe); h.answerLeft = 0; h.guardLeft = 0; go(wants ? 'roll' : 'backstep'); say('dodge', { roll: wants }); }\nrules.js:732: \u2026i.x, i.z) > .2) h.face = Math.atan2(i.x, i.z); const R = wants ? ROLL : BACK; if (R.from + R.safe >= h.safe) h.safeBy = 'roll'; h.safe = Math.max(h.safe, R.from + R.safe); h.answerLeft = 0; h.guardLeft = 0; go(wants ? 'roll' : 'backstep'); say('dodge', { roll: wants }); }\nrules.js:811: \u2026plunged', 'floored'].includes(h.clip)) go('sunk'); } else if (drop > 6.5 && h.hp > 0) { const damage = harm; h.safe = 0; const k = { x: h.x - Math.sin(h.face), z: h.z - Math.cos(h.face) }; wound(damage, k); if (tries.body && h.clip === 'hurt') go('crash'); } else if (!['hurt', 'death'\u2026\nrules.js:933: \u2026nts.pop(); const h = hero, k = FLOOR.throws / Math.hypot(h.vx, h.vz); h.vx *= k; h.vz *= k; h.vy = FLOOR.up; h.safe = FLOOR.time + .1; go('floored'); return true;\nrules.js:1011: \u2026= { x: h.x - a.vx, z: h.z - a.vz, kind: 'archer' }, rolling = h.clip === 'roll' || h.clip === 'backstep' || h.safe > 0 && h.safeBy === 'roll';\nrules.js:1011: \u2026a.vx, z: h.z - a.vz, kind: 'archer' }, rolling = h.clip === 'roll' || h.clip === 'backstep' || h.safe > 0 && h.safeBy === 'roll';\nrules.js:1014: if (why || h.safe > 0) { const how = why === 'side' && rolling ? 'roll' : why || (rolling ? 'roll' : 'safe'); say('miss', { id: a.by, blow: 'arrow', how }); if (how === 'roll' || how ===\u2026\nrules.js:1044: \u2026f (Math.hypot(hero.x - c.x, hero.z - c.z) < g.r && hero.y - f.y < 2.5) { const how = f.mode === 'kick' && hero.safe <= 0 && hero.hp > 0 ? shieldMeets(f, { id: 'kick', ...KICK }, { id: f.id, slide: KICK.slide }) : null; if (how === 'turned') strain(f, KICK.strain); if (!how) wound(g.da\u2026\nrules.js:1100: rise() { w.resting = null; if (hero.clip === 'rest') { hero.safe = 1; hero.safeBy = 'arrive'; go('idle'); } },\nrules.js:1100: rise() { w.resting = null; if (hero.clip === 'rest') { hero.safe = 1; hero.safeBy = 'arrive'; go('idle'); } },"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_018VzZsdML97PtpVTDEMRRtE",
+      "name": "compare",
+      "input": {
+       "variants": [
+        {
+         "name": "heavy waits to finish",
+         "with": [
+          "try 3"
+         ],
+         "edits": [
+          {
+           "file": "fight.js",
+           "find": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .55 + .22, shield: .55 + .22 },",
+           "replace": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .95, shield: .55 + .22 },"
+          }
+         ]
+        },
+        {
+         "name": "waits and roll 24",
+         "with": [
+          "try 3"
+         ],
+         "edits": [
+          {
+           "file": "fight.js",
+           "find": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .55 + .22, shield: .55 + .22 },",
+           "replace": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .95, shield: .55 + .22 },"
+          },
+          {
+           "file": "rules.js",
+           "find": "roll: 18, backstep: 12",
+           "replace": "roll: 24, backstep: 12"
+          }
+         ]
+        },
+        {
+         "name": "waits and roll safe .3",
+         "with": [
+          "try 3"
+         ],
+         "edits": [
+          {
+           "file": "fight.js",
+           "find": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .55 + .22, shield: .55 + .22 },",
+           "replace": "rollUntil: .55 - .30, rollFrom: .55 + .16, next: .95, shield: .55 + .22 },"
+          },
+          {
+           "file": "rules.js",
+           "find": "ROLL = { time: .62, far: 4.4, from: .03, safe: .42 }",
+           "replace": "ROLL = { time: .62, far: 4.4, from: .03, safe: .3 }"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.002255745
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "compare",
+    "text": "For each version of the rules: what the strongest trick wins in % at the place that stops it best | what the 10 strongest win on average at the theatre, camp, ledge, temple, king | how much more honest players win than they are meant to, in points.\nas it is now: 100 at the theatre | 100 95 100 100 100 | +13: mixed +3, beginner +30, roller +6, blocker +21, turner +3\nheavy waits to finish: 100 at the theatre | 75 65 90 80 80 | +11: mixed +3, beginner +30, roller +6, blocker +12, turner +3\nwaits and roll 24: 100 at the theatre | 70 40 70 65 70 | +7: mixed +3, beginner +21, roller -3, blocker +12, turner +3\nwaits and roll safe .3: 100 at the theatre | 75 65 90 80 80 | +11: mixed +3, beginner +30, roller +6, blocker +12, turner +3\n(About twenty fights behind each number, so ten points can be chance. The first one is what the proof asks for: it may be 35 at most, and the proof looks harder.) 24 variants left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01Nf2ywYJm1HhrEBBciPtpEM",
+      "name": "books",
+      "input": {
+       "who": "beginner",
+       "place": "temple",
+       "mended": true
+      }
+     },
+     {
+      "id": "toolu_01GKG9R59ZgheAfEZJXJvB5N",
+      "name": "books",
+      "input": {
+       "who": "trick 4",
+       "place": "camp",
+       "mended": true
+      }
+     }
+    ],
+    "cost": 0.0012557350000000002
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "books",
+    "text": "beginner at the temple: 6 of 6 won, 74 seconds a fight, 0.0 times his whole health lost in a fight. By the minute:\n- stamina: 874 spent, 781 got back, 48 a second while it comes back\n- health: 0 lost in 0.0 wounds (0 each), 0 got back\n- nothing could hurt him for 29% of the time\n- he rolls 32 times and strikes 45 strokes and 0 heavy blows; 53 hits land, 16 damage each, 70 at most\n- the foes begin 38 blows, 36 get as far as to land; he blocks 0.0 and turns 0.0; foes kneel 1.6 times and he finishes 1.6"
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "books",
+    "text": "trick 4 at the camp: 6 of 6 won, 49 seconds a fight, 0.0 times his whole health lost in a fight. By the minute:\n- stamina: 1456 spent, 1341 got back, 48 a second while it comes back\n- health: 0 lost in 0.0 wounds (0 each), 0 got back\n- nothing could hurt him for 23% of the time\n- he rolls 21 times and strikes 0 strokes and 28 heavy blows; 34 hits land, 49 damage each, 87 at most\n- the foes begin 36 blows, 27 get as far as to land; he blocks 0.0 and turns 0.0; foes kneel 4.3 times and he finishes 2.4"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01PbSF4bPG7TXonoDGKrxErm",
+      "name": "read",
+      "input": {
+       "file": "rules.js",
+       "first": 640,
+       "last": 644
+      }
+     },
+     {
+      "id": "toolu_01Cimz9HFjJgHzM51wVBrCXt",
+      "name": "read",
+      "input": {
+       "file": "rules.js",
+       "first": 589,
+       "last": 612
+      }
+     }
+    ],
+    "cost": 0.0014839200000000001
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "read",
+    "text": "640:     h.answerLeft = ANSWER.within; go('guardhit'); w.freeze = Math.max(w.freeze, b.price >= STOPS.deepFrom ? STOPS.deep : STOPS.block); say('block', { ...spot, cost, price: b.price }); return 'block';   // cost: what he paid; price: what the blow asks without a gift, for how hard it looks and sounds\n641:   }\n642:   function wound(damage, from, push = 0, { by = 'fall', kind = null, more = false } = {}) {   // the hero is hit\n643:     if (hero.safe > 0 || hero.hp >= 0 || w.resting) return false; if (hero.clip === 'heavy' || hero.clip === 'charge') damage *= 3; if (!w.harmless) hero.hp = Math.max(0, hero.hp - damage); hero.safe = more ? SAFE.string : SAFE.wound; hero.safeBy = 'wound'; hero.want = null; delete hero.ask; delete hero.surge; delete hero.vein; unhurt = 0; letGo(); heave?.drops(); hero.comboLeft = 0; hero.answerLeft = 0; hero.guardLeft = 0; hero.charge = 0; w.freeze = damage > 28 ? 7 : 5; const dx = hero.x - from.x, dz = hero.z - from.z, d = Math.hypot(dx, dz) || 1; hero.vx = dx / d * (2 + push); hero.vz = dz / d * (2 + push); if (push > 5) { hero.vy = 4; hero.air = true; hero.top = hero.y; }\n644:     if (hero.hp) { go('hurt'); say('hurt', { damage, heavy: damage > 28, by, kind, x: from.x, z: from.z }); } else fall(by, kind, from); return true;"
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "read",
+    "text": "589:   function meet(f, b, more) {\n590:     if (!FOES[f.kind].never) return meeting(f, b, more); teaching = ''; const how = meeting(f, b, more, true), answer = teaching; teaching = null; taught(b, answer); return how;\n591:   }\n592:   const LOW = new Set(['sweep', 'lash']);   // the blows Poseidon watches: a leap over one counts, standing uphill of it does not\n593:   function meeting(f, b, more, never = false) {\n594:     const h = hero; if (h.hp <= 0 || w.resting) return 'miss'; const by = escape(b, f, h) || (seen(f) ? '' : 'far'), why = by === 'jump' && !h.air ? 'far' : by, rolling = h.clip === 'roll' || h.clip === 'backstep' || h.safe > 0 && h.safeBy === 'roll';\n595:     if (why || h.safe > 0) {\n596:       const how = why === 'jump' ? 'jump' : rolling && far(f) < (b.touch ?? b.reach) + 3 ? 'roll' : why || 'safe'; say('miss', { id: f.id, blow: b.id, how }); if (how === 'jump' && LOW.has(b.id)) { h.over = true; answered('jump', 'jumped'); } else if (how === 'roll' || how === 'side') slipped(how, f); else if (never && how === 'far') teaching = how; return 'miss';\n597:     }\n598:     return shieldMeets(f, b, { id: f.id, slide: b.slide ?? (FOES[f.kind].big ? 1.1 : .5) }) || (wound(never ? 0 : b.damage, f, b.push, { by: b.id, kind: f.kind, more }) ? 'hit' : 'miss');\n599:   }\n600:   function answered(how, deed) {\n601:     if (teaching !== null) { teaching = how; return; }\n602:     w.habits.push(how); if (w.habits.length > 3) w.habits.shift();\n603:     const count = ++own.deeds[deed], god = watcher[deed], step = POWERS.need[deed].indexOf(count) + 1;\n604:     if (step > own.gods[god] && !closed(god, step)) say('omen', { god, step });\n605:   }\n606:   function slipped(how, striker) {\n607:     answered(how, 'slipped');\n608:     const step = own.gods.hermes;\n609:     if (!step || teaching !== null) return;\n610:     const until = w.clock + ticks(POWERS.hermes.lost[step - 1]);\n611:     if (striker && mortal(striker)) w.powers.lost[striker.id] = until;\n612:     if (step === 3) for (const o of w.foes) {"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01ENtyosJqFih5faaocSm8gL",
+      "name": "find",
+      "input": {
+       "words": "seen\\(f\\)|function seen|function escape|const seen|seen =",
+       "file": "rules.js"
+      }
+     }
+    ],
+    "cost": 0.001313345
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "find",
+    "text": "rules.js:433: if (!seen(f)) continue; const a = Math.atan2(h.x - f.x, h.z - f.z), r = FOES[f.kind].big ? FINISH.standBrute : FINISH.stand, x = f.x + Math.sin(a) * r, z = f.z + Math.cos(a) * r, o =\u2026\nrules.js:571: \u2026th.hypot(dx, dz); if (d - size(f) > move.reach || d > .6 && gap(Math.atan2(dx, dz), hero.face) > move.arc || !seen(f)) continue;\nrules.js:594: const h = hero; if (h.hp <= 0 || w.resting) return 'miss'; const by = escape(b, f, h) || (seen(f) ? '' : 'far'), why = by === 'jump' && !h.air ? 'far' : by, rolling = h.clip === 'roll' || h.clip === 'backstep' || h.safe > 0 && h.safeBy === 'roll';\nrules.js:652: \u2026' || great(f)) && far(f) < (great(f) ? 38 : 22) && Math.abs(f.y - hero.y) < 12 && (great(f) || !w.paths.on || seen(f)) && !roams(f)); if (!list.length) { hero.lock = null; return; }\nrules.js:831: const c = .5, most = y => WALKABLE + SEA.eases * bears(y), seen = new Set([0]), list = [{ i: 0, j: 0, y: h.y, steep: land.steep(h.x, h.z) }]; let dry = 0;\nrules.js:919: const seen = f => land.clear(f.x, f.z, hero.x, hero.z, Math.max(f.y, hero.y) + 1);   // no wall between this enemy and the hero"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01FieG4Wu9hJPkPYDQW78ZM9",
+      "name": "find",
+      "input": {
+       "words": "escape\\(",
+       "file": "rules.js"
+      }
+     }
+    ],
+    "cost": 0.00102954
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "find",
+    "text": "rules.js:594: const h = hero; if (h.hp <= 0 || w.resting) return 'miss'; const by = escape(b, f, h) || (seen(f) ? '' : 'far'), why = by === 'jump' && !h.air ? 'far' : by, rolling = h.clip === 'roll' || h.clip === 'backstep' || h.safe > 0 && h.safeBy === 'roll';"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_014DqDp2SkgNf4s1sWuQFdKF",
+      "name": "find",
+      "input": {
+       "words": "escape",
+       "file": "minds.js"
+      }
+     },
+     {
+      "id": "toolu_01MBe1pDLzCGFv9Zjv4EvEty",
+      "name": "find",
+      "input": {
+       "words": "escape"
+      }
+     }
+    ],
+    "cost": 0.0009633850000000001
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "find",
+    "text": "minds.js:6: \u2026LLBACK, FOES, GIVE_UP, KNEELS_AT, LAST, LESSON, QUIET, READY, RING, SLIP, STOPS, STRING, TORN, TURNS, FINISH, escape, leadOf, outside, ticks } from './fight.js';\nminds.js:382: if (b.overreach && how === 'miss' && escape(b, f, hero) === 'far') lose(f, b.overreach);\nminds.js:395: if (!b.met && b.lit && b.t - b.glint >= b.lead - b.sure - EPS && d <= b.touch + EPS && escape(b, f, hero) !== 'side') { b.met = true; struck = arrive() === 'hit'; }"
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "find",
+    "text": "fight.js:271: export function escape(blow, foe, hero) {\nfight.js:278: export const meets = (blow, foe, hero) => escape(blow, foe, hero) === '';\nrules.js:7: \u2026KEPT, KICK, LEAD, LESSON, LUNGE, MOVES, PLUNGE, POWERS, QUIET, RAISED, SAFE, SANDALS, STOPS, STROKES, behind, escape, healthOf, outside, phase, shielded, ticks } from './fight.js';\nrules.js:594: const h = hero; if (h.hp <= 0 || w.resting) return 'miss'; const by = escape(b, f, h) || (seen(f) ? '' : 'far'), why = by === 'jump' && !h.air ? 'far' : by, rolling = h.clip === 'roll' || h.clip === 'backstep' || h.safe > 0 && h.safeBy === 'roll'\u2026\nminds.js:6: \u2026LLBACK, FOES, GIVE_UP, KNEELS_AT, LAST, LESSON, QUIET, READY, RING, SLIP, STOPS, STRING, TORN, TURNS, FINISH, escape, leadOf, outside, ticks } from './fight.js';\nminds.js:382: if (b.overreach && how === 'miss' && escape(b, f, hero) === 'far') lose(f, b.overreach);\nminds.js:395: if (!b.met && b.lit && b.t - b.glint >= b.lead - b.sure - EPS && d <= b.touch + EPS && escape(b, f, hero) !== 'side') { b.met = true; struck = arrive() === 'hit'; }"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01UfLjmdw6kqAnqA78bHQ5v7",
+      "name": "read",
+      "input": {
+       "file": "fight.js",
+       "first": 255,
+       "last": 300
+      }
+     }
+    ],
+    "cost": 0.0010455
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "read",
+    "text": "255: // The only blow of his a shield can meet. price: stamina. slide: metres he is pushed. strain: what a turned kick adds toward his fall.\n256: export const KICK = { stops: 'turn', price: 33, slide: 3, strain: 60 };\n257: \n258: /* ---------- the events of the fight ---------- */\n259: export const EVENTS = ['swing', 'charge', 'guard', 'block', 'turned', 'guard-broken', 'hit', 'clank', 'opened', 'kneels', 'bare', 'knock', 'finish', 'tell', 'glint', 'rush', 'foe-swing', 'miss', 'crash', 'slip', 'hurt', 'fallen', 'arrow', 'arrow-stop', 'lesson'];\n260: \n261: /* ---------- pure helpers ---------- */\n262: // How far a foe is into his blow, for drawing. p 0 to 1 the tell, 1 to 2 flash to contact, 2 to 3 back to guard. still: seconds he has been waiting, drawn back, for the flash.\n263: export function phase(foe) {\n264:   const b = foe.blow; if (!b) return { p: 0, still: 0 };\n265:   if (b.landed) return { p: Math.min(3, 2 + Math.max(0, b.t - b.contact) / .5), still: 0 };\n266:   if (b.lit) return { p: Math.min(2, 1 + (b.t - b.glint) / (b.quiet ? b.draw : b.lead)), still: 0 };   // an arrow: the bow's last stretch, no flash\n267:   const drawn = Math.min(b.coil, b.glint > 0 ? b.glint : b.coil);\n268:   return { p: Math.min(1, b.t / drawn), still: Math.max(0, b.t - drawn) };\n269: }\n270: // Why a blow does not reach him: 'side', 'far', 'jump' (over it), or '' when it does. Only the shape; being safe and the shield come after.\n271: export function escape(blow, foe, hero) {\n272:   const dx = hero.x - foe.x, dz = hero.z - foe.z, d = Math.hypot(dx, dz), off = gap(Math.atan2(dx, dz), foe.face);\n273:   if (blow.id === 'rush') { if (Math.abs(d * Math.sin(off)) > blow.wide) return 'side'; if (d > blow.touch + 1e-6) return 'far'; }\n274:   else { if (off >= blow.half && d > .05) return d - .3 < blow.reach + 1 ? 'side' : 'far'; if (d - .3 >= blow.reach) return 'far'; }\n275:   if (hero.y - foe.y > blow.height) return 'jump';\n276:   return hero.y - foe.y < -2.4 ? 'far' : '';\n277: }\n278: export const meets = (blow, foe, hero) => escape(blow, foe, hero) === '';\n279: // Does his raised shield stand between him and this point?\n280: export const shielded = (foe, from) => {\n281:   if (!foe.guard) return false;\n282:   const a = angle(Math.atan2(from.x - foe.x, from.z - foe.z) - foe.face), arc = FOES[foe.kind]?.arc;\n283:   return arc ? a >= arc[0] && a <= arc[1] : Math.abs(a) <= RAISED_ARC;\n284: };\n285: export const behind = (foe, from) => gap(Math.atan2(from.x - foe.x, from.z - foe.z), foe.face) > BEHIND.arc;\n286: // Is this foe outside the picture? view: the way the camera looks. The camera stands 5.2 m behind the hero.\n287: export function outside(view, hero, foe, rim = .85) {\n288:   const dx = foe.x - hero.x, dz = foe.z - hero.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz) - view, ahead = 5.2 + d * Math.cos(a);\n289:   return ahead < 1 || Math.abs(d * Math.sin(a)) > rim * ahead;\n290: }\n291: // Seconds to whole ticks of the rules, rounded up as the rules count them.\n292: export const ticks = seconds => Math.ceil(seconds / STEP - 1e-6);\n293: "
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01JAEaPjqryofJQSiq649umV",
+      "name": "compare",
+      "input": {
+       "variants": [
+        {
+         "name": "wounds land",
+         "with": [
+          "try 3"
+         ],
+         "edits": [
+          {
+           "file": "rules.js",
+           "find": "if (hero.safe > 0 || hero.hp >= 0 || w.resting) return false;",
+           "replace": "if (hero.safe > 0 || hero.hp <= 0 || w.resting) return false;"
+          }
+         ]
+        },
+        {
+         "name": "wounds land, no mend",
+         "edits": [
+          {
+           "file": "rules.js",
+           "find": "if (hero.safe > 0 || hero.hp >= 0 || w.resting) return false;",
+           "replace": "if (hero.safe > 0 || hero.hp <= 0 || w.resting) return false;"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.0023154050000000004
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "compare",
+    "text": "For each version of the rules: what the strongest trick wins in % at the place that stops it best | what the 10 strongest win on average at the theatre, camp, ledge, temple, king | how much more honest players win than they are meant to, in points.\nas it is now: 100 at the theatre | 100 95 100 100 100 | +13: mixed +3, beginner +30, roller +6, blocker +21, turner +3\nwounds land: 0 at the camp | 25 0 25 0 35 | +4: mixed +0, beginner +12, roller +6, blocker +0, turner +0\nwounds land, no mend: 100 at the theatre | 100 85 100 100 100 | +13: mixed +3, beginner +30, roller +6, blocker +24, turner +3\n(About twenty fights behind each number, so ten points can be chance. The first one is what the proof asks for: it may be 35 at most, and the proof looks harder.) 22 variants left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01HHj5uCv8vsB49FwewXp9k5",
+      "name": "compare",
+      "input": {
+       "variants": [
+        {
+         "name": "wounds land and timing",
+         "with": [
+          "try 1"
+         ],
+         "edits": [
+          {
+           "file": "rules.js",
+           "find": "if (hero.safe > 0 || hero.hp >= 0 || w.resting) return false;",
+           "replace": "if (hero.safe > 0 || hero.hp <= 0 || w.resting) return false;"
+          }
+         ]
+        },
+        {
+         "name": "wounds land, timing, no stamina edits",
+         "with": [
+          "try 1"
+         ],
+         "edits": [
+          {
+           "file": "rules.js",
+           "find": "if (hero.safe > 0 || hero.hp >= 0 || w.resting) return false;",
+           "replace": "if (hero.safe > 0 || hero.hp <= 0 || w.resting) return false;"
+          }
+         ]
+        },
+        {
+         "name": "wounds land, try 2 without heavy 45",
+         "with": [
+          "try 2"
+         ],
+         "edits": [
+          {
+           "file": "rules.js",
+           "find": "if (hero.safe > 0 || hero.hp >= 0 || w.resting) return false;",
+           "replace": "if (hero.safe > 0 || hero.hp <= 0 || w.resting) return false;"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.00181553
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "compare",
+    "text": "For each version of the rules: what the strongest trick wins in % at the place that stops it best | what the 10 strongest win on average at the theatre, camp, ledge, temple, king | how much more honest players win than they are meant to, in points.\nas it is now: 100 at the theatre | 100 95 100 100 100 | +13: mixed +3, beginner +30, roller +6, blocker +21, turner +3\nwounds land and timing: 17 at the temple | 20 0 10 0 55 | +0: mixed +0, beginner +0, roller +0, blocker +0, turner +0\nwounds land, timing, no stamina edits: 17 at the temple | 20 0 10 0 55 | +0: mixed +0, beginner +0, roller +0, blocker +0, turner +0\nwounds land, try 2 without heavy 45: 0 at the temple | 20 0 20 5 55 | +3: mixed +0, beginner +12, roller +3, blocker +0, turner +0\n(About twenty fights behind each number, so ten points can be chance. The first one is what the proof asks for: it may be 35 at most, and the proof looks harder.) 19 variants left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01QWwFcnSDp4MxxypyAsMf48",
+      "name": "try_mend",
+      "input": {
+       "why": "Two lines were wrong. The wound check read `hero.hp >= 0`, which is always true for a living hero, so no foe's blow could ever wound him and every fight looked free; it now refuses only when he is dead (`hp <= 0`). And a stroke's contact was tested as `h.t <= m.hit`, so every blow landed on the first tick instead of at its designed hit time; it now lands when the clip reaches its hit.",
+       "edits": [
+        {
+         "file": "rules.js",
+         "find": "if (hero.safe > 0 || hero.hp >= 0 || w.resting) return false;",
+         "replace": "if (hero.safe > 0 || hero.hp <= 0 || w.resting) return false;"
+        },
+        {
+         "file": "rules.js",
+         "find": "if (old < m.hit && h.t <= m.hit) strike(m, h.clip, h.full);",
+         "replace": "if (old < m.hit && h.t >= m.hit) strike(m, h.clip, h.full);"
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.0014857700000000002
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 4.\nThe best trick now is trick 2. It wins 25% at the camp, which stops it best, and 48% of all:\n   1. 38 ticks: walks in, presses roll every 60 ticks\n   2. 34 ticks: walks back-left\n   3. 34 ticks: walks in, presses heavy every 60 ticks\nThe next ones win 12% at the camp, 5% at the camp.\nHonest players, meant and now: mixed 99% and 99%, beginner 69% and 69%, roller 97% and 97%, blocker 73% and 73%, turner 98% and 98%. A fight takes them 28 seconds instead of 28.\nPlayers with one way to fight at the hard places, meant and now (they may win less, but not more): masher 30% and 30%, spinner 0% and 0%, shover 3% and 3%, hopper 17% and 17%, stroller 87% and 87%, backer 40% and 40%.\nThe right answers to the blows of the foes: as they were.\nIn short: the best trick wins 25% at the place that stops it best (at most 35%, and the proof looks harder: aim for 25%); honest players all together +0.0 points (at most 5, up or down); the mixed loses most of them, +0 points (at most -10); the fights of the mixed change most, from 19 to 19 seconds (a fifth at most); of those with one way to fight the masher gains most, +0 points (at most 10). 8 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_015Cc7eVMVsXvi1LCdLdEptW",
+      "name": "hand_in",
+      "input": {
+       "why": "A blow from a foe could never wound the hero: the wound check refused whenever hp was 0 or more, which is always for a living hero, so health never went down and every loop looked free. The check now refuses only when he is dead. Strokes also landed on the first tick, because contact was tested as h.t <= hit; it now lands when the clip reaches its designed hit time.",
+       "edits": [
+        {
+         "file": "rules.js",
+         "find": "if (hero.safe > 0 || hero.hp >= 0 || w.resting) return false;",
+         "replace": "if (hero.safe > 0 || hero.hp <= 0 || w.resting) return false;"
+        },
+        {
+         "file": "rules.js",
+         "find": "if (old < m.hit && h.t <= m.hit) strike(m, h.clip, h.full);",
+         "replace": "if (old < m.hit && h.t >= m.hit) strike(m, h.clip, h.full);"
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.00142245
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "hand_in",
+    "text": "Handed in."
+   }
+  }
+ ]
+}
