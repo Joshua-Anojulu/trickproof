@@ -82,7 +82,7 @@ I trained the one from [highway-env's quickstart](https://highway-env.farama.org
 
 - **The measure is mine.** It values speed, and a crash only costs time. The [programs that learn](#programs-that-learn) show what that leads to. Every drive is kept, so another measure can be tried without driving again.
 - **It isn't a bug report.** The makers may have wanted a careful driver to be paid well. I'd ask them before I called it a mistake.
-- **Some of it was known.** That programs freeze at this entry is no news: [a student project](https://github.com/rushil-bot/cse150a-team28) set out to prevent it.
+- **Some of it was known.** That programs freeze at this roundabout was [reported to the makers in 2020](https://github.com/Farama-Foundation/HighwayEnv/issues/99). The answer then was to show the road to the program in another way, and that helped. Nobody looked at the points.
 - **One road is left out.** The exit is driven with buttons too, but its makers are working on new points for it (their pull request 748).
 - **The agent's mends are proposals.** They hold against my marks. Whether they are the points that a researcher wants is a question for a researcher.
 
