@@ -45,14 +45,18 @@ def _films(rules: list[Path], trick: list[dict], n: int) -> dict:
     }
 
 
-def _work(log: list[dict]) -> dict:
+def _work(log: list[dict], mender: str) -> dict:
     """What the agent did, counted."""
-    calls = [c for e in log if e["kind"] == "model" for c in e["what"]["calls"]]
+    said, who = [e["what"] for e in log if e["kind"] == "model"], {}
+    for one in said:
+        turns, cost = who.get(one.get("who", mender), (0, 0.0))
+        who[one.get("who", mender)] = (turns + 1, cost + one.get("cost", 0.0))
+    calls = [c for one in said for c in one["calls"]]
     count = {}
     for c in calls:
         count[c["name"]] = count.get(c["name"], 0) + 1
     variants = sum(len(c["input"].get("variants", [])) for c in calls if c["name"] == "compare")
-    return {"turns": sum(e["kind"] == "model" for e in log), "calls": count, "variants": variants}
+    return {"who": [[name, *seen] for name, seen in who.items()], "calls": count, "variants": variants}
 
 
 def gather(run: dict, rules: Path, known: list[list[dict]], *, each: int = 8, main: int = 40) -> dict:
@@ -86,11 +90,10 @@ def gather(run: dict, rules: Path, known: list[list[dict]], *, each: int = 8, ma
         "passed": run["passed"],
         "restored": run.get("restored", ""),
         "words": proof.get("words", []),
-        "mender": run["mender"],
         "cost": run["cost"],
         "minutes": round(run.get("seconds", 0) / 60),
         "fights": run["fights"],
-        "work": _work(run["log"]),
+        "work": _work(run["log"], run["mender"]),
     }
 
 

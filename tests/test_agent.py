@@ -68,13 +68,17 @@ def test_variants_stand_side_by_side(go, right):
                 },
             )
         ],
-        turns=2,
+        [("compare", {"variants": [{"name": "again", "edits": [BROKEN]}, {"name": "by hand", "with": ["by hand"]}]})],
+        turns=3,
     )
+    ((again, _),) = results(model, 2)
     ((text, wrong),) = results(model, 1)
     lines = text.split("\n")
+    # The rules as they are fight once for the same tricks, and a version that doesn't run leaves the others alone.
+    assert again.split("\n")[1] == lines[1] and "again: does not run" in again and "\nby hand: " in again
     assert not wrong and lines[1].startswith("as it is now: ") and lines[2].startswith("by hand: ")
     assert "a slip: does not run" in text and "beside it: Edit 1: the text to find stands 0 times" in text
-    assert lines[1].count("mixed +0") == 1 and mender.variants_left == 45
+    assert lines[1].count("mixed +0") == 1 and mender.variants_left == 43
     assert re.match(r"as it is now: \d+ at the \w+ \| \d+ \d+ \d+ \d+ \d+ \| \+0: ", lines[1])
 
 

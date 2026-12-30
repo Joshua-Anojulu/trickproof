@@ -145,6 +145,7 @@ slopes($('tricks'), 'Tricks', D.tricks, '#a3262c'); if (D.honest.length) slopes(
 for (const [question, ok, why] of D.words) { const row = make('tr'); row.append(make('td', ok ? 'Yes' : 'No', ok ? 'yes' : 'no'), make('td', question), make('td', why)); $('proof').append(row); }
 if (!D.words.length) $('proof').replaceWith(make('p', D.restored ? `Nothing. The mend gives back the rules as they were before somebody broke them, ${D.restored}.` : 'There was no proof in this run.'));
 const c = D.work.calls, many = (n, one, more) => n ? [`${n} ${n === 1 ? one : more}`] : [], did = [...many((c.read || 0) + (c.find || 0), 'look at the code', 'looks at the code'), ...many(c.watch, 'fight watched', 'fights watched'), ...many(c.books, 'set of books', 'sets of books'), ...many(D.work.variants, 'variant compared', 'variants compared'), ...many(c.try_mend, 'mend tried', 'mends tried')];
-$('work').textContent = `${D.mender} needed ${D.work.turns} turns: ${did.join(', ')}. That cost ${D.cost < 1 ? (100 * D.cost).toFixed(1) + ' cents' : '$' + D.cost.toFixed(2)} and took ${D.minutes} minutes, most of them for ${D.fights.toLocaleString('en')} fights and the proof.`;
+const money = x => x < 1 ? `${(100 * x).toFixed(1)} cents` : `$${x.toFixed(2)}`, who = D.work.who.map(([name, turns, cost]) => `${name} (${turns} turns, ${money(cost)})`);
+$('work').textContent = `${who.join(', then ')}: ${did.join(', ')}. ${D.minutes ? `It took ${D.minutes} minutes, most of them for ${D.fights.toLocaleString('en')} fights and the proof.` : ''}`;
 </script>
 </html>

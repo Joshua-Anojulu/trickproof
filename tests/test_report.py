@@ -22,12 +22,13 @@ def test_the_page_holds_both_fights_and_the_mend(world, roll_and_heavy, right, m
         "mender": "somebody",
         "cost": 0.02,
         "fights": 3000,
-        "log": [{"kind": "model", "what": {"calls": [asked, asked]}}],
+        "log": [{"kind": "model", "what": {"who": "haiku", "cost": 0.02, "calls": [asked, asked]}}],
     }
     got = gather(run, world, [roll_and_heavy], each=1, main=4)
     before, after = got["fight"]["films"]
     assert before["foes"] == after["foes"] and before["frames"][0] == after["frames"][0]  # the same fight begins
     assert got["fight"]["won"][0] > got["fight"]["won"][1] and got["work"]["calls"] == {"try_mend": 2}
+    assert got["work"]["who"] == [["haiku", 1, 0.02]]
     monkeypatch.setattr(report, "gather", lambda *_: {**got, "title": "</script>"})
     page = write(run, world, [roll_and_heavy], tmp_path / "page.html").read_text()
     data = page.split("const D = ", 1)[1].split(";\nconst $", 1)[0]

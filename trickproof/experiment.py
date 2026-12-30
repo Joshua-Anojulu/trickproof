@@ -51,7 +51,7 @@ class Seen:
 
 
 def _play(rules: Path, wanted: list[list[Job]]) -> list[list[list[dict]] | str]:
-    """The results of each version, or why it doesn't run."""
+    """The results of each version, or why it doesn't run. `rules` do run: the lab opens them first."""
     try:
         rows = iter(fights(rules, [job for jobs in wanted for job in jobs]))
         return [[next(rows) for _ in jobs] for jobs in wanted]
@@ -84,7 +84,7 @@ def side_by_side(
             for f, mine in zip(folders, pairs, strict=True)
         ]
         others = {}
-        for s, mine, rows in zip(run, pairs, _play(versions[0], jobs), strict=True):
+        for s, mine, rows in zip(run, pairs, _play(meant, jobs), strict=True):
             if isinstance(rows, str):
                 s.trouble = rows
                 continue

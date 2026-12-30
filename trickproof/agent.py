@@ -264,6 +264,7 @@ class Mender:
         self.there: Path | None = None  # the rules of the last try
         self.best: tuple[float, Mend] | None = None
         self.looks = 0
+        self.before: tuple[list, str] = ([], "")  # what these tricks do under the rules as they are
 
     def _turn(self) -> None:
         if self.turns_left <= 0:
@@ -518,7 +519,9 @@ class Mender:
             raise Refused(f"One to {AT_ONCE} variants at once.")
         if len(variants) > self.variants_left:
             raise Refused(f"Only {self.variants_left} variants are left.")
-        names, folders, mends, wrong = ["as it is now"], [self.rules], [None], []
+        names, folders, mends, wrong = [], [], [], []
+        if self.before[0] != self.leaders:  # the rules as they are: once for the same tricks is enough
+            names, folders, mends = ["as it is now"], [self.rules], [None]
         for one in variants:
             try:
                 mend = self._mend(one)
@@ -528,10 +531,14 @@ class Mender:
                 self.named[_plain(one["name"])] = mend
             except Refused as no:
                 wrong.append(f"{one['name']}: {no}")
-        self.variants_left -= len(folders) - 1
-        seen, used = side_by_side(self.meant, folders, self.leaders, self._fresh)
+        self.variants_left -= sum(m is not None for m in mends)
+        seen, used = side_by_side(self.meant, folders, self.leaders, self._fresh) if folders else ([], 0)
         self.work.fights += used
         rows = [_row(name, one) for name, one in zip(names, seen, strict=True)]
+        if mends[:1] == [None]:
+            self.before = list(self.leaders), rows[0]
+        else:
+            rows, mends, seen = [self.before[1], *rows], [None, *mends], [None, *seen]
         self.measured += [f"{row}\n   {_short(m)}" for row, m, one in zip(rows, mends, seen, strict=True) if m and not one.trouble]  # fmt: skip
         out = [
             COLUMNS,
