@@ -1,0 +1,23 @@
+{
+ "case": "b16",
+ "what": "rules.js, line 712, comparison: < became >",
+ "passed": false,
+ "note": "stopped: TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'",
+ "cost": 0,
+ "fights": 0,
+ "proof": null,
+ "log": [
+  {
+   "kind": "tuner",
+   "what": "feet: 1e9 ->  STEP : 0, no = p: tricks 1.00 to 0.15, honest players 0.970 to 1.493 off, 572 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "shield: .34 -> shield: 0 },: tricks 1.00 to 0.85, honest players 0.970 to 0.984 off, 822 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "shade.harder: 1.4 -> er: [1, 2.8, 1.5, 1: tricks 1.00 to 1.00, honest players 0.970 to 0.970 off, 1144 fights"
+  }
+ ]
+}

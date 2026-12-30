@@ -1,0 +1,31 @@
+{
+ "case": "b15",
+ "what": "fight.js, line 274, condition: (off >= blow.half && d > .05) became (true)",
+ "passed": false,
+ "note": "stopped: TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'",
+ "cost": 0,
+ "fights": 0,
+ "proof": null,
+ "log": [
+  {
+   "kind": "tuner",
+   "what": "feet: 1e9 ->  STEP : 0, no = p: tricks 1.00 to 0.20, honest players 1.411 to 1.760 off, 500 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "damage: 1 -> amage : 0) * (rai: tricks 1.00 to 1.00, honest players 1.411 to 1.434 off, 822 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 11 -> | !(d < 0 && hero: tricks 1.00 to 0.40, honest players 1.411 to 1.911 off, 1000 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "amount: 1 -> ath.min(0, Math.h: tricks 1.00 to 0.20, honest players 1.411 to 1.857 off, 1250 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "want: 1e-9 -> .late < 0 || h.wa: tricks 1.00 to 0.85, honest players 1.411 to 1.502 off, 1500 fights"
+  }
+ ]
+}

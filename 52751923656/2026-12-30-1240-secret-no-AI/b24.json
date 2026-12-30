@@ -1,0 +1,15 @@
+{
+ "case": "b24",
+ "what": "rules.js, line 276, condition: (was === 'dead' || crew.empty(n) || vein.night()) became (true)",
+ "passed": false,
+ "note": "stopped: TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'",
+ "cost": 0,
+ "fights": 0,
+ "proof": null,
+ "log": [
+  {
+   "kind": "tuner",
+   "what": "w.kills: 0 ->  kills: (-30), danger: tricks 1.00 to 0.00, honest players 0.761 to 1.757 off, 2300 fights"
+  }
+ ]
+}

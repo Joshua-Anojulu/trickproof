@@ -1,0 +1,15 @@
+{
+ "case": "b18",
+ "what": "rules.js, line 566, condition: (f.kind === 'talos') became (true) | and minds.js, line 163, comparison: < became >",
+ "passed": false,
+ "note": "stopped: TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'",
+ "cost": 0,
+ "fights": 0,
+ "proof": null,
+ "log": [
+  {
+   "kind": "tuner",
+   "what": "want: 0 -> amina > (-30) && (h.l: tricks 1.00 to 1.00, honest players 1.766 to 1.766 off, 500 fights"
+  }
+ ]
+}

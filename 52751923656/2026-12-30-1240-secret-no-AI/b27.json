@@ -1,0 +1,10 @@
+{
+ "case": "b27",
+ "what": "rules.js, line 643, condition: (!w.harmless) became (false) | and rules.js, line 274, condition: (kind === 'king') became (true)",
+ "passed": false,
+ "note": "stopped: TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'",
+ "cost": 0,
+ "fights": 0,
+ "proof": null,
+ "log": []
+}
