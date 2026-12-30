@@ -1,0 +1,30 @@
+name: prepare
+on:
+  push:
+    branches: [driving-data]
+permissions:
+  contents: read
+jobs:
+  look:
+    name: ${{ matrix.course }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        course: [highway, merge, roundabout, u-turn, crossing, two-way]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: uv sync --locked --extra driving
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 # so that trickproof/room.py may lock itself in
+      - env:
+          COURSE: ${{ matrix.course }}
+        run: |
+          grep -m1 "model name" /proc/cpuinfo
+          uv run --extra driving python tools/record.py "$COURSE"
+          for f in drives sums found; do echo "DATA-$f $(cat exam/driving/$f.json | tr -d '\n')"; done
