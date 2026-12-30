@@ -37,6 +37,7 @@ def few_fights(monkeypatch):
     monkeypatch.setattr(agent, "TRY", Effort(search=0, first=1, second=1, close=2, best=(3, 1)))
     monkeypatch.setattr(agent, "toughest", lambda: few)
     monkeypatch.setattr(agent, "LEADERS", 2)
+    monkeypatch.setattr(agent, "HABITS", (1, 1))
     monkeypatch.setattr(agent, "search", lambda rules, **how: ([], 0))
     monkeypatch.setattr(agent.kept, "answers", lambda rules, tries: {"brute bash": {"back": 65.0, "side": 40.0}})
     monkeypatch.setattr(agent, "map_of", lambda rules: "rules.js: 368 spend")

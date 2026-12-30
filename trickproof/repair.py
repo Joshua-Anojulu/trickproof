@@ -24,9 +24,7 @@ class Outcome:
     fights: int = 0
     tries: int = 0
     note: str = ""
-    restored: str = (
-        ""  # an exam knows the right rules: the mend gives them back, "letter for letter" or "fight for fight"
-    )
+    restored: str = ""  # an exam knows the right rules: "letter for letter" or "fight for fight", if they are back
 
     @property
     def passed(self) -> bool:
@@ -71,7 +69,7 @@ def repair(
     *,
     meant: Path | None = None,
     last: Mend | None = None,
-    rounds: int = ROUNDS,
+    rounds: int = 0,
     effort: Effort = SCREEN,
     confirm: Effort = SCREEN,
     salt: int = 1,
@@ -81,6 +79,7 @@ def repair(
     """`tricks`: loops that win everything under these rules. The proof of each round is done with new fights, and so is the last one.
     `last`: a mend from an earlier run to go on from."""
     out, tricks, told = Outcome(mender.name), [list(t) for t in tricks], ""
+    rounds = rounds or getattr(mender, "rounds", ROUNDS)
 
     def held(mend: Mend, number: int, how: Effort) -> bool:
         out.proof = prove(rules, apply(mend, rules), tricks, meant=meant, effort=how, salt=100 * salt + number)
@@ -123,12 +122,20 @@ def repair(
         one |= {"holds": ok, "words": words(out.proof)}
         say(f"round {n}: {'the proof holds' if ok else 'the proof says no'}")
         if ok:
+            first = out.proof
             if len(out.mend.edits) > 1:
                 parts = iter(range(6, 10))
                 small = smaller(out.mend, lambda m, p=parts, n=n: held(m, 10 * n + next(p), QUICK))
                 if small.edits != out.mend.edits:
-                    say(f"{len(small.edits)} of its {len(out.mend.edits)} edits are enough")
-                    one["smaller"], out.mend = small.plain(), small
+                    enough = f"{len(small.edits)} of its {len(out.mend.edits)} edits are enough"
+                    say(enough)
+                    why, paid = mender.explain(small) if hasattr(mender, "explain") else ("", 0.0)
+                    small = Mend(small.edits, why or f"{small.why} ({enough}, and the others were left out.)")
+                    out.cost += paid
+                    one["smaller"], out.mend, first = small.plain(), small, None
+            if first and first.clear and confirm == effort:
+                out.proof = first
+                return out
             # It may have held by luck, and this mend was chosen because it held. So once more, with fights nobody has seen.
             ok = held(out.mend, 10 * n + 5, confirm)
             say(f"once more: {'it holds' if ok else 'it does not hold'}")

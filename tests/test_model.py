@@ -37,7 +37,10 @@ def test_every_kind_of_token_has_its_price():
     assert cost("claude-sonnet-5-6", 1_000_000, 0, 0, 0) == 2
     assert cost("claude-sonnet-5-6", 0, 1_000_000, 0, 0) == 2.5
     assert cost("claude-sonnet-5-6", 0, 0, 1_000_000, 0) == pytest.approx(0.1)
-    assert cost("claude-haiku-5-5", 0, 0, 1_000_000, 1_000_000) == pytest.approx(0.51)
+    assert cost("claude-haiku-5-5", 0, 0, 100_000, 1_000_000) == pytest.approx(0.501)
+    assert cost("claude-haiku-5-5", 0, 0, 200_000, 1_000_000) == pytest.approx(
+        2.51
+    )  # a long talk costs five times as much
 
 
 def test_the_answer_is_read_and_paid():

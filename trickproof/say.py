@@ -60,6 +60,35 @@ def tell(story: list[dict], most: int = 70) -> str:
     return "\n".join(lines) + (f"\n… and {len(story) - most} more" if len(story) > most else "")
 
 
+def say_contrast(tricks: list[list[dict]], honest: dict[str, list[dict]]) -> str:
+    """What the one side does all the time and the other hardly ever, by the minute."""
+
+    def rates(rows: list[dict]) -> dict[str, float]:
+        minutes = sum(r["seconds"] for r in rows) / 60
+        return {k: sum(r["habits"].get(k, 0) for r in rows) / minutes for r in rows for k in r["habits"]}
+
+    ours, theirs = [rates(rows) for rows in tricks], {name: rates(rows) for name, rows in honest.items()}
+    more, less = [], []
+    for key in {k for r in (*ours, *theirs.values()) for k in r}:
+        a, b = [r.get(key, 0) for r in ours], {name: r.get(key, 0) for name, r in theirs.items()}
+        top, mean_a, mean_b = max(b, key=b.get), sum(a) / len(a), sum(b.values()) / len(b)
+        unit = " seconds" if key.startswith("time: ") else ""
+        what = key.removeprefix("time: ")
+        if mean_a >= 1 and (much := (mean_a + 0.3) / (b[top] + 0.3)) >= 1.4:
+            line = f"- {mean_a:.1f}{unit} (at least {min(a):.1f}) against {mean_b:.1f} (the {top} {b[top]:.1f}): {what}"
+            more.append((-much, line))
+        elif mean_b >= 1 and (much := (mean_b + 0.3) / (max(a) + 0.3)) >= 3:
+            less.append((-much, f"- {mean_a:.1f}{unit} against {mean_b:.1f}: {what}"))
+    return "\n".join(
+        [
+            "What the tricks do more often than any honest player, by the minute at the hard places. First the tricks on average (and the one that does it least), then honest players (and the one who does it most):",
+            *[line for _, line in sorted(more)[:14]],
+            "And what honest players do and the tricks hardly ever:",
+            *[line for _, line in sorted(less)[:7]],
+        ]
+    )
+
+
 def say_books(who: str, place: str, rows: list[dict]) -> str:
     minutes = sum(r["seconds"] for r in rows) / 60
     total = {key: sum(r["books"][key] for r in rows) for key in rows[0]["books"]}

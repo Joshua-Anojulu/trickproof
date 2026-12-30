@@ -5,6 +5,7 @@ python -m trickproof prove mend.json                        hold a mend of the r
 python -m trickproof mend --with tuner                      find, mend, prove: the whole loop on the real game
 python -m trickproof exam training --with claude-sonnet-5-6 --most 1.00
 python -m trickproof judge runs/11-exam-…                   the last word on the mends of a run, without a model
+python -m trickproof report runs/14-…/real.json              a page that shows the trick before and after the mend
 python -m trickproof sum                                    what came out of all exams so far
 """
 
@@ -15,12 +16,12 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 
-from . import cases, exam
-from .agent import Mender
+from . import cases, exam, report
+from .agent import Mender, Relay
 from .holes import different
 from .lab import WORLD
 from .mend import Mend, apply
-from .model import PRICES, Claude, Purse
+from .model import PRICES, RELAY, Claude, Purse
 from .proof import JUDGE, MOST_WINS, finals, prove, toughest, words
 from .say import say_trick
 from .search import search
@@ -33,6 +34,13 @@ def maker(args) -> Callable:
         return Tuner
     if args.most is None:
         raise SystemExit("A run with a model needs --most, the most dollars it may spend on one game.")
+    if args.mender == "relay":
+
+        def relay() -> Relay:
+            purse = Purse(args.most)  # one for all of them
+            return Relay([Mender(Claude(name, purse, effort=args.effort)) for name in RELAY])
+
+        return relay
     return lambda: Mender(Claude(args.mender, Purse(args.most), effort=args.effort))
 
 
@@ -70,12 +78,15 @@ def main() -> None:
         else:
             one.add_argument("--after", type=Path, help="go on from the mend of an earlier run")
             one.add_argument("--tricks", type=Path, help="tricks that are known already, as in exam/real.json")
-        one.add_argument("--with", dest="mender", choices=("tuner", *PRICES), default="tuner")
+        one.add_argument("--with", dest="mender", choices=("tuner", "relay", *PRICES), default="tuner")
         one.add_argument("--effort", choices=("low", "medium", "high", "xhigh", "max"))
         one.add_argument("--most", type=float, help="dollars, for each game")
     one = what.add_parser("judge")
     one.add_argument("run", type=Path)
     one.add_argument("--only", nargs="*")
+    one = what.add_parser("report")
+    one.add_argument("game", type=Path, help="the result of one game")
+    one.add_argument("--out", type=Path, help="where the page goes, if not beside it")
     what.add_parser("sum")
     args = ask.parse_args()
 
@@ -107,6 +118,11 @@ def main() -> None:
             print(f"\nOnce more, longer and on other fights:\n{words(out.proof)}")
     elif args.what == "judge":
         exam.judge(args.run, only=args.only)
+    elif args.what == "report":
+        run = json.loads(args.game.read_text())
+        case = None if run["case"] == "real" else cases.named(run["case"])
+        rules, tricks = (case.rules, case.tricks) if case else (WORLD, run["tricks"])
+        print(report.write(run, rules, tricks, args.out or args.game.with_suffix(".html")))
     elif args.what == "exam":
         part, parts = map(int, args.part.split("/"))
         names = args.only or [c.name for c in cases.load(args.which)]

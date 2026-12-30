@@ -10,8 +10,8 @@ on:
       mender:
         description: Who mends
         type: choice
-        options: [claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6, claude-fable-5-2, tuner]
-        default: claude-haiku-5-5
+        options: [relay, claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6, claude-fable-5-2, tuner]
+        default: relay
       effort:
         description: How long it thinks (low, medium, high, xhigh, max; empty for the model's own habit)
         default: ""

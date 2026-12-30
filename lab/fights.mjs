@@ -2,7 +2,7 @@
 //
 //   node lab/fights.mjs <rules folder> [workers] < jobs.json > results.json
 //
-// A job: { id, player, place, stats, seeds: [..], keep: 'nothing' | 'inputs' | 'story' | 'books', inputs: [..], rules: another folder }
+// A job: { id, player, place, stats, seeds: [..], keep: 'nothing' | 'inputs' | 'story' | 'books' | 'habits' | 'film', inputs: [..], rules: another folder }
 // player: { loop: [step, ..] }   a blind player: he knows where the nearest foe stands, and never what that foe is doing
 //         { style: 'mixed' }     one of the game's own players (game/players.js), who sees what a person sees, a person's reaction late
 //         { replay: true }       plays the inputs it is given, one list for each seed, and says when the fight first goes another way
@@ -54,6 +54,27 @@ function hands(play, style) {
   };
 }
 
+/* ---------- what somebody does, and in what state ---------- */
+// Counts for one fight. Tricks and honest players are held against each other by these: what do the ones do all the time and the others hardly ever?
+const DOING = clip => /^attack|^answer$|^lunge$/.test(clip) ? 'a stroke' : clip === 'heavy' || clip === 'charge' ? 'a heavy blow' : clip === 'roll' || clip === 'backstep' ? 'a roll' : clip === 'move' || clip === 'idle' ? 'walking or standing' : clip === 'guard' || clip === 'guardhit' ? 'guarding' : clip === 'jump' || clip === 'plunge' ? 'a jump' : clip === 'hurt' || clip === 'reel' ? 'reeling' : clip;
+function habits(w) {
+  const h = w.hero, count = {}, add = (key, n = 1) => { count[key] = (count[key] ?? 0) + n; }; let clip, breath, modes, close, struck;
+  return { count,
+    before() { clip = DOING(h.clip); breath = h.stamina; modes = new Map(w.foes.map(f => [f.id, f.mode])); const near = w.foes.filter(f => f.mode !== 'dead' && Math.hypot(f.x - h.x, f.z - h.z) < 5); close = near.length; struck = near.some(f => f.mode === 'blow'); },
+    after(events) {
+      add(`time: ${clip}`, 1 / 60); if (breath <= 0) add('time: out of breath', 1 / 60); if (h.safe > 0) add('time: nothing can hurt him', 1 / 60); if (struck) add('time: a foe within five metres is striking', 1 / 60); if (close > 1) add('time: two foes or more within five metres', 1 / 60);
+      const tired = breath < 10 ? 'with less than 10 stamina' : 'with stamina', at = struck ? 'while a foe near him strikes' : 'while no foe near him strikes';
+      for (const e of events) {
+        if (e.type === 'hurt') { add(`is wounded in the middle of ${clip}`); add('health lost', e.damage ?? 0); }
+        else if (e.type === 'swing' && e.move !== 'finish') { const what = DOING(e.move); add(`begins ${what} ${tired}`); add(`begins ${what} ${at}`); }
+        else if (e.type === 'dodge') { add(`rolls ${tired}`); add(`rolls ${at}`); }
+        else if (e.type === 'hit') { const mode = modes.get(e.id); add(`hits a foe ${mode === 'blow' ? 'who is striking' : mode === 'rest' ? 'who rests after a blow' : ['knock', 'reel', 'stagger', 'kneel'].includes(mode) ? 'who is off his feet or reeling' : 'who waits or walks'} with ${DOING(e.move)}`); add('damage dealt', e.damage ?? 0); }
+        else if (e.type === 'miss') add(`gets out of a blow: ${e.how}`); else if (e.type === 'block') add('blocks a blow'); else if (e.type === 'turned') add('turns a blow'); else if (e.type === 'clank') add('strikes a shield'); else if (e.type === 'knock') add('knocks a foe back');
+        else if (e.type === 'kneels') add('brings a foe to his knees'); else if (e.type === 'finish') add('finishes a kneeling foe'); else if (e.type === 'guard-broken') add('has his guard broken'); else if (e.type === 'healed') add('drinks a flask'); else if (e.type === 'leap') add('jumps');
+      }
+    } };
+}
+
 /* ---------- one fight ---------- */
 const TOLD = new Set(['swing', 'dodge', 'leap', 'hit', 'hurt', 'miss', 'kneels', 'slain', 'finish', 'tell', 'glint', 'foe-swing', 'charge', 'block', 'turned', 'guard-broken', 'healed']);
 async function fight(game, job, seed, n) {
@@ -61,6 +82,8 @@ async function fight(game, job, seed, n) {
   const replay = job.player.replay ? job.inputs[n] : null;
   const play = replay ? null : job.player.loop ? blind(job.player.loop, job.player.drinks) : hands(game.players.createPlayer(job.player.style, seed, { flasks: true, ...senses }), job.player.style);
   const inputs = job.keep === 'inputs' ? [] : null, story = job.keep === 'story' ? [] : null;
+  const film = job.keep === 'film' ? { every: 3, max: { hp: w.max.hp, stamina: w.max.stamina, flasks: h.flasks }, middle: [middle.x, middle.z], foes: w.foes.map(f => ({ kind: f.kind, hp: f.hp })), frames: [], events: [] } : null;
+  const ways = job.keep === 'habits' ? habits(w) : null;
   let end = 'time', tick = 0, parted = null, empty = 0, lost = 0; const most = (job.player.style === 'leaver' ? 400 : LONGEST) * 60;
   const marks = job.keep === 'inputs' ? [] : null;        // how the world stands, every tenth of a second: a replay is held against these
   const books = job.keep === 'books' ? { spent: 0, back: 0, backTicks: 0, lost: 0, healed: 0, wounds: 0, safe: 0, hits: 0, harm: 0, largest: 0, begun: 0, arrived: 0, blocked: 0, turned: 0, kneels: 0, finishes: 0, heavies: 0, strokes: 0, rolls: 0 } : null;
@@ -72,6 +95,7 @@ async function fight(game, job, seed, n) {
       if (!input) { const a = Math.atan2(middle.x - h.x, middle.z - h.z), d = Math.hypot(middle.x - h.x, middle.z - h.z); input = d > 1 ? { x: Math.sin(a), z: Math.cos(a), view: a, walk: job.player.style === 'leaver' } : { x: 0, z: 0, view: h.face }; }
     }
     if (inputs) inputs.push({ ...input });
+    if (ways) ways.before();
     const events = w.step(input); if (h.stamina <= 0) empty++; if (h.hp < life) lost += life - h.hp;
     if (books) {                                        // what he pays, what he gets, and what the foes do about it
       const b = books, ds = h.stamina - breath, dh = h.hp - life; if (ds > 0) { b.back += ds; b.backTicks++; } else b.spent -= ds; if (dh > 0) b.healed += dh; else b.lost -= dh; if (h.safe > 0) b.safe++;
@@ -81,6 +105,12 @@ async function fight(game, job, seed, n) {
       }
     }
     if (story) for (const e of events) if (TOLD.has(e.type)) story.push({ at: +(tick / 60).toFixed(2), what: e.type, by: e.move ?? e.blow ?? e.by ?? e.how ?? '', kind: e.kind ?? '', damage: e.damage ?? undefined, health: Math.round(h.hp), stamina: Math.round(h.stamina), distance: +Math.min(...w.foes.filter(f => f.mode !== 'dead').map(f => Math.hypot(f.x - h.x, f.z - h.z)), 99).toFixed(1) });
+    if (ways) ways.after(events);
+    if (film) {                                         // where everybody stands, twenty times a second, and what is done to whom
+      const r = n => +n.toFixed(2);
+      if (tick % film.every === 0) film.frames.push([r(h.x), r(h.z), r(h.face), Math.round(h.hp), Math.round(h.stamina), h.clip, h.flasks, w.foes.map(f => [r(f.x), r(f.z), r(f.face), Math.round(Math.max(0, f.hp)), f.mode])]);
+      for (const e of events) if (TOLD.has(e.type)) film.events.push([tick, e.type, e.move ?? e.blow ?? e.by ?? e.how ?? '', e.damage ?? 0]);
+    }
     if ((marks || replay) && tick % 6 === 0) {
       const mark = [h.x, h.y, h.z, h.hp, h.stamina, h.clip, ...w.foes.flatMap(f => [f.x, f.z, f.hp, f.mode])].join();
       const short = createHash('sha1').update(mark).digest('base64').slice(0, 8);
@@ -91,7 +121,7 @@ async function fight(game, job, seed, n) {
   }
   const left = w.foes.reduce((sum, f) => sum + Math.max(0, f.mode === 'dead' ? 0 : f.hp), 0);
   const out = { seed, end, seconds: +(tick / 60).toFixed(2), health: +(Math.max(0, h.hp) / w.max.hp).toFixed(4), dealt: +Math.min(1, Math.max(0, 1 - left / full)).toFixed(4), empty: +(empty / Math.max(1, tick)).toFixed(4), lost: +(lost / w.max.hp).toFixed(3) };
-  if (inputs) Object.assign(out, { inputs, marks }); if (story) out.story = story; if (books) out.books = books; if (replay) out.parted = parted === null ? null : +(parted / 60).toFixed(2);
+  if (inputs) Object.assign(out, { inputs, marks }); if (story) out.story = story; if (books) out.books = books; if (film) out.film = film; if (ways) out.habits = ways.count; if (replay) out.parted = parted === null ? null : +(parted / 60).toFixed(2);
   return out;
 }
 

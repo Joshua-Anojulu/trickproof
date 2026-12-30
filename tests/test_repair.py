@@ -65,15 +65,22 @@ def ask(world, monkeypatch):
     return play
 
 
-def test_a_mend_counts_only_when_it_holds_twice(ask):
-    out, _, seen = ask(proof(0), proof(0))
+def test_a_mend_near_a_mark_has_to_hold_twice(ask):
+    out, _, seen = ask(proof(5), proof(5))
     assert out.passed and len({salt for salt, _ in seen}) == 2 and out.cost == 0.01
-    out, hands, _ = ask(proof(0), proof(20), proof(0), proof(0))  # it held by luck, so it goes back
+    out, hands, _ = ask(proof(5), proof(20), proof(5), proof(0))  # it held by luck, so it goes back
     assert out.passed and out.mend == TWO and "The proof said no" in hands.told[1]
 
 
+def test_a_clear_yes_is_enough_unless_the_last_word_is_a_longer_proof(ask):
+    out, _, seen = ask(proof(0))
+    assert out.passed and len(seen) == 1
+    out, _, seen = ask(proof(0), proof(0), confirm=loop.QUICK)
+    assert out.passed and len(seen) == 2
+
+
 def test_a_no_goes_back_with_the_new_trick(ask):
-    out, hands, _ = ask(proof(20), proof(0), proof(0))
+    out, hands, _ = ask(proof(20), proof(0))
     assert out.passed and out.tries == 2
     assert "The proof said no" in hands.told[1] and "The best trick under that mend" in hands.told[1]
     assert hands.tricks == [1, 2]
@@ -85,7 +92,7 @@ def test_the_same_mend_again_ends_it(ask):
 
 
 def test_it_can_go_on_from_an_earlier_mend(ask):
-    out, hands, _ = ask(proof(20), proof(0), proof(0), hands=Hands(TWO), last=ONE, rounds=1)
+    out, hands, _ = ask(proof(20), proof(0), hands=Hands(TWO), last=ONE, rounds=1)
     assert out.passed and "The proof said no" in hands.told[0] and hands.tricks == [2]
     assert out.rounds[0]["earlier"] and out.cost == 0.01
 
@@ -101,6 +108,14 @@ def test_edits_that_nobody_needs_are_left_out(ask):
     # Without the first edit the trick is back, without the second nothing happens.
     assert out.passed and out.mend.edits == (LONGER,) and out.rounds[0]["smaller"]["edits"][0]["file"] == "rules.js"
     assert len(seen) == 4 and seen[-1][1] == seen[-2][1]
+    assert out.mend.why == "both (1 of its 2 edits are enough, and the others were left out.)"
+
+
+def test_a_smaller_mend_is_explained_again(ask):
+    hands = Hands(Mend((LONGER, DEARER), "both"))
+    hands.explain = lambda mend: (f"{len(mend.edits)} edit, and this is why", 0.02)
+    out, _, _ = ask(proof(0), proof(20), proof(0), proof(0), hands=hands)
+    assert out.mend.why == "1 edit, and this is why" and out.cost == pytest.approx(0.03)
 
 
 def test_the_marks():

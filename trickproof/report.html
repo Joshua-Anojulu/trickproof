@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trickproof report</title>
+<style>
+:root { --marble: #eceeea; --glaze: #182127; --vein: #c4cac3; --madder: #a3262c; --verdigris: #23776a; --quiet: #56625f; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--marble); color: var(--glaze); font: 18px/1.5 Optima, Candara, "Noto Sans", Ubuntu, sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 56px 28px 96px; }
+h1 { font-size: clamp(34px, 5.4vw, 62px); line-height: 1.06; font-weight: 700; letter-spacing: -.015em; margin: 0 0 18px; max-width: 17em; text-wrap: balance; }
+h2 { font-size: 27px; line-height: 1.2; margin: 76px 0 14px; }
+p { max-width: 38em; margin: 0 0 14px; }
+.quiet { color: var(--quiet); }
+.fights { display: grid; grid-template-columns: 1fr 1fr; margin-top: 34px; }
+figure { margin: 0; padding: 20px 20px 18px; }
+figure.before { background: #dfe3dc; }
+figure.after { background: var(--glaze); color: #e9ece7; }
+figcaption { display: flex; justify-content: space-between; align-items: baseline; font-size: 21px; margin-bottom: 8px; }
+canvas { width: 100%; aspect-ratio: 1; display: block; }
+.bars { display: grid; grid-template-columns: 4.6em 1fr 2.4em; gap: 5px 12px; align-items: center; font-size: 15px; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.bar { height: 7px; background: color-mix(in srgb, currentColor 16%, transparent); }
+.bar i { display: block; height: 100%; background: currentColor; }
+.bars b { font-weight: 400; text-align: right; }
+.hand { display: flex; gap: 16px; align-items: center; padding: 14px 0 0; }
+button { font: inherit; font-size: 17px; color: var(--marble); background: var(--glaze); border: 0; padding: 7px 20px; cursor: pointer; min-width: 6em; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--verdigris); outline-offset: 3px; }
+input[type=range] { flex: 1; accent-color: var(--glaze); height: 24px; }
+ol { padding-left: 1.3em; margin: 0 0 14px; max-width: 38em; }
+.slopes { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 22px; }
+.slopes svg { width: 100%; height: auto; overflow: visible; font: 15px Optima, Candara, "Noto Sans", Ubuntu, sans-serif; }
+.edit { margin: 18px 0; }
+.edit p { margin: 0 0 4px; }
+pre { margin: 0; padding: 9px 14px; font: 14px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; background: #dfe3dc; }
+pre + pre { border-top: 1px solid var(--marble); }
+pre.old mark { background: #e7b9b3; color: inherit; } pre.new mark { background: #a9d3c6; color: inherit; }
+table { border-collapse: collapse; width: 100%; } td { vertical-align: top; padding: 9px 18px 9px 0; border-top: 1px solid var(--vein); }
+td:first-child { width: 3.2em; font-weight: 700; } td.no { color: var(--madder); } td.yes { color: var(--verdigris); } td:last-child { color: var(--quiet); width: 52%; padding-right: 0; }
+@media (max-width: 760px) { main { padding: 34px 18px 64px; } .fights, .slopes { grid-template-columns: 1fr; } td:last-child { width: auto; } h2 { margin-top: 54px; } }
+</style>
+<main>
+<h1 id="head"></h1>
+<p id="lead"></p>
+<ol id="steps"></ol>
+<div class="fights">
+  <figure class="before"><figcaption><span>Before</span><span class="end"></span></figcaption><canvas></canvas><div class="bars"></div></figure>
+  <figure class="after"><figcaption><span>After</span><span class="end"></span></figcaption><canvas></canvas><div class="bars"></div></figure>
+</div>
+<div class="hand"><button id="play">Play</button><input id="time" type="range" min="0" value="0" aria-label="Time in the fight"></div>
+<p class="quiet" id="key" style="margin-top:12px"></p>
+<h2>What was wrong</h2>
+<p id="why"></p>
+<div id="edits"></div>
+<h2>Tricks fall, honest players stay</h2>
+<p id="chart"></p>
+<div class="slopes"><svg id="tricks" viewBox="0 0 500 360" role="img"></svg><svg id="honest" viewBox="0 0 500 360" role="img"></svg></div>
+<h2>What the proof asked</h2>
+<table id="proof"></table>
+<h2>What it took</h2>
+<p id="work"></p>
+</main>
+<script>
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id), pc = x => Math.round(100 * x) + '%', make = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+$('head').textContent = `A trick that never looks at a foe won ${pc(D.worst[0])} of its fights. Now it wins ${pc(D.worst[1])}.`;
+$('lead').textContent = 'Those are the fights at the place that stops it best. The whole trick is this loop of buttons, again and again:';
+for (const s of D.steps) $('steps').append(make('li', s));
+
+/* the two fights */
+const films = D.fight.films, figures = [...document.querySelectorAll('.fights figure')], longest = Math.max(...films.map(f => f.frames.length)), step = films[0].every / 60;
+const half = 9.5;                                        // metres from the middle of the picture to its edge
+for (const f of films) f.eye = f.frames.map((_, n) => {  // the eye follows him slowly
+  let x = 0, z = 0, of = 0; for (let t = Math.max(0, n - 30); t <= Math.min(f.frames.length - 1, n + 30); t++) { const r = f.frames[t], near = r[7].filter(o => o[4] !== 'dead' && Math.hypot(o[0] - r[0], o[1] - r[1]) < 12); const m = near.length ? .35 : 0; x += r[0] * (1 - m) + m * near.reduce((s, o) => s + o[0], 0) / (near.length || 1); z += r[1] * (1 - m) + m * near.reduce((s, o) => s + o[1], 0) / (near.length || 1); of++; } return [x / of, z / of];
+});
+$('time').max = longest - 1;
+$('key').textContent = `The same fight twice, seen from above, with the same luck: at the ${D.fight.place}, where he won ${D.fight.won[0]} of ${D.fight.of} before and wins ${D.fight.won[1]} now. The solid figure is the hero, and the line behind him is his way. A ring shows how much health is left.`;
+films.forEach((f, i) => {
+  figures[i].querySelector('.end').textContent = f.end === 'won' ? `won in ${Math.round(f.seconds)} seconds` : f.end === 'fell' ? `dead after ${Math.round(f.seconds)} seconds` : 'not decided';
+  const bars = figures[i].querySelector('.bars');
+  for (const name of ['Health', 'Breath']) { const bar = make('div', null, 'bar'); bar.append(make('i')); bars.append(make('span', name), bar, make('b', '')); }
+});
+function disc(c, x, y, r, face, share, solid, ink, ground, shield) {
+  c.lineWidth = Math.max(1.5, r * .16); c.strokeStyle = ink; c.fillStyle = solid ? ink : ground;
+  c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); if (!solid) { c.globalAlpha = .35; c.stroke(); c.globalAlpha = 1; }
+  c.beginPath(); c.arc(x, y, solid ? r * 1.38 : r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * share); c.stroke();
+  c.lineWidth *= shield ? 2.6 : 1.2; c.beginPath(); if (shield) c.arc(x, y, r * 1.32, Math.PI / 2 - face - .75, Math.PI / 2 - face + .75); else { c.moveTo(x + Math.sin(face) * r * .2, y + Math.cos(face) * r * .2); c.lineTo(x + Math.sin(face) * r * (solid ? 2.3 : 1.7), y + Math.cos(face) * r * (solid ? 2.3 : 1.7)); } c.stroke();
+}
+function draw(at) {
+  films.forEach((f, i) => {
+    const canvas = figures[i].querySelector('canvas'), size = canvas.clientWidth, dense = devicePixelRatio || 1, c = canvas.getContext('2d');
+    if (canvas.width !== Math.round(size * dense)) canvas.width = canvas.height = Math.round(size * dense);
+    c.setTransform(dense, 0, 0, dense, 0, 0); c.clearRect(0, 0, size, size);
+    const n = Math.min(at, f.frames.length - 1), now = f.frames[n], k = size / 2 / half, [ex, ez] = f.eye[n], X = x => size / 2 + (x - ex) * k, Y = z => size / 2 + (z - ez) * k;
+    const ink = i ? '#e9ece7' : '#182127', ground = i ? '#182127' : '#dfe3dc', floor = i ? '#212c33' : '#d3d8d0';
+    c.save(); c.beginPath(); c.arc(size / 2, size / 2, size / 2 - 2, 0, 7); c.clip(); c.fillStyle = floor; c.fillRect(0, 0, size, size);
+    c.strokeStyle = ink; c.globalAlpha = .09; c.lineWidth = 1.5;   // flagstones, two metres wide, so that one sees him move
+    for (let g = Math.floor((ex - half) / 2) * 2; g < ex + half; g += 2) for (let q = Math.floor((ez - half) / 2) * 2; q < ez + half; q += 2) { const o = Math.round(q / 2) % 2 ? 1 : 0; c.beginPath(); c.moveTo(X(g + o), Y(q)); c.lineTo(X(g + o), Y(q + 2)); c.moveTo(X(g + o), Y(q)); c.lineTo(X(g + o + 2), Y(q)); c.stroke(); }
+    c.globalAlpha = 1;
+    c.strokeStyle = ink; c.lineWidth = 2; c.lineJoin = 'round';
+    for (let t = Math.max(1, n - 90); t <= n; t++) { c.globalAlpha = .55 * (1 - (n - t) / 90); c.beginPath(); c.moveTo(X(f.frames[t - 1][0]), Y(f.frames[t - 1][1])); c.lineTo(X(f.frames[t][0]), Y(f.frames[t][1])); c.stroke(); }
+    c.globalAlpha = 1;
+    now[7].forEach((o, j) => {
+      const x = X(o[0]), y = Y(o[1]), kind = f.foes[j].kind, r = (kind === 'king' ? .75 : kind === 'brute' ? .58 : .42) * k;
+      if (o[4] === 'dead') { c.globalAlpha = .4; c.lineWidth = 2; c.strokeStyle = ink; c.beginPath(); c.moveTo(x - r * .6, y - r * .6); c.lineTo(x + r * .6, y + r * .6); c.moveTo(x + r * .6, y - r * .6); c.lineTo(x - r * .6, y + r * .6); c.stroke(); c.globalAlpha = 1; return; }
+      disc(c, x, y, r, o[2], o[3] / f.foes[j].hp, false, ink, floor, kind === 'brute' || kind === 'king');
+    });
+    const tick = n * f.every, hurt = f.events.some(e => e[1] === 'hurt' && e[0] <= tick && tick - e[0] < 24), blow = f.events.findLast(e => e[1] === 'swing' && e[0] <= tick && tick - e[0] < 14);
+    if (blow) { c.strokeStyle = ink; c.globalAlpha = .6; c.lineWidth = .16 * k; c.beginPath(); c.arc(X(now[0]), Y(now[1]), 1.9 * k, Math.PI / 2 - now[2] - .9, Math.PI / 2 - now[2] + .9); c.stroke(); c.globalAlpha = 1; }
+    disc(c, X(now[0]), Y(now[1]), .5 * k, now[2], Math.max(0, now[3]) / f.max.hp, true, hurt ? '#c8363d' : ink, ground, false); c.restore();
+    const [health, breath] = figures[i].querySelectorAll('.bar i'), [a, b] = figures[i].querySelectorAll('.bars b');
+    health.style.width = pc(Math.max(0, now[3]) / f.max.hp); breath.style.width = pc(Math.max(0, now[4]) / f.max.stamina); a.textContent = Math.max(0, now[3]); b.textContent = now[4];
+  });
+}
+let at = 0, going = false, last = 0;
+function play(on) { going = on; $('play').textContent = on ? 'Pause' : at >= longest - 1 ? 'Again' : 'Play'; if (on) { if (at >= longest - 1) at = 0; last = performance.now(); requestAnimationFrame(tick); } }
+function tick(t) { if (!going) return; at += Math.max(0, t - last) / 1000 / step; last = t; if (at >= longest - 1) { at = longest - 1; play(false); } $('time').value = Math.floor(at); draw(Math.floor(at)); requestAnimationFrame(tick); }
+$('play').onclick = () => play(!going); $('time').oninput = e => { play(false); at = +e.target.value; draw(at); }; addEventListener('resize', () => draw(Math.floor(at)));
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches; at = still ? Math.floor(longest / 3) : 0; $('time').value = at; draw(at); if (!still) play(true);
+
+/* the mend */
+$('why').textContent = D.why;
+for (const e of D.edits) {
+  let a = 0, b = 0; while (a < Math.min(e.find.length, e.replace.length) && e.find[a] === e.replace[a]) a++; while (b < Math.min(e.find.length, e.replace.length) - a && e.find.at(-1 - b) === e.replace.at(-1 - b)) b++;
+  const box = make('div', null, 'edit'); box.append(make('p', e.file, 'quiet'));
+  for (const [text, cls] of [[e.find, 'old'], [e.replace, 'new']]) { const pre = make('pre', null, cls), head = text.slice(0, a), tail = text.slice(text.length - b); pre.append(head.length > 160 ? '…' + head.slice(-160) : head, make('mark', text.slice(a, text.length - b)), b ? (tail.length > 160 ? tail.slice(0, 160) + '…' : tail) : ''); if (!text) pre.append(make('span', 'nothing', 'quiet')); box.append(pre); }
+  $('edits').append(box);
+}
+
+/* the slopes */
+const NS = 'http://www.w3.org/2000/svg', put = (svg, tag, more, text) => { const e = document.createElementNS(NS, tag); for (const k in more) e.setAttribute(k, more[k]); if (text != null) e.textContent = text; svg.append(e); return e; };
+function slopes(svg, title, rows, colour, names) {
+  const L = 52, R = names ? 380 : 462, T = 44, B = 330, y = v => B - v * (B - T);
+  svg.setAttribute('aria-label', title); put(svg, 'text', { x: 0, y: 16, 'font-size': 18, 'font-weight': 700, fill: 'currentColor' }, title);
+  for (const v of [0, .5, 1]) { put(svg, 'line', { x1: L, x2: R, y1: y(v), y2: y(v), stroke: '#c4cac3' }); put(svg, 'text', { x: L - 10, y: y(v) + 5, 'text-anchor': 'end', fill: '#56625f' }, pc(v)); }
+  if (!names) { put(svg, 'line', { x1: L, x2: R, y1: y(.35), y2: y(.35), stroke: '#182127', 'stroke-dasharray': '2 5' }); put(svg, 'text', { x: L + 8, y: y(.35) - 7, fill: '#182127' }, '35%, the most a trick may win'); }
+  put(svg, 'text', { x: L, y: B + 24, fill: '#56625f' }, 'before'); put(svg, 'text', { x: R, y: B + 24, 'text-anchor': 'end', fill: '#56625f' }, 'after');
+  const spots = names ? rows.map((r, i) => [r[1], i]).sort((a, b) => b[0] - a[0]) : []; let low = -Infinity; const label = {}; for (const [v, i] of spots) { label[i] = Math.max(y(v), low + 17); low = label[i]; }
+  rows.forEach((r, i) => { const line = put(svg, 'line', { x1: L, x2: R, y1: y(r[0]), y2: y(r[1]), stroke: colour, 'stroke-width': names ? 2.5 : 1.6, opacity: names ? 1 : .5 }); put(line, 'title', {}, `${names ? names[i] + ': ' : ''}${pc(r[0])} before, ${pc(r[1])} after`); if (names) put(svg, 'text', { x: R + 10, y: label[i] + 5, fill: colour }, `${names[i]} ${pc(r[1])}`); });
+}
+$('chart').textContent = `Left: the ${D.tricks.length} strongest tricks from all versions of the rules, each at the place that stops it best. Right: the game's own players who look at a foe and answer him, over all eleven places${D.honest.length ? '' : ' (not measured in this run)'}.`;
+slopes($('tricks'), 'Tricks', D.tricks, '#a3262c'); if (D.honest.length) slopes($('honest'), 'Honest players', D.honest.map(h => [h[1], h[2]]), '#23776a', D.honest.map(h => h[0])); else $('honest').remove();
+
+/* the proof, and what it took */
+for (const [question, ok, why] of D.words) { const row = make('tr'); row.append(make('td', ok ? 'Yes' : 'No', ok ? 'yes' : 'no'), make('td', question), make('td', why)); $('proof').append(row); }
+if (!D.words.length) $('proof').replaceWith(make('p', D.restored ? `Nothing. The mend gives back the rules as they were before somebody broke them, ${D.restored}.` : 'There was no proof in this run.'));
+const c = D.work.calls, many = (n, one, more) => n ? [`${n} ${n === 1 ? one : more}`] : [], did = [...many((c.read || 0) + (c.find || 0), 'look at the code', 'looks at the code'), ...many(c.watch, 'fight watched', 'fights watched'), ...many(c.books, 'set of books', 'sets of books'), ...many(D.work.variants, 'variant compared', 'variants compared'), ...many(c.try_mend, 'mend tried', 'mends tried')];
+$('work').textContent = `${D.mender} needed ${D.work.turns} turns: ${did.join(', ')}. That cost ${D.cost < 1 ? (100 * D.cost).toFixed(1) + ' cents' : '$' + D.cost.toFixed(2)} and took ${D.minutes} minutes, most of them for ${D.fights.toLocaleString('en')} fights and the proof.`;
+</script>
+</html>

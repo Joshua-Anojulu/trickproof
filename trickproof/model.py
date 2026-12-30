@@ -17,6 +17,10 @@ PRICES = {
     "claude-opus-5-6": (4.00, 20.00, 0.05),
     "claude-fable-5-2": (8.00, 40.00, 0.025),
 }
+RELAY = ("claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6")  # who begins, and who takes over
+LONG = {
+    "claude-haiku-5-5": (100_000, 5)
+}  # with more tokens than that in front of it, an answer costs five times as much
 WRITING = 1.25  # a token put into the cache for five minutes
 FRESH = 240  # seconds: the cache keeps a talk for five minutes after it was last read
 MOST_WORDS = 16_000  # tokens in one answer at most, thinking included
@@ -59,7 +63,12 @@ class Model(Protocol):
 
 def cost(model: str, new: int, written: int, read: int, out: int) -> float:
     price_in, price_out, cached = PRICES[model]
-    return (price_in * (new + WRITING * written + cached * read) + price_out * out) / 1e6
+    limit, dearer = LONG.get(model, (0, 1))
+    return (
+        (dearer if new + written + read > limit else 1)
+        * (price_in * (new + WRITING * written + cached * read) + price_out * out)
+        / 1e6
+    )
 
 
 def _note_from_github() -> str:

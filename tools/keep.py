@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from trickproof import cases, kept
 from trickproof.lab import PLACES, WORLD, Job, style
 from trickproof.odds import HONEST, ONE_WAY
-from trickproof.proof import JUDGE, SCREEN, fresh
+from trickproof.proof import JUDGE, SCREEN, fresh, sample
 from trickproof.search import HARD
 
 
@@ -32,6 +32,8 @@ def main() -> None:
             )
         for tries in (16, SCREEN.answers, JUDGE.answers):
             kept.answers(rules, tries, there=there)
+        for n in (2, 6):
+            kept.fights(rules, sample(n), there=there)
         print(kept.print_of(rules), flush=True)
 
 

@@ -202,6 +202,18 @@ class Proof:
     def holds(self) -> bool:
         return self.closed and self.fair
 
+    @property
+    def clear(self) -> bool:
+        """It holds, and no answer is near its mark. Another proof of this size would say the same."""
+        _, low, high = self.change
+        return (
+            self.holds
+            and self.best.floor <= MOST_WINS - 0.15
+            and -0.8 * KEEP <= low <= high <= 0.8 * KEEP
+            and max(p.change for p in self.one_way) <= KEEP_EACH / 2
+            and min(p.change for p in self.players) >= -KEEP_EACH / 2
+        )
+
     def plain(self) -> dict:
         data = asdict(self)
         for p in data["one_way"] + data["players"]:
@@ -419,17 +431,21 @@ def prove(
     )
 
 
+def sample(n: int) -> list[Job]:
+    """Some fights of everybody, to see whether two sets of rules play the same."""
+    return [
+        *(Job(loop(t), place, fresh("trick", n, 90_000_001), stats=NEW) for t in toughest()[:14] for place in HARD),
+        *(Job(style(p), place, fresh("honest", n, 8)) for p in HONEST for place in PLACES),
+    ]
+
+
 def same_game(one: Path, two: Path, n: int = 2) -> str:
     """Are these the same rules? "letter for letter", "fight for fight" in some hundred fights, or "" if they aren't.
     An exam knows the right rules. A mend that gives them back needs no proof, because they were held against it once."""
     if all((one / "game" / f).read_bytes() == (two / "game" / f).read_bytes() for f in MAY_CHANGE):
         return "letter for letter"
-    jobs = [
-        *(Job(loop(t), place, fresh("trick", n, 90_000_001), stats=NEW) for t in toughest()[:14] for place in HARD),
-        *(Job(style(p), place, fresh("honest", n, 8)) for p in HONEST for place in PLACES),
-    ]
-    right = kept.fights(two, jobs)
-    mine = [[{k: r[k] for k in kept.KEYS} for r in rows] for rows in fights(one, jobs)]
+    right = kept.fights(two, sample(n))
+    mine = [[{k: r[k] for k in kept.KEYS} for r in rows] for rows in fights(one, sample(n))]
     return "fight for fight" if mine == right else ""
 
 
