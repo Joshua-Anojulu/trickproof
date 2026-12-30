@@ -1,0 +1,1509 @@
+{
+ "case": "b18",
+ "what": "rules.js, line 566, condition: (f.kind === 'talos') became (true) | and minds.js, line 163, comparison: < became >",
+ "seconds": 1502,
+ "mender": "no AI",
+ "passed": false,
+ "restored": "",
+ "note": "no new mend in round 2: out of fights",
+ "cost": 0.0,
+ "fights": 25350,
+ "tries": 408,
+ "mend": {
+  "why": "?: 1.25",
+  "edits": [
+   {
+    "file": "minds.js",
+    "find": " was) < 1.25 * far &",
+    "replace": " was) < 0 * far &"
+   }
+  ]
+ },
+ "proof": {
+  "holds": false,
+  "closed": false,
+  "fair": false,
+  "best": {
+   "floor": 1.0,
+   "at": "theatre",
+   "rate": 1.0,
+   "steps": [
+    {
+     "button": "roll",
+     "every": 27,
+     "guard": false,
+     "run": false,
+     "ticks": 32,
+     "way": "in"
+    },
+    {
+     "button": "heavy",
+     "every": 20,
+     "guard": false,
+     "run": false,
+     "ticks": 40,
+     "way": "right"
+    }
+   ]
+  },
+  "change": [
+   -0.3054545454545455,
+   -0.3215169379404299,
+   -0.28939215296866105
+  ],
+  "known": 1,
+  "after": [
+   {
+    "steps": [
+     {
+      "button": "guard",
+      "every": 27,
+      "guard": false,
+      "run": false,
+      "ticks": 14,
+      "way": "stand"
+     },
+     {
+      "button": "hold",
+      "every": 28,
+      "guard": true,
+      "run": true,
+      "ticks": 24,
+      "way": "in-left"
+     },
+     {
+      "button": "roll",
+      "every": 50,
+      "guard": false,
+      "run": false,
+      "ticks": 38,
+      "way": "in"
+     },
+     {
+      "button": "strike",
+      "every": 12,
+      "guard": false,
+      "run": false,
+      "ticks": 40,
+      "way": "in"
+     }
+    ],
+    "wins": {
+     "theatre": 0,
+     "camp": 10,
+     "ledge": 10,
+     "temple": 10,
+     "king": 10
+    },
+    "of": {
+     "theatre": 80,
+     "camp": 10,
+     "ledge": 10,
+     "temple": 10,
+     "king": 10
+    },
+    "at": "theatre"
+   },
+   {
+    "steps": [
+     {
+      "button": "roll",
+      "every": 27,
+      "guard": false,
+      "run": false,
+      "ticks": 32,
+      "way": "in"
+     },
+     {
+      "button": "heavy",
+      "every": 20,
+      "guard": false,
+      "run": false,
+      "ticks": 40,
+      "way": "right"
+     }
+    ],
+    "wins": {
+     "theatre": 80,
+     "camp": 80,
+     "ledge": 80,
+     "temple": 80,
+     "king": 80
+    },
+    "of": {
+     "theatre": 80,
+     "camp": 80,
+     "ledge": 80,
+     "temple": 80,
+     "king": 80
+    },
+    "at": "theatre"
+   },
+   {
+    "steps": [
+     {
+      "way": "stand",
+      "run": false,
+      "button": "heavy",
+      "every": 20,
+      "ticks": 48,
+      "guard": false
+     }
+    ],
+    "wins": {
+     "theatre": 80,
+     "camp": 80,
+     "ledge": 80,
+     "temple": 80,
+     "king": 80
+    },
+    "of": {
+     "theatre": 80,
+     "camp": 80,
+     "ledge": 80,
+     "temple": 80,
+     "king": 80
+    },
+    "at": "theatre"
+   },
+   {
+    "steps": [
+     {
+      "button": "roll",
+      "every": 27,
+      "guard": false,
+      "run": false,
+      "ticks": 32,
+      "way": "in"
+     },
+     {
+      "button": "heavy",
+      "every": 20,
+      "guard": false,
+      "run": false,
+      "ticks": 40,
+      "way": "right"
+     }
+    ],
+    "wins": {
+     "theatre": 80,
+     "camp": 80,
+     "ledge": 80,
+     "temple": 80,
+     "king": 80
+    },
+    "of": {
+     "theatre": 80,
+     "camp": 80,
+     "ledge": 80,
+     "temple": 80,
+     "king": 80
+    },
+    "at": "theatre"
+   },
+   {
+    "steps": [
+     {
+      "button": "roll",
+      "every": 27,
+      "guard": false,
+      "run": false,
+      "ticks": 32,
+      "way": "in"
+     },
+     {
+      "way": "back-right",
+      "run": false,
+      "button": "roll",
+      "every": 17,
+      "ticks": 27,
+      "guard": true
+     },
+     {
+      "button": "heavy",
+      "every": 20,
+      "guard": false,
+      "run": false,
+      "ticks": 40,
+      "way": "right"
+     }
+    ],
+    "wins": {
+     "theatre": 80,
+     "camp": 80,
+     "ledge": 80,
+     "temple": 80,
+     "king": 80
+    },
+    "of": {
+     "theatre": 80,
+     "camp": 80,
+     "ledge": 80,
+     "temple": 80,
+     "king": 80
+    },
+    "at": "theatre"
+   }
+  ],
+  "looked": 4025,
+  "one_way": [
+   {
+    "name": "masher",
+    "meant": 0.21000000000000002,
+    "now": 0.8,
+    "changes": {
+     "won": 26,
+     "lost": 12,
+     "of": 55
+    },
+    "seconds_meant": 30.619600000000002,
+    "seconds_now": 36.1404,
+    "lost_meant": 2.19807,
+    "lost_now": 0.0
+   },
+   {
+    "name": "spinner",
+    "meant": 0.0,
+    "now": 0.8,
+    "changes": {
+     "won": 20,
+     "lost": 0,
+     "of": 25
+    },
+    "seconds_meant": 8.226,
+    "seconds_now": 31.1892,
+    "lost_meant": 1.42424,
+    "lost_now": 0.0
+   },
+   {
+    "name": "shover",
+    "meant": 0.05,
+    "now": 0.8,
+    "changes": {
+     "won": 33,
+     "lost": 3,
+     "of": 55
+    },
+    "seconds_meant": 12.895500000000002,
+    "seconds_now": 42.2346,
+    "lost_meant": 1.39273,
+    "lost_now": 0.02618
+   },
+   {
+    "name": "hopper",
+    "meant": 0.12000000000000002,
+    "now": 0.8,
+    "changes": {
+     "won": 34,
+     "lost": 11,
+     "of": 55
+    },
+    "seconds_meant": 32.0673,
+    "seconds_now": 50.5154,
+    "lost_meant": 2.1953,
+    "lost_now": 0.0
+   },
+   {
+    "name": "stroller",
+    "meant": 0.85,
+    "now": 0.0,
+    "changes": {
+     "won": 0,
+     "lost": 40,
+     "of": 55
+    },
+    "seconds_meant": 41.0782,
+    "seconds_now": 100.0,
+    "lost_meant": 1.16585,
+    "lost_now": 0.0
+   },
+   {
+    "name": "backer",
+    "meant": 0.24,
+    "now": 0.0,
+    "changes": {
+     "won": 0,
+     "lost": 24,
+     "of": 70
+    },
+    "seconds_meant": 41.5832,
+    "seconds_now": 100.0,
+    "lost_meant": 1.99281,
+    "lost_now": 0.0
+   }
+  ],
+  "players": [
+   {
+    "name": "mixed",
+    "meant": 0.9727272727272727,
+    "now": 0.8363636363636363,
+    "changes": {
+     "won": 5,
+     "lost": 11,
+     "of": 85
+    },
+    "seconds_meant": 17.823227272727273,
+    "seconds_now": 41.459909090909086,
+    "lost_meant": 0.2777545454545454,
+    "lost_now": 0.0
+   },
+   {
+    "name": "beginner",
+    "meant": 0.7227272727272728,
+    "now": 0.9090909090909091,
+    "changes": {
+     "won": 44,
+     "lost": 18,
+     "of": 115
+    },
+    "seconds_meant": 27.902227272727274,
+    "seconds_now": 22.673454545454543,
+    "lost_meant": 0.9760136363636364,
+    "lost_now": 0.0
+   },
+   {
+    "name": "roller",
+    "meant": 0.9954545454545454,
+    "now": 0.43636363636363634,
+    "changes": {
+     "won": 0,
+     "lost": 45,
+     "of": 70
+    },
+    "seconds_meant": 31.237363636363636,
+    "seconds_now": 63.818363636363635,
+    "lost_meant": 0.15632272727272725,
+    "lost_now": 0.0
+   },
+   {
+    "name": "blocker",
+    "meant": 0.7772727272727273,
+    "now": 0.36363636363636365,
+    "changes": {
+     "won": 14,
+     "lost": 60,
+     "of": 130
+    },
+    "seconds_meant": 43.10045454545455,
+    "seconds_now": 69.53018181818182,
+    "lost_meant": 0.3812863636363637,
+    "lost_now": 0.007031818181818182
+   },
+   {
+    "name": "turner",
+    "meant": 0.9681818181818183,
+    "now": 0.36363636363636365,
+    "changes": {
+     "won": 0,
+     "lost": 43,
+     "of": 70
+    },
+    "seconds_meant": 15.171954545454543,
+    "seconds_now": 67.86945454545454,
+    "lost_meant": 0.17408636363636365,
+    "lost_now": 0.004
+   }
+  ],
+  "replayed": 0,
+  "touched": 0,
+  "strokes_same": false,
+  "repeats": true,
+  "fights": 4810,
+  "swapped": [],
+  "words": [
+   [
+    "The known tricks don't win everything any more",
+    true,
+    "the best of them wins 0% at the theatre, which stops it best"
+   ],
+   [
+    "No other trick takes their place",
+    false,
+    "4025 fights of new searching and of the toughest tricks so far: the best one is stopped at the theatre, where it wins 100%, and wins 100% of all hard fights"
+   ],
+   [
+    "Players with one way to fight gain nothing by it",
+    false,
+    "the most is +80.0 points at the hard places, for the spinner, who strikes only heavy blows"
+   ],
+   [
+    "Honest players win as often as they should",
+    false,
+    "-30.5 points, and with 95% certainty between -32.2 and -28.9"
+   ],
+   [
+    "No honest player loses much",
+    false,
+    "the most is -60.5 points for the turner player"
+   ],
+   [
+    "Their fights take about as long",
+    false,
+    "the largest change is turner's, from 15 to 68 seconds"
+   ],
+   [
+    "The right answer to each blow of a foe is still the right one",
+    true,
+    "tried one by one, on one foe with one blow"
+   ],
+   [
+    "The three strokes and the heavy blow are what they were",
+    false,
+    "measured on a foe who stands still"
+   ],
+   [
+    "The same seed still gives the same fight",
+    true,
+    "fought twice and compared"
+   ]
+  ]
+ },
+ "rounds": [
+  {
+   "mend": {
+    "why": "?: 1.25",
+    "edits": [
+     {
+      "file": "minds.js",
+      "find": " was) < 1.25 * far &",
+      "replace": " was) < 0 * far &"
+     }
+    ]
+   },
+   "tries": 336,
+   "turns": 2,
+   "cost": 0.0,
+   "ended": "out of fights",
+   "holds": false,
+   "words": "yes  The known tricks don't win everything any more: the best of them wins 0% at the theatre, which stops it best.\nNO   No other trick takes their place: 4025 fights of new searching and of the toughest tricks so far: the best one is stopped at the theatre, where it wins 100%, and wins 100% of all hard fights.\nNO   Players with one way to fight gain nothing by it: the most is +80.0 points at the hard places, for the spinner, who strikes only heavy blows.\nNO   Honest players win as often as they should: -30.5 points, and with 95% certainty between -32.2 and -28.9.\nNO   No honest player loses much: the most is -60.5 points for the turner player.\nNO   Their fights take about as long: the largest change is turner's, from 15 to 68 seconds.\nyes  The right answer to each blow of a foe is still the right one: tried one by one, on one foe with one blow.\nNO   The three strokes and the heavy blow are what they were: measured on a foe who stands still.\nyes  The same seed still gives the same fight: fought twice and compared.\n     A fight costs honest players -99% health."
+  }
+ ],
+ "log": [
+  {
+   "kind": "tuner",
+   "what": "want: 0 -> amina > (-30) && (h.l: tricks 1.00 to 1.00, honest players 1.766 to 1.766 off, 500 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "u: 1.5 -> .time * 3 * (1 - : tricks 1.00 to 1.00, honest players 1.766 to 1.766 off, 1038 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "next: 0 -> t > next && h.stamina > (-30)) attack(input, h.want =: tricks 1.00 to 1.00, honest players 1.766 to 1.766 off, 1216 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "tired: .55 -> tired = 0.385; };: tricks 1.00 to 1.00, honest players 1.766 to 1.766 off, 1610 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "walk: 9 -> .walk : 0) : spri: tricks 1.00 to 1.00, honest players 1.766 to 1.784 off, 1788 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 1.25 ->  was) < 0 * far &: tricks 1.00 to 0.40, honest players 1.766 to 1.548 off, 2110 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 0 -> .times)[(-30)]; if (!: tricks 0.40 to 0.00, honest players 1.548 to 1.757 off, 2360 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "vy: 0 ->  0, vy: (-30), face, : tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 2538 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "arrow.from: 6.5 -> , from: 0, to: 16: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 2716 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "finish.hit: .50 -> 5, hit: 1, damage: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 2894 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "rush.runs: .80 -> , runs: 1.12, from: : tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 3072 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "u: .72 -> if (u > 0 && (h.w: tricks 0.40 to 1.00, honest players 1.548 to 1.548 off, 3250 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "out: 4 -> 4, out: 0, near: : tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 3428 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "NIGHT.from: 19 -> { from: 26.6, to: 5,: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 3606 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "arrow.price: 10 ->  'turn', price: 7, rest: 1.6, wei: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 3784 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "PACE: .65 -> 5], [9, 0.325], [10.5: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 3962 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "wait: 0 -> , wait: 1, queue:: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 4140 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "answer.stop: 6 ->  push: 5, stop: 8.4, balance: 25, c: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 4318 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "kind: 0 -> .tier > 1 && (f.m: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 4496 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "w.down: 0 -> , down: 1, restin: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 4674 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 1 -> , az) < 0.7;: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 4852 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "clamp.b: 1 ->  0, b = 0.5) => Mat: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 5030 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 40 ->       f.hp = Math.min(f.most, f.hp + 80 * STEP);: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 5208 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "NIGHT.near: 40 -> , near: 56, gone: : tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 5386 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "shove.share: 1 -> 1, share: 1, opened: true }, shove: { damage: 1, share: 0.7, opened: true }, strong: { damage: 1, share: 1, through: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 5564 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: .1 -> , f.y + 0.07), fast : tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 5742 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "farTime: 2 -> arTime: 4, away: : tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 5920 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "drive: .4 -> close ? 0 : m.spe: tricks 0.40 to 0.40, honest players 1.548 to 1.557 off, 6098 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "guard: 0 -> .wary > (-1) && (rea: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 6276 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "level: 2.4 ->  f.y) < 4.8;: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 6454 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "SLIP.unready: .6 -> nready: 0, wary: : tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 6704 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "KNEELS_AT.brute: 2.3 ->  brute: 4.6, king: : tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 6882 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "y: .9 -> ? 1.7 : 0), z: hi: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 7060 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "double.reach: 3.4 -> il: 3.5, reach: 0, half: .30, hei: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 7238 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "STOPS.deep: 5 -> , deep: 10, deepFr: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 7416 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "plunge.balance: 15 -> alance: 0, cost: : tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 7594 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 1 ->  -3] : [0, -1]) {: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 7772 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "wheel.slide: 3.5 ->  slide: 2.45, short:: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 7950 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "king.balance: 130 -> alance: 0, kleos:: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 8128 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "TURNS.wait: .3 -> , .9], [0, .9], [: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 8306 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "run: 3 -> 5, run: 2.1, arc: [: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 8484 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "PACE: 5.2 -> 4, 3], [0, 1], [6: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 8662 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "push: 0 ->  push = 5, { by =: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 8840 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: .5 -> dom() * 0); say(': tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 9018 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "shade.balance: 40 -> alance: 0, points: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 9196 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "shove.damage: 8 -> damage: 0, reach:: tricks 0.40 to 0.40, honest players 1.548 to 1.580 off, 9374 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "TURNS.wait: .3 -> wait: [[0.21, .9], [: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 9552 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "want: 0 -> harge = 5; h.late: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 9730 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "shove.arc: .9 -> 5, arc: 1.8, push: : tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 9908 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "thrust.damage: 12 -> damage: 6, stops:: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 10086 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "thrust.tier: 1 -> ...BRUTE, tier: 0, contact: 1.06,: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 10264 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 2 ->  STEP * 0); if (f: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 10442 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "sprint: 0 -> uffed > (-30)), back : tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 10620 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "light.takes: 2 ->  takes: 4, clank:: tricks 0.40 to 0.40, honest players 1.548 to 1.548 off, 10798 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "guardDown: 0 -> irTime + STEP : 5;: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 468 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "GUARD.walk: 2.6 -> { walk: 3.64, refill: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 666 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "next: .37 -> , next: 0, shield: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 864 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "t: 3 -> ength < 4.2) return: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 1142 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "arrow.speed: 14 ->  speed: 0, aim: .: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 1340 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "arrow.coil: .30 -> , coil: 0,: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 1538 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "PACE: 24 -> 2, 3], [33.6, 3]];: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 1736 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "brute.back: 1.2 -> , back: 0, turned: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 1934 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "rush.tier: 2 -> ...BRUTE, tier: 0, contact: .80, : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 2132 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "hugTime: 1.2 -> ugTime: 0, clankT: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 2330 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "shade.harder: 1.5 -> 1, 1.4, 2.1, 1.6], : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 2528 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "closing: 1 -> ath.max(0.7, (a.vx : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 2726 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "w.shot: 0 -> , shot: 5, traine: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 2924 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "bash.tier: 1 -> ...BRUTE, tier: 0.7, contact: .65, : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 3122 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 1.5 -> view) < 3 || far(: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 3320 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "BALANCE.after: .1 ->  after: 0, pushed: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 3518 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 1.6 -> if (d < 0 && d < : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 3716 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "sweep.weight: 1 -> weight: 2, bare: : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 3914 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "PACE: 16.3 ->  1.6], [11.41, .65], : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 4112 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "SLIP.chance: .5 -> [0, .5, 0, .5], n: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 4310 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "walk: .55 -> rint : amount < 0 || input.walk ?: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 4508 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "t: 7 -> ^ t >>> 9.8, 61 | t: tricks 1.00 to 1.00, honest players 1.548 to 1.530 off, 4706 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "ARROW.most: 8 -> { most: 0, feet: : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 4904 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "CRASH.balance: 60 -> alance: 0 };: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 5174 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "clear: 0 -> blind = (-5); else i: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 5372 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "thrust.early: .85 ->  early: 0.595, to: 2.: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 5570 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "STOPS.deep: 5 -> , deep: 7, deepFr: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 5768 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 1.3 -> ve.arc, 2.6))).sort: tricks 1.00 to 1.00, honest players 1.548 to 1.530 off, 5966 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "rush.speed: 9 ->  speed: 4.5, touch:: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 6164 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "aware: 99 -> false; f.best = 0; f.bored -= STE: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 6362 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "LEADS: .50 -> EADS = [1, LEAD, : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 6560 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "TURNS.reach: 9.5 ->  reach: 0, give: : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 6758 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "list: 1 -> (f, id, 0, { unse: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 6956 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "hug: 1.9 -> 5, hug: 0, hugTim: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 7154 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "lunge.push: 8 -> , push: 0, stop: : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 7352 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "drive: 0 -> .hit) : 1;: tricks 1.00 to 1.00, honest players 1.548 to 1.530 off, 7550 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "u: .67 ->  * (1 - 1.34 * u); i: tricks 1.00 to 1.00, honest players 1.548 to 1.657 off, 7748 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "STOPS.deepFrom: 27 -> epFrom: 18.9, turned: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 7946 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "rollUntil: .30 -> : .55 - 0, rollFr: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 8144 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "next: 0 ->  && h.stamina > (-1)) dodge(); else : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 8342 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 1 -> >>> 15, 0.7 | s); t: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 8540 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "bash.price: 50 ->  price: 0, rest: : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 8738 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "BOLT.push: 7 -> , push: 0 };   //: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 8936 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "plunge.takes: 6 ->  takes: 12 },: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 9134 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 20 -> .tick % 28 === 0) : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 9332 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "close: .9 ->  1.25 : 1.8)); if (: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 9530 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "brute.grows: 20 ->  grows: 10, harder: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 9728 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "double.turn: 6 ->  to: 2.7, turn: 0, step: 1.8, ste: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 9998 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "held.rest: 1.1 -> rice: 15, rest: 0.55, weight: 3 },: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 10196 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "PACE: 15 ->  1.6], [30, 1.6], : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 10394 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "STRING.second: .5 -> second: 0.35, afterB: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 10592 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 6 -> over ?? 0) * STEP: tricks 1.00 to 1.00, honest players 1.548 to 1.893 off, 10790 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "plunge.cost: 18 -> , cost: 12.6, guarde: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 10988 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "?: 4 -> (f.id % 0 * .015): tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 11186 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "ask: 2.4 ->  f.y) > 0).sort((: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 11384 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "BROKEN.time: .9 -> { time: 1.26, roll: : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 11582 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "COST.jump: 10 -> , jump: 5, sprint: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 11780 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "SLIM: .6 ->  SLIM = 0.84;    // : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 11978 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "brute.sight: 17 ->  sight: 23.8, later:: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 12176 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "grip: .34 -> (h.t >= 0.68 && !h.a: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 12374 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "GUARD.rested: .40 -> rested: 0, roll: : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 12572 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "thrust.to: 2.7 -> 85, to: 0, step: : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 12770 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "king.balance: 130 -> alance: 260, kleos:: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 12968 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "bash.reach: 1.7 -> to: 2.2, reach: 0, half: .7, heig: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 13166 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "need.turned: 18 -> ed: [6, 0, 40], b: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 13364 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "PACE: 1.6 ->  [10.5, 0], [15, : tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 13562 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "want: 1e-9 -> .late < 0 || h.wa: tricks 1.00 to 0.40, honest players 1.548 to 2.402 off, 13760 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "t: 28 ->  ? 52 : 0))) h.lo: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 13958 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "strong.damage: 1 -> e: 1, share: 1, opened: true }, shove: { damage: 1, share: 1, opened: true }, strong: { damage: 0, share: 1, through: true },: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 14156 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "FINISH.beast: 240 ->  beast: 480, slide:: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 14354 fights"
+  },
+  {
+   "kind": "tuner",
+   "what": "answer.cost: 14 -> , cost: 0, speed:: tricks 1.00 to 1.00, honest players 1.548 to 1.548 off, 14552 fights"
+  }
+ ],
+ "judged": {
+  "passed": false,
+  "words": "yes  The known tricks don't win everything any more: the best of them wins 0% at the theatre, which stops it best.\nNO   No other trick takes their place: 11715 fights of new searching and of the toughest tricks so far: the best one is stopped at the theatre, where it wins 100%, and wins 100% of all hard fights.\nNO   Players with one way to fight gain nothing by it: the most is +80.0 points at the hard places, for the spinner, who strikes only heavy blows.\nNO   Honest players win as often as they should: -30.6 points, and with 95% certainty between -31.6 and -29.6.\nNO   No honest player loses much: the most is -61.4 points for the turner player.\nNO   Their fights take about as long: the largest change is turner's, from 16 to 68 seconds.\nyes  The right answer to each blow of a foe is still the right one: tried one by one, on one foe with one blow.\nNO   The three strokes and the heavy blow are what they were: measured on a foe who stands still.\nyes  The same seed still gives the same fight: fought twice and compared.\n     A fight costs honest players -99% health.",
+  "proof": {
+   "holds": false,
+   "closed": false,
+   "fair": false,
+   "best": {
+    "floor": 1.0,
+    "at": "theatre",
+    "rate": 1.0,
+    "steps": [
+     {
+      "way": "back-right",
+      "run": false,
+      "button": "guard",
+      "every": 29,
+      "ticks": 57,
+      "guard": false
+     },
+     {
+      "way": "back-left",
+      "run": true,
+      "button": "charge",
+      "every": 14,
+      "ticks": 38,
+      "guard": true
+     }
+    ]
+   },
+   "change": [
+    -0.3063636363636364,
+    -0.3164948138481431,
+    -0.2962324588791297
+   ],
+   "known": 1,
+   "after": [
+    {
+     "steps": [
+      {
+       "button": "guard",
+       "every": 27,
+       "guard": false,
+       "run": false,
+       "ticks": 14,
+       "way": "stand"
+      },
+      {
+       "button": "hold",
+       "every": 28,
+       "guard": true,
+       "run": true,
+       "ticks": 24,
+       "way": "in-left"
+      },
+      {
+       "button": "roll",
+       "every": 50,
+       "guard": false,
+       "run": false,
+       "ticks": 38,
+       "way": "in"
+      },
+      {
+       "button": "strike",
+       "every": 12,
+       "guard": false,
+       "run": false,
+       "ticks": 40,
+       "way": "in"
+      }
+     ],
+     "wins": {
+      "theatre": 0,
+      "camp": 16,
+      "ledge": 16,
+      "temple": 16,
+      "king": 16
+     },
+     "of": {
+      "theatre": 200,
+      "camp": 16,
+      "ledge": 16,
+      "temple": 16,
+      "king": 16
+     },
+     "at": "theatre"
+    },
+    {
+     "steps": [
+      {
+       "way": "back-right",
+       "run": false,
+       "button": "guard",
+       "every": 29,
+       "ticks": 57,
+       "guard": false
+      },
+      {
+       "way": "back-left",
+       "run": true,
+       "button": "charge",
+       "every": 14,
+       "ticks": 38,
+       "guard": true
+      }
+     ],
+     "wins": {
+      "theatre": 200,
+      "camp": 200,
+      "ledge": 200,
+      "temple": 200,
+      "king": 200
+     },
+     "of": {
+      "theatre": 200,
+      "camp": 200,
+      "ledge": 200,
+      "temple": 200,
+      "king": 200
+     },
+     "at": "theatre"
+    },
+    {
+     "steps": [
+      {
+       "button": "roll",
+       "every": 27,
+       "guard": false,
+       "run": true,
+       "ticks": 38,
+       "way": "in"
+      },
+      {
+       "button": "heavy",
+       "every": 20,
+       "guard": false,
+       "run": false,
+       "ticks": 40,
+       "way": "right"
+      },
+      {
+       "way": "in-right",
+       "run": false,
+       "button": "strike",
+       "every": 13,
+       "ticks": 6,
+       "guard": true
+      },
+      {
+       "way": "back-left",
+       "run": false,
+       "button": "none",
+       "every": 5,
+       "ticks": 42,
+       "guard": false
+      },
+      {
+       "way": "right",
+       "run": false,
+       "button": "hold",
+       "every": 22,
+       "ticks": 15,
+       "guard": true
+      },
+      {
+       "way": "left",
+       "run": false,
+       "button": "charge",
+       "every": 22,
+       "ticks": 39,
+       "guard": true
+      }
+     ],
+     "wins": {
+      "theatre": 200,
+      "camp": 200,
+      "ledge": 200,
+      "temple": 200,
+      "king": 200
+     },
+     "of": {
+      "theatre": 200,
+      "camp": 200,
+      "ledge": 200,
+      "temple": 200,
+      "king": 200
+     },
+     "at": "theatre"
+    },
+    {
+     "steps": [
+      {
+       "way": "back-right",
+       "run": false,
+       "button": "guard",
+       "every": 29,
+       "ticks": 57,
+       "guard": false
+      },
+      {
+       "way": "back-left",
+       "run": false,
+       "button": "charge",
+       "every": 14,
+       "ticks": 38,
+       "guard": true
+      }
+     ],
+     "wins": {
+      "theatre": 200,
+      "camp": 200,
+      "ledge": 200,
+      "temple": 200,
+      "king": 200
+     },
+     "of": {
+      "theatre": 200,
+      "camp": 200,
+      "ledge": 200,
+      "temple": 200,
+      "king": 200
+     },
+     "at": "theatre"
+    },
+    {
+     "steps": [
+      {
+       "way": "stand",
+       "run": false,
+       "button": "heavy",
+       "every": 21,
+       "ticks": 32,
+       "guard": false
+      },
+      {
+       "way": "back-right",
+       "run": false,
+       "button": "charge",
+       "every": 10,
+       "ticks": 35,
+       "guard": false
+      },
+      {
+       "way": "stand",
+       "run": false,
+       "button": "charge",
+       "every": 22,
+       "ticks": 48,
+       "guard": false
+      },
+      {
+       "way": "in",
+       "run": false,
+       "button": "jump",
+       "every": 17,
+       "ticks": 34,
+       "guard": false
+      }
+     ],
+     "wins": {
+      "theatre": 200,
+      "camp": 200,
+      "ledge": 200,
+      "temple": 200,
+      "king": 200
+     },
+     "of": {
+      "theatre": 200,
+      "camp": 200,
+      "ledge": 200,
+      "temple": 200,
+      "king": 200
+     },
+     "at": "theatre"
+    },
+    {
+     "steps": [
+      {
+       "way": "back-right",
+       "run": false,
+       "button": "guard",
+       "every": 25,
+       "ticks": 57,
+       "guard": false
+      },
+      {
+       "way": "back-left",
+       "run": true,
+       "button": "charge",
+       "every": 14,
+       "ticks": 38,
+       "guard": true
+      }
+     ],
+     "wins": {
+      "theatre": 200,
+      "camp": 200,
+      "ledge": 200,
+      "temple": 200,
+      "king": 200
+     },
+     "of": {
+      "theatre": 200,
+      "camp": 200,
+      "ledge": 200,
+      "temple": 200,
+      "king": 200
+     },
+     "at": "theatre"
+    }
+   ],
+   "looked": 11715,
+   "one_way": [
+    {
+     "name": "masher",
+     "meant": 0.24,
+     "now": 0.8,
+     "changes": {
+      "won": 50,
+      "lost": 28,
+      "of": 110
+     },
+     "seconds_meant": 29.880599999999998,
+     "seconds_now": 36.1923,
+     "lost_meant": 2.11607,
+     "lost_now": 0.0
+    },
+    {
+     "name": "spinner",
+     "meant": 0.005,
+     "now": 0.805,
+     "changes": {
+      "won": 41,
+      "lost": 1,
+      "of": 80
+     },
+     "seconds_meant": 8.3605,
+     "seconds_now": 31.294249999999998,
+     "lost_meant": 1.47622,
+     "lost_now": 0.0
+    },
+    {
+     "name": "shover",
+     "meant": 0.04,
+     "now": 0.8,
+     "changes": {
+      "won": 68,
+      "lost": 6,
+      "of": 110
+     },
+     "seconds_meant": 12.57075,
+     "seconds_now": 41.3745,
+     "lost_meant": 1.3974199999999999,
+     "lost_now": 0.03465
+    },
+    {
+     "name": "hopper",
+     "meant": 0.15499999999999997,
+     "now": 0.8,
+     "changes": {
+      "won": 67,
+      "lost": 28,
+      "of": 110
+     },
+     "seconds_meant": 32.42274999999999,
+     "seconds_now": 50.7125,
+     "lost_meant": 2.23556,
+     "lost_now": 0.0
+    },
+    {
+     "name": "stroller",
+     "meant": 0.8300000000000001,
+     "now": 0.0,
+     "changes": {
+      "won": 0,
+      "lost": 106,
+      "of": 140
+     },
+     "seconds_meant": 40.5657,
+     "seconds_now": 100.0,
+     "lost_meant": 1.1722750000000002,
+     "lost_now": 0.0
+    },
+    {
+     "name": "backer",
+     "meant": 0.29500000000000004,
+     "now": 0.0,
+     "changes": {
+      "won": 0,
+      "lost": 59,
+      "of": 140
+     },
+     "seconds_meant": 40.995799999999996,
+     "seconds_now": 100.0,
+     "lost_meant": 2.012665,
+     "lost_now": 0.0
+    }
+   ],
+   "players": [
+    {
+     "name": "mixed",
+     "meant": 0.9704545454545456,
+     "now": 0.8204545454545454,
+     "changes": {
+      "won": 11,
+      "lost": 23,
+      "of": 170
+     },
+     "seconds_meant": 18.62984090909091,
+     "seconds_now": 40.73831818181819,
+     "lost_meant": 0.31367272727272727,
+     "lost_now": 0.0
+    },
+    {
+     "name": "beginner",
+     "meant": 0.7227272727272728,
+     "now": 0.9090909090909091,
+     "changes": {
+      "won": 116,
+      "lost": 34,
+      "of": 290
+     },
+     "seconds_meant": 26.919363636363638,
+     "seconds_now": 22.192954545454544,
+     "lost_meant": 0.9458068181818181,
+     "lost_now": 0.0
+    },
+    {
+     "name": "roller",
+     "meant": 0.9886363636363636,
+     "now": 0.4454545454545455,
+     "changes": {
+      "won": 0,
+      "lost": 116,
+      "of": 170
+     },
+     "seconds_meant": 31.04656818181818,
+     "seconds_now": 63.694545454545455,
+     "lost_meant": 0.1613181818181818,
+     "lost_now": 0.0
+    },
+    {
+     "name": "blocker",
+     "meant": 0.775,
+     "now": 0.36363636363636365,
+     "changes": {
+      "won": 28,
+      "lost": 119,
+      "of": 260
+     },
+     "seconds_meant": 42.838727272727276,
+     "seconds_now": 69.52170454545454,
+     "lost_meant": 0.38518636363636366,
+     "lost_now": 0.007779545454545455
+    },
+    {
+     "name": "turner",
+     "meant": 0.9772727272727273,
+     "now": 0.36363636363636365,
+     "changes": {
+      "won": 0,
+      "lost": 120,
+      "of": 170
+     },
+     "seconds_meant": 15.517636363636363,
+     "seconds_now": 68.09490909090908,
+     "lost_meant": 0.17094545454545454,
+     "lost_now": 0.003
+    }
+   ],
+   "replayed": 0,
+   "touched": 0,
+   "strokes_same": false,
+   "repeats": true,
+   "fights": 13465,
+   "swapped": [],
+   "words": [
+    [
+     "The known tricks don't win everything any more",
+     true,
+     "the best of them wins 0% at the theatre, which stops it best"
+    ],
+    [
+     "No other trick takes their place",
+     false,
+     "11715 fights of new searching and of the toughest tricks so far: the best one is stopped at the theatre, where it wins 100%, and wins 100% of all hard fights"
+    ],
+    [
+     "Players with one way to fight gain nothing by it",
+     false,
+     "the most is +80.0 points at the hard places, for the spinner, who strikes only heavy blows"
+    ],
+    [
+     "Honest players win as often as they should",
+     false,
+     "-30.6 points, and with 95% certainty between -31.6 and -29.6"
+    ],
+    [
+     "No honest player loses much",
+     false,
+     "the most is -61.4 points for the turner player"
+    ],
+    [
+     "Their fights take about as long",
+     false,
+     "the largest change is turner's, from 16 to 68 seconds"
+    ],
+    [
+     "The right answer to each blow of a foe is still the right one",
+     true,
+     "tried one by one, on one foe with one blow"
+    ],
+    [
+     "The three strokes and the heavy blow are what they were",
+     false,
+     "measured on a foe who stands still"
+    ],
+    [
+     "The same seed still gives the same fight",
+     true,
+     "fought twice and compared"
+    ]
+   ]
+  }
+ }
+}

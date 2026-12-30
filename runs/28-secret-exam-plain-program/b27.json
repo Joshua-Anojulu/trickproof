@@ -1,0 +1,16 @@
+{
+ "case": "b27",
+ "what": "rules.js, line 643, condition: (!w.harmless) became (false) | and rules.js, line 274, condition: (kind === 'king') became (true)",
+ "seconds": 135,
+ "mender": "no AI",
+ "passed": false,
+ "restored": "",
+ "note": "no new mend in round 1: done",
+ "cost": 0.0,
+ "fights": 6451,
+ "tries": 2091,
+ "mend": null,
+ "proof": null,
+ "rounds": [],
+ "log": []
+}
