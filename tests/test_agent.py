@@ -177,7 +177,7 @@ def test_it_says_again_what_a_smaller_mend_does(world, roll_and_heavy, few_fight
     mender.mend(world, [roll_and_heavy])
     assert mender.explain(right) == ("He paid nothing. Now he owes it.", 0.01)
     ((text, _),) = results(model, 1)
-    assert "these edits are enough" in text and mender.talk[-1]["role"] == "assistant"
+    assert "only these go into the game" in text and mender.talk[-1]["role"] == "assistant"
 
 
 class Poor(Pretend):
