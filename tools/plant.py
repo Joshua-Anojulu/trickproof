@@ -12,8 +12,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from trickproof import cases
-from trickproof.holes import strongest
-from trickproof.proof import MOST_WINS
+from trickproof.game.holes import strongest
+from trickproof.game.proof import MOST_WINS
 
 
 def main() -> None:

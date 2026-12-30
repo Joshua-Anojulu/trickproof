@@ -1,7 +1,9 @@
 """The commands. Only `mend` and `exam` with `--with claude…` talk to a model, and they need --most, in dollars.
 
 python -m trickproof find                                   search the real game for tricks
+python -m trickproof find roundabout                        search one of the driving tests
 python -m trickproof prove mend.json                        hold a mend of the real game against the marks
+python -m trickproof prove mend.json roundabout             the same for a driving test
 python -m trickproof mend --with tuner                      find, mend, prove: the whole loop on the real game
 python -m trickproof exam training --with claude-sonnet-5-6 --most 1.00
 python -m trickproof judge runs/11-exam-…                   the last word on the mends of a run, without a model
@@ -17,32 +19,37 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 
-from . import cases, exam, report
-from .agent import Mender, Relay
-from .holes import different
-from .lab import WORLD
+from . import cases, driving, exam, game
+from .agent import Relay
+from .driving.courses import COURSES
+from .driving.proof import find as find_blind
+from .driving.say import say_loop, say_paid
+from .game import report
+from .game.holes import different
+from .game.lab import WORLD
+from .game.proof import JUDGE, MOST_WINS, finals, toughest
+from .game.say import say_trick
+from .game.search import search
 from .mend import Mend, apply, patch
 from .model import PRICES, RELAY, Claude, Purse
-from .proof import JUDGE, MOST_WINS, finals, prove, toughest, words
-from .say import say_trick
-from .search import search
-from .tuner import Tuner
+from .world import World
 
 
 def maker(args) -> Callable:
-    """Gives a new mender for each game, each with its own purse."""
+    """Gives a new mender for each game of a world, each with its own purse."""
     if args.mender == "tuner":
-        return Tuner
+        return lambda world: world.Tuner()
     if args.most is None:
         raise SystemExit("A run with a model needs --most, the most dollars it may spend on one game.")
     if args.mender == "relay":
 
-        def relay() -> Relay:
+        def relay(world: World) -> Relay:
             purse = Purse(args.most)  # one for all of them
-            return Relay([Mender(Claude(name, purse, effort=args.effort, short=name != RELAY[-1])) for name in RELAY])
+            models = [Claude(name, purse, effort=args.effort, short=name != RELAY[-1]) for name in RELAY]
+            return Relay([world.Mender(model) for model in models])
 
         return relay
-    return lambda: Mender(Claude(args.mender, Purse(args.most), effort=args.effort))
+    return lambda world: world.Mender(Claude(args.mender, Purse(args.most), effort=args.effort))
 
 
 def find(rules: Path, most: int, seed: int = 1) -> list[list[dict]]:
@@ -58,15 +65,26 @@ def find(rules: Path, most: int, seed: int = 1) -> list[list[dict]]:
     return [r.steps for r in seen if r.floor > MOST_WINS][:3]
 
 
+def look_at(course: str) -> None:
+    """Searches a driving test for blind drivers who get more than they drive for."""
+    best, scale, used, people = find_blind(driving.rules(course), 1)
+    print(f"{used} drives. The best paid blind drivers, on fresh mornings:")
+    for trick in best:
+        print(f"\n{trick.gift(scale):+.0%}: he {say_paid(trick, scale)}\n{say_loop(trick.steps)}")
+    print("\nThose who look: " + ", ".join(f"{p.name} {p.paid:.0%} for {p.driven:.0%}" for p in people))
+
+
 def main() -> None:
     ask = argparse.ArgumentParser(
         prog="trickproof", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     what = ask.add_subparsers(dest="what", required=True)
     one = what.add_parser("find")
+    one.add_argument("course", nargs="?", choices=COURSES, help="a driving test, if not the game")
     one.add_argument("--fights", type=int, default=4000)
     one = what.add_parser("prove")
     one.add_argument("mend", type=Path)
+    one.add_argument("course", nargs="?", choices=COURSES, help="a driving test, if not the game")
     for name in ("mend", "exam"):
         one = what.add_parser(name)
         if name == "exam":
@@ -94,12 +112,15 @@ def main() -> None:
     args = ask.parse_args()
 
     if args.what == "find":
-        find(WORLD, args.fights)
+        look_at(args.course) if args.course else find(WORLD, args.fights)
     elif args.what == "prove":
         mend = Mend.read(json.loads(args.mend.read_text()))
-        tricks = json.loads((cases.EXAM / "real.json").read_text())["tricks"]
-        proof = prove(WORLD, apply(mend), tricks, effort=JUDGE, say=print)
-        print(words(proof))
+        if args.course:
+            world, rules, tricks = driving, driving.rules(args.course), cases.named(args.course).tricks
+        else:
+            world, rules, tricks = game, WORLD, json.loads((cases.EXAM / "real.json").read_text())["tricks"]
+        proof = world.prove(rules, apply(mend, rules), tricks, effort=world.JUDGE, say=print)
+        print(proof.told())
         raise SystemExit(0 if proof.holds else 1)
     elif args.what == "mend":
         last = None
@@ -112,13 +133,13 @@ def main() -> None:
             tricks = find(WORLD, 4000)
         if not tricks:
             raise SystemExit("No trick wins everything. There is nothing to mend.")
-        _, out = exam.real(tricks, maker(args)(), last=last)
+        _, out = exam.real(tricks, maker(args)(game), last=last)
         if out.mend:
             print(json.dumps(out.mend.plain(), indent=1, ensure_ascii=False))
         for one in out.rounds:
             print(f"\n{one['words']}")
         if out.passed:
-            print(f"\nOnce more, longer and on other fights:\n{words(out.proof)}")
+            print(f"\nOnce more, longer and on other fights:\n{out.proof.told()}")
     elif args.what == "judge":
         exam.judge(args.run, only=args.only)
     elif args.what in ("report", "patch"):

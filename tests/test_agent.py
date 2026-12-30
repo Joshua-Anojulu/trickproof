@@ -4,13 +4,14 @@ import re
 
 import pytest
 
-from trickproof.agent import SYSTEM, TOOLS, Mender, Relay
-from trickproof.experiment import Seen
+from trickproof.agent import Relay
+from trickproof.game.experiment import Seen
+from trickproof.game.mender import SYSTEM, TOOLS, Fighter
+from trickproof.game.proof import toughest
+from trickproof.game.search import HARD
 from trickproof.mend import Edit, Mend, apply
 from trickproof.model import Broke
 from trickproof.pretend import Pretend
-from trickproof.proof import toughest
-from trickproof.search import HARD
 
 BROKEN = {"file": "rules.js", "find": "const spend = n =>", "replace": "const spend = n = >"}
 
@@ -19,7 +20,7 @@ BROKEN = {"file": "rules.js", "find": "const spend = n =>", "replace": "const sp
 def go(world, roll_and_heavy, few_fights):
     def play(*script, model=None, **limits):
         model = model or Pretend(*script)
-        mender = Mender(model, **limits)
+        mender = Fighter(model, **limits)
         return mender.mend(world, [roll_and_heavy]), model, mender
 
     return play
@@ -128,7 +129,7 @@ def test_a_fight_that_is_won_before_it_begins_breaks_nothing(world, few_fights):
     flaw = Edit("rules.js", text[at.start() - 40 : at.end()], text[at.start() - 40 : at.end() - 1] + "5")
     there = apply(Mend((flaw,)), world)
     model = Pretend([("books", {"who": "trick 1", "place": "camp"}), ("watch", {"trick": 1, "place": "camp"})])
-    Mender(model, turns=2).mend(there, toughest()[:1], meant=world)
+    Fighter(model, turns=2).mend(there, toughest()[:1], meant=world)
     books, watch = results(model, 1)
     assert "6 of 6 won, 0 seconds a fight" in books[0] and "won after 0" in watch[0]
 
@@ -187,7 +188,7 @@ def test_it_says_again_what_a_smaller_mend_does(world, roll_and_heavy, few_fight
             return reply
 
     model = Says([("hand_in", right.plain())])
-    mender = Mender(model)
+    mender = Fighter(model)
     mender.mend(world, [roll_and_heavy])
     assert mender.explain(right) == ("He paid nothing. Now he owes it.", 0.01)
     ((text, _),) = results(model, 1)
@@ -215,7 +216,7 @@ def test_it_may_say_that_it_is_stuck(world, go, right, roll_and_heavy):
     work, _, mender = go([("try_mend", right.plain())], [("pass_on", {"notes": "It isn't the roll."})])
     assert work.mend is None and work.ended == "passed on" and mender.notes == "It isn't the roll."
     large = Pretend([("hand_in", right.plain())])
-    relay = Relay([mender, Mender(large)])
+    relay = Relay([mender, Fighter(large)])
     mender.model.script = [[("pass_on", {"notes": "It isn't the roll either way."})]]
     mender.turns_left = 5
     assert relay.mend(world, [roll_and_heavy], told="No.").mend.edits == right.edits
@@ -254,7 +255,7 @@ def test_a_stronger_model_takes_over_with_what_was_measured(world, roll_and_heav
         [("hand_in", {"edits": [slower], "why": "the same once more"})],
     )
     large = Pretend([("hand_in", right.plain())])
-    relay = Relay([Mender(small), Mender(large)], each=2)
+    relay = Relay([Fighter(small), Fighter(large)], each=2)
     first = relay.mend(world, [roll_and_heavy])
     assert (
         first.mend.edits[0].replace == "hero.tired = .9; };" and first.ended == "pretend: handed in" and not large.seen
@@ -270,7 +271,7 @@ def test_a_stronger_model_takes_over_with_what_was_measured(world, roll_and_heav
 
 def test_nobody_dearer_is_asked_when_the_mend_holds(world, roll_and_heavy, few_fights, right):
     small, large = Pretend([("hand_in", right.plain())], [("hand_in", right.plain())]), Pretend()
-    relay = Relay([Mender(small), Mender(large)], each=1)
+    relay = Relay([Fighter(small), Fighter(large)], each=1)
     first = relay.mend(world, [roll_and_heavy])
     again = relay.mend(world, [roll_and_heavy], last=first.mend, told="Yes, but only just.", holds=True)
     assert again.mend.edits == right.edits and not large.seen

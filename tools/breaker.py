@@ -20,14 +20,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from trickproof import cases
-from trickproof.coverage import used
-from trickproof.holes import strongest
-from trickproof.lab import Job, LabError, fights, loop, won
+from trickproof.game.coverage import used
+from trickproof.game.holes import strongest
+from trickproof.game.lab import MAY_CHANGE, Job, LabError, fights, loop, won
+from trickproof.game.proof import NEW, SCREEN, best_first, finals, fresh, toughest
+from trickproof.game.search import HABITS
+from trickproof.game.tuner import FOR_ZERO, candidates, written
 from trickproof.literals import blank
-from trickproof.mend import MAY_CHANGE, Edit, Mend, Refused, Sources, apply
-from trickproof.proof import NEW, SCREEN, best_first, finals, fresh, toughest
-from trickproof.search import HABITS
-from trickproof.tuner import FOR_ZERO, candidates, written
+from trickproof.mend import Edit, Mend, Refused, Sources, apply
 
 CLEAR = 0.60  # a hole that counts: the best trick wins at least so much at every hard place
 SAFE = 0.15  # and where nothing came of the break, it wins less than this somewhere. In the reference it is 0.05

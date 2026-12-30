@@ -9,8 +9,7 @@ import tempfile
 from functools import cache
 from pathlib import Path
 
-from .lab import FIGHTS
-from .mend import MAY_CHANGE
+from .lab import FIGHTS, MAY_CHANGE
 
 SAMPLE = [("mixed", 2), ("beginner", 2), ("blocker", 1), ("roller", 1), ("masher", 1), ("spinner", 1)]
 PLACES = ("theatre", "wood", "camp", "ledge", "temple", "king")

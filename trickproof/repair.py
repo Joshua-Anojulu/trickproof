@@ -1,20 +1,20 @@
-"""Find, mend, prove, and again if the proof says no. The same loop for the mender with AI and the one without."""
+"""Find, mend, prove, and again if the proof says no. The same loop for the mender with AI and the one without, and for
+every world."""
 
 from __future__ import annotations
 
 from contextlib import nullcontext
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from itertools import count
 from pathlib import Path
+from typing import Any
 
 from .agent import Work
-from .mend import Mend, apply
-from .proof import MOST_WINS, SCREEN, Effort, Proof, prove, same_game, words
-from .say import say_trick, say_wins
+from .mend import Mend, Refused, apply
+from .world import Proof, World
 
 ROUNDS = 3
 ENOUGH = 0.2  # a mend that stays so far away from every mark isn't worth another round
-QUICK = replace(SCREEN, search=300, first=2, second=8)  # enough to see whether an edit is needed
 
 
 @dataclass
@@ -50,10 +50,7 @@ class Outcome:
 
 def failed(proof: Proof) -> str:
     """What a mender is told after a proof that didn't hold."""
-    text = "The proof said no:\n" + words(proof)
-    if proof.best.floor > MOST_WINS:
-        text += f"\n\nThe best trick under that mend wins {say_wins(proof.best)}:\n{say_trick(proof.best.steps)}"
-    return text
+    return "\n\n".join(filter(None, ("The proof said no:\n" + proof.told(), proof.still())))
 
 
 def only_just(proof: Proof) -> str:
@@ -66,8 +63,11 @@ def smaller(mend: Mend, holds) -> Mend:
     """Leaves out every edit that isn't needed. `holds` says whether what is left still does."""
     for one in list(mend.edits):
         rest = tuple(e for e in mend.edits if e != one)
-        if rest and holds(Mend(rest, mend.why)):
-            mend = Mend(rest, mend.why)
+        try:
+            if rest and holds(Mend(rest, mend.why)):
+                mend = Mend(rest, mend.why)
+        except Refused:  # another edit starts from the text that this one puts there
+            continue
     return mend
 
 
@@ -75,12 +75,13 @@ def repair(
     rules: Path,
     tricks: list[list[dict]],
     mender,
+    world: World,
     *,
     meant: Path | None = None,
     last: Mend | None = None,
     rounds: int = 0,
-    effort: Effort = SCREEN,
-    confirm: Effort = SCREEN,
+    effort: Any = None,
+    confirm: Any = None,
     salt: int = 1,
     keep=lambda _: None,
     say=lambda _: None,
@@ -88,17 +89,20 @@ def repair(
     """`tricks`: loops that win everything under these rules. The proof of each round is done with new fights, and so is the last one.
     `last`: a mend from an earlier run to go on from."""
     out, tricks, told = Outcome(mender.name), [list(t) for t in tricks], ""
+    effort, confirm = effort or world.SCREEN, confirm or world.SCREEN
     rounds = rounds or getattr(mender, "rounds", ROUNDS)
 
-    def held(mend: Mend, number: int, how: Effort) -> bool:
+    def held(mend: Mend, number: int, how: Any) -> bool:
         with getattr(mender, "warm", lambda: nullcontext([]))() as paid:
-            out.proof = prove(rules, apply(mend, rules), tricks, meant=meant, effort=how, salt=1000 * salt + number)
+            out.proof = world.prove(
+                rules, apply(mend, rules), tricks, meant=meant, effort=how, salt=1000 * salt + number
+            )
         out.cost += sum(paid)
         return out.proof.holds
 
-    def learn(most: float = MOST_WINS) -> None:
-        if out.proof.best.floor > most and out.proof.best.steps not in tricks:
-            tricks.append(out.proof.best.steps)
+    def learn(strict: float = 0) -> None:
+        if (best := out.proof.alive(strict)) and best not in tricks:
+            tricks.append(best)
 
     best: tuple[float, Mend, Proof] | None = None  # holds already, and could perhaps be better
     proved = set()
@@ -106,7 +110,7 @@ def repair(
     if last:
         out.mend = last
         ok = held(last, 0, effort)
-        out.rounds.append({"mend": last.plain(), "holds": ok, "words": words(out.proof), "earlier": True})
+        out.rounds.append({"mend": last.plain(), "holds": ok, "words": out.proof.told(), "earlier": True})
         say(f"the mend from before: {'the proof holds' if ok else 'the proof says no'}")
         if ok:
             return out
@@ -130,19 +134,19 @@ def repair(
         }
         out.rounds.append(one)
         proved.add(work.mend.edits)
-        if meant and (same := same_game(apply(out.mend, rules), meant)):
+        if meant and (same := world.same(apply(out.mend, rules), meant)):
             out.restored, out.proof = same, None
             one |= {"holds": True, "words": f"It gives back the right rules, {same}."}
             say(f"round {n}: the right rules again, {same}")
             return out
         ok = held(out.mend, 20 * n, effort)
-        one |= {"holds": ok, "words": words(out.proof)}
+        one |= {"holds": ok, "words": out.proof.told()}
         say(f"round {n}: {'the proof holds' if ok else 'the proof says no'}")
         if ok:
             first = out.proof
             if len(out.mend.edits) > 1:
                 parts = count(20 * n + 2)
-                small = smaller(out.mend, lambda m, p=parts: held(m, next(p), QUICK))
+                small = smaller(out.mend, lambda m, p=parts: held(m, next(p), world.QUICK))
                 if small.edits != out.mend.edits:
                     enough = f"{len(small.edits)} of its {len(out.mend.edits)} edits are enough"
                     say(enough)
@@ -160,7 +164,7 @@ def repair(
                 # It may have held by luck, and this mend was chosen because it held. So once more, with fights nobody has seen.
                 ok = held(out.mend, 20 * n + 1, confirm)
                 say(f"once more: {'it holds' if ok else 'it does not hold'}")
-                one["once more"] = words(out.proof)
+                one["once more"] = out.proof.told()
         if not ok and best:
             break  # it wanted to do better and didn't
         if ok:
@@ -171,7 +175,7 @@ def repair(
             if room >= ENOUGH or again:
                 break
             say(f"it holds only just, so there is one more round. The closest: {out.proof.room()[0][1]}")
-            learn(MOST_WINS * (1 - ENOUGH))
+            learn(ENOUGH)
             told = only_just(out.proof)
         else:
             learn()

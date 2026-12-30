@@ -3,7 +3,7 @@ import json
 import pytest
 
 from trickproof import cases
-from trickproof.lab import strokes
+from trickproof.game.lab import strokes
 from trickproof.literals import blank
 
 ALL = [c for which in cases.SETS for c in cases.load(which)]

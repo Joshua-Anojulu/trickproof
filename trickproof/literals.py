@@ -22,9 +22,9 @@ class Literal:
         return float(self.text)
 
 
-def blank(source: str) -> str:
+def blank(source: str, kind: str = ".js") -> str:
     """The source with every comment and string turned into spaces, so that positions stay the same."""
-    out, i, n = list(source), 0, len(source)
+    out, i, n, python = list(source), 0, len(source), kind == ".py"
 
     def wipe(a: int, b: int) -> None:
         for k in range(a, min(b, n)):
@@ -33,17 +33,22 @@ def blank(source: str) -> str:
 
     while i < n:
         two, one = source[i : i + 2], source[i]
-        if two == "//":
+        if one == "#" if python else two == "//":
             end = source.find("\n", i)
             end = n if end < 0 else end
             wipe(i, end)
             i = end
-        elif two == "/*":
+        elif not python and two == "/*":
             end = source.find("*/", i + 2)
             end = n if end < 0 else end + 2
             wipe(i, end)
             i = end
-        elif one in "'\"`":
+        elif python and source[i : i + 3] in ('"""', "'''"):
+            end = source.find(source[i : i + 3], i + 3)
+            end = n if end < 0 else end + 3
+            wipe(i, end)
+            i = end
+        elif one in ("'\"" if python else "'\"`"):
             k = i + 1
             while k < n and source[k] != one:
                 k += 2 if source[k] == "\\" else 1

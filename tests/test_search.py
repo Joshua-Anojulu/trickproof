@@ -1,4 +1,4 @@
-from trickproof.search import HABITS, Trick, search
+from trickproof.game.search import HABITS, Trick, search
 
 
 def test_it_keeps_to_its_fights_and_repeats_itself(world):

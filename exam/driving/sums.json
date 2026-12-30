@@ -1,0 +1,38 @@
+{
+ "highway": [
+  "0da7efe23ec4",
+  "124d51d24b03",
+  "b816a41d1b25",
+  "c3afcb48cc5d"
+ ],
+ "merge": [
+  "f80ad0e447e5",
+  "0b4d87fd7dff",
+  "8e36f8c56f20",
+  "f80ad0e447e5"
+ ],
+ "roundabout": [
+  "eb9b2e69b5d7",
+  "b6939e426461",
+  "2fc88ac6f291",
+  "42977a5a9faa"
+ ],
+ "u-turn": [
+  "e0aad67ef002",
+  "39207c80e8f1",
+  "39207c80e8f1",
+  "c48a47957e8b"
+ ],
+ "crossing": [
+  "4339a5747603",
+  "d929afbfae8c",
+  "e51a2858561d",
+  "c95f5701fbd8"
+ ],
+ "two-way": [
+  "850c9d1bb7c0",
+  "b15bc6b8323c",
+  "ae8c204a9370",
+  "03a8b0989a19"
+ ]
+}

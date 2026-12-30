@@ -8,13 +8,15 @@ from __future__ import annotations
 
 import json
 import random
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from functools import cache
 from pathlib import Path
 
+from ..world import ROOT
 from . import kept
-from .lab import MAY_CHANGE, PLACES, ROOT, Job, fights, loop, strokes, style
+from .lab import MAY_CHANGE, PLACES, Job, fights, loop, strokes, style
 from .odds import HONEST, ONE_WAY
+from .say import say_trick, say_wins
 from .search import HARD, search
 
 # "No trick wins everything", says the game's own description of its fight, and its own mark for a player with one trick is
@@ -47,6 +49,7 @@ JUDGE = Effort()  # the last word
 SCREEN = Effort(
     search=700, first=3, second=10, close=80, best=(14, 5), one_way=20, honest=20, answers=30
 )  # between two rounds
+QUICK = replace(SCREEN, search=300, first=2, second=8)  # enough to see whether an edit is needed
 SMALL = Effort(
     search=50, first=1, second=3, close=40, best=(6, 2), one_way=4, honest=4, replay=1, answers=4
 )  # for the tests
@@ -120,7 +123,6 @@ class Proof:
     repeats: bool
     fights: int
     swapped: list[str] = field(default_factory=list)  # blows whose right answer isn't the right one any more
-    words: list[tuple[str, bool, str]] = field(default_factory=list)
 
     @property
     def best(self) -> Record:
@@ -226,6 +228,20 @@ class Proof:
             and max(p.change for p in self.one_way) <= KEEP_EACH / 2
             and min(p.change for p in self.players) >= -KEEP_EACH / 2
         )
+
+    def alive(self, strict: float = 0) -> list[dict] | None:
+        """The best trick, if it wins more than it may. `strict`: this share of the mark less."""
+        return self.best.steps if self.best.floor > MOST_WINS * (1 - strict) else None
+
+    def still(self) -> str:
+        won = f"The best trick under that mend wins {say_wins(self.best)}:\n{say_trick(self.best.steps)}"
+        return won if self.alive() else ""
+
+    def told(self) -> str:
+        return words(self)
+
+    def short(self) -> str:
+        return f"best trick {self.best.floor:.0%} at its worst place, honest players {100 * self.change[0]:+.1f}"
 
     def plain(self) -> dict:
         data = asdict(self)
@@ -452,7 +468,7 @@ def sample(n: int) -> list[Job]:
     ]
 
 
-def same_game(one: Path, two: Path, n: int = 2) -> str:
+def same(one: Path, two: Path, n: int = 2) -> str:
     """Are these the same rules? "letter for letter", "fight for fight" in some hundred fights, or "" if they aren't.
     An exam knows the right rules. A mend that gives them back needs no proof, because they were held against it once."""
     if all((one / "game" / f).read_bytes() == (two / "game" / f).read_bytes() for f in MAY_CHANGE):

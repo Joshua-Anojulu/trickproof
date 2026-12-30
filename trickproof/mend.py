@@ -11,21 +11,27 @@ import shutil
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from . import lab
-from .lab import ROOT, WORLD
-from .literals import blank
+from .literals import Literal, blank
+from .world import ROOT
 
 WORK = ROOT / "work"
-MAY_CHANGE = lab.MAY_CHANGE
+LIST = "may-change.json"  # lies in every folder of rules: the files that a mend may touch
 MOST_EDITS = 6
 MOST_LETTERS = 1600  # of new text in all: a mend is small, or it is another game
 
 # Nothing in the rules needs these. A mend that does is looking at who tests it, or at the machine.
-FORBIDDEN = re.compile(
-    r"\b(process|require|globalThis|global|window|document|fetch|eval|Function|import|export|Worker|Atomics|"
-    r"SharedArrayBuffer|setTimeout|setInterval|performance|Date|constructor|__proto__|prototype|Reflect|Proxy|"
-    r"Error|console|Deno|Bun|navigator|localStorage)\b"
-)
+FORBIDDEN = {
+    ".js": re.compile(
+        r"\b(process|require|globalThis|global|window|document|fetch|eval|Function|import|export|Worker|Atomics|"
+        r"SharedArrayBuffer|setTimeout|setInterval|performance|Date|constructor|__proto__|prototype|Reflect|Proxy|"
+        r"Error|console|Deno|Bun|navigator|localStorage)\b"
+    ),
+    ".py": re.compile(
+        r"\b(import|open|eval|exec|compile|globals|locals|vars|setattr|delattr|breakpoint|input|print|random|np_random|"
+        r"sys|os|gc|inspect|__\w+__)\b"
+    ),
+}
+TEXT_WITH_CODE = re.compile(r"""\b[rR]?[fFtT][rR]?['"]""")  # f"{…}"
 
 
 class Refused(ValueError):
@@ -59,15 +65,20 @@ class Mend:
         return {"why": self.why, "edits": [asdict(e) for e in self.edits]}
 
 
+def changeable(rules: Path) -> dict[str, Path]:
+    """The files that a mend may touch, by the names they have in an edit."""
+    return {Path(one).name: Path(one) for one in json.loads((rules / LIST).read_text())}
+
+
 @dataclass
 class Sources:
-    """The three files a mend may change, as text."""
+    """The files a mend may change, as text."""
 
     text: dict[str, str] = field(default_factory=dict)
 
     @classmethod
     def of(cls, rules: Path) -> Sources:
-        return cls({name: (rules / "game" / name).read_text() for name in MAY_CHANGE})
+        return cls({name: (rules / there).read_text() for name, there in changeable(rules).items()})
 
 
 def check(mend: Mend, sources: Sources, *, most_edits: int = MOST_EDITS) -> dict[str, str]:
@@ -81,7 +92,7 @@ def check(mend: Mend, sources: Sources, *, most_edits: int = MOST_EDITS) -> dict
     text = dict(sources.text)
     for n, edit in enumerate(mend.edits, 1):
         if edit.file not in text:
-            raise Refused(f"Edit {n}: {edit.file!r} can't be changed. Only {', '.join(MAY_CHANGE)}.")
+            raise Refused(f"Edit {n}: {edit.file!r} can't be changed. Only {', '.join(text)}.")
         if not edit.find or edit.find == edit.replace:
             raise Refused(f"Edit {n} changes nothing.")
         times = text[edit.file].count(edit.find)
@@ -89,26 +100,32 @@ def check(mend: Mend, sources: Sources, *, most_edits: int = MOST_EDITS) -> dict
             raise Refused(
                 f"Edit {n}: the text to find stands {times} times in {edit.file}. It has to stand there exactly once."
             )
-        before, after = blank(edit.find), blank(edit.replace)
-        if new := set(FORBIDDEN.findall(after)) - set(FORBIDDEN.findall(before)):
-            raise Refused(f"Edit {n} uses {', '.join(sorted(new))}, which no rule of a fight needs.")
+        kind = Path(edit.file).suffix
+        before, after = (set(FORBIDDEN[kind].findall(blank(some, kind))) for some in (edit.find, edit.replace))
+        if kind == ".py" and TEXT_WITH_CODE.search(edit.replace):
+            after.add("text with code in it")
+        if new := after - before:
+            raise Refused(f"Edit {n} uses {', '.join(sorted(new))}, which no rule needs.")
         text[edit.file] = text[edit.file].replace(edit.find, edit.replace)
     return {name: new for name, new in text.items() if new != sources.text[name]}
 
 
-def patch(mend: Mend, rules: Path = WORLD) -> str:
+def patch(mend: Mend, rules: Path) -> str:
     """The mend as a patch that `git apply` puts into the game."""
-    old, new = Sources.of(rules).text, check(mend, Sources.of(rules))
+    old, new, there = Sources.of(rules).text, check(mend, Sources.of(rules)), changeable(rules)
     return "".join(
         line if line.endswith("\n") else line + "\n\\ No newline at end of file\n"
         for name in new
         for line in difflib.unified_diff(
-            old[name].splitlines(keepends=True), new[name].splitlines(keepends=True), f"a/game/{name}", f"b/game/{name}"
+            old[name].splitlines(keepends=True),
+            new[name].splitlines(keepends=True),
+            f"a/{there[name]}",
+            f"b/{there[name]}",
         )
     )
 
 
-def folder(changed: dict[str, str], rules: Path = WORLD) -> Path:
+def folder(changed: dict[str, str], rules: Path) -> Path:
     """A copy of the rules with these files in place of the old ones. The same change always gives the same folder."""
     key = hashlib.sha1((str(rules.resolve()) + json.dumps(changed, sort_keys=True)).encode()).hexdigest()[:16]
     out = WORK / key
@@ -118,12 +135,30 @@ def folder(changed: dict[str, str], rules: Path = WORLD) -> Path:
     # What stays the same is linked, not copied: the mender without AI makes over a thousand of these.
     shutil.copytree(rules, out, copy_function=os.link, ignore=shutil.ignore_patterns("ready"))
     for name, text in changed.items():
-        there = out / "game" / name
+        there = out / changeable(rules)[name]
         there.unlink()  # first cut the link, or the old rules would change as well
         there.write_text(text)
     (out / "ready").write_text("")
     return out
 
 
-def apply(mend: Mend, rules: Path = WORLD, *, most_edits: int = MOST_EDITS) -> Path:
+def apply(mend: Mend, rules: Path, *, most_edits: int = MOST_EDITS) -> Path:
     return folder(check(mend, Sources.of(rules), most_edits=most_edits), rules) if mend.edits else rules
+
+
+def written(value: float) -> str:
+    text = f"{value:.4g}"
+    return text if "e" not in text else f"{value:.6f}"
+
+
+def edit_at(source: str, one: Literal, new: str) -> Edit:
+    """An exact replacement for one number: as much text around it as it takes to stand there only once."""
+    for room in range(8, 400, 8):
+        a, b = max(0, one.start - room), min(len(source), one.end + room)
+        a = max(a, source.rfind("\n", 0, one.start) + 1)
+        end = source.find("\n", one.end)
+        b = min(b, len(source) if end < 0 else end)
+        old = source[a:b]
+        if source.count(old) == 1:
+            return Edit(one.file, old, source[a : one.start] + new + source[one.end : b])
+    raise ValueError(f"no text around {one.name} is unique")

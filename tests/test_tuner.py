@@ -1,8 +1,9 @@
 import pytest
 
-from trickproof import tuner
-from trickproof.lab import LabError
-from trickproof.tuner import Tuner
+from trickproof.game import tuner
+from trickproof.game.lab import LabError
+from trickproof.game.tuner import Tuner
+from trickproof.mend import written
 
 
 def test_numbers_that_break_the_rules_are_passed_over(world, roll_and_heavy, monkeypatch):
@@ -40,4 +41,4 @@ def test_every_number_is_also_switched_off(world):
 
 @pytest.mark.parametrize("value, text", [(0.5, "0.5"), (1234567, "1.235e+06"), (0.00001, "0.000010")])
 def test_numbers_are_written_as_code(value, text):
-    assert tuner.written(value) == text or float(tuner.written(value)) == pytest.approx(value, rel=1e-3)
+    assert written(value) == text or float(written(value)) == pytest.approx(value, rel=1e-3)

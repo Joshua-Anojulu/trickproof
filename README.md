@@ -29,19 +29,19 @@ This isn't a fair test, because I improved the agent on this very game. The exam
 
 ## How it works
 
-1. **Search** (`search.py`, no AI). It makes up loops of buttons and keeps what wins. A loop knows where the nearest foe stands and never what he is doing. Its player looks at nothing but his own health, to drink in time.
-2. **Mend** (`agent.py`). The agent gets the rules and the tricks. It may change three files, with six edits at most, and it has these tools:
+1. **Search** (`game/search.py`, no AI). It makes up loops of buttons and keeps what wins. A loop knows where the nearest foe stands and never what he is doing. Its player looks at nothing but his own health, to drink in time.
+2. **Mend** (`agent.py`, and `game/mender.py` with what it is told). The agent gets the rules and the tricks. It may change three files, with six edits at most, and it has these tools:
    - *find* and *read* for the code, *watch* for a fight blow by blow, *books* for what somebody spends, loses and gets back.
    - *contrast*: what do the tricks do all the time and honest players hardly ever? In my game they begin 23 heavy blows a minute with next to no breath left, and honest players practically none. A price on that stops the tricks and costs honest players nothing.
    - *compare*: up to six versions of the rules side by side, in the same fights.
    - *try_mend*, a small proof, and *hand_in*. With *pass_on* it says that it is stuck.
 3. **Relay.** The smallest model begins. A larger one takes over only when the proof has said no twice or the smaller one passes the game on, and it gets every experiment so far, so nothing is paid for twice.
-4. **Proof** (`proof.py`, no AI). Nine questions, in fights that nobody has seen before:
+4. **Proof** (`game/proof.py`, no AI). Nine questions, in fights that nobody has seen before:
    - Are the known tricks dead? Is there no other one? Do players with one way to fight gain nothing?
    - Do five honest players win as often as they should, together and one by one? Do their fights take as long?
    - Is the right answer to each blow still right? Are the three sword strokes and the heavy blow what they have to be? Does the same seed still give the same fight?
 5. If the proof says no, the reasons and the new trick go back to step 2. If it says yes, needless edits are thrown out and it has to say yes again. A mend that holds only just gets one more round to become better.
-6. **Report** (`report.py`): one page with the same fight before and after, the mend and the proof.
+6. **Report** (`game/report.py`): one page with the same fight before and after, the mend and the proof.
 
 No model has a say in the verdict. It only ever proposes.
 
@@ -73,9 +73,9 @@ Seven of the twelve are the right rules again letter for letter. The other five 
 - **What it doesn't show.** Here a line was wrong, and the right one existed. In the real game nothing was broken: a rule was missing, and that is harder.
 - **One game sat twice.** The fight that is won at once crashed my own code before the agent had been asked anything. I fixed that and let it sit again.
 - **The $2.12** came from slow fights: while they ran, the talk fell out of the model's cache and had to be paid again. Now it is kept there.
-- **Still to come:** the other fourteen games, and the rival without AI (`tuner.py`), which turns the 1,400 numbers in the rules one after the other. In the first, hand-made exam it mended one game of nine. Both wait for January, when GitHub's free minutes are back.
+- **Still to come:** the other fourteen games, and the rival without AI (`game/tuner.py`), which turns the 1,400 numbers in the rules one after the other. In the first, hand-made exam it mended one game of nine. Both are running.
 
-The thirteen hand-made games from the first version are practice now. The smallest model alone mended ten of them, before it had its best tools. Two of the other three were mended after that, and the third hasn't been tried again.
+The thirteen hand-made games from the first version are practice now. The smallest model alone mended ten of them, before it had its best tools. The other three were mended after that, for 2, 25 and 37 cents.
 
 ## What went wrong on the way
 
@@ -89,7 +89,7 @@ The thirteen hand-made games from the first version are practice now. The smalle
 - Whether the mended fight is fun. Only somebody who plays it can say that.
 - Whether there is no trick left at all. The proof shows that none was found in so many fights.
 - Whether a person can do it. The trick above presses eight times a second. Four times a second, which hands can do, still won 47 of 60 hard fights in the simulation. Nobody has tried it by hand yet.
-- Anything about another game. The search, the players and the proof know this one fight.
+- Anything about another game. The search, the players and the proof know this one fight. A second world, public driving tests in Python, is being added in `trickproof/driving/`. The agent hasn't sat those yet.
 
 ## Run it
 
@@ -102,6 +102,7 @@ uv run python -m trickproof prove exam/base.json                             # h
 uv run python -m trickproof exam training --with relay --most 1.00
 uv run python -m trickproof report runs/16-real-game-opus/real.json          # the page with both fights
 uv run python -m trickproof patch runs/16-real-game-opus/real.json           # the mend, ready for `git apply`
+uv run --extra driving python -m trickproof find roundabout                  # search a public driving test
 uv run python -m trickproof sum                                              # all runs so far
 ```
 

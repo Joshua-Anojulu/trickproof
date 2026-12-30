@@ -17,19 +17,25 @@ class NoRoom(RuntimeError):
 
 
 @cache
-def _check() -> str:
-    node = shutil.which("node")
-    if not node:
-        raise NoRoom("Node is missing. The rules of the game are JavaScript.")
+def _check() -> None:
     tried = subprocess.run([*ROOM, "sh", "-c", LOCK, "sh", "touch", "/etc/written"], capture_output=True, text=True)
     if "Read-only" not in tried.stderr:
         raise NoRoom(f"The rules don't run here, because they can't be locked in: {tried.stderr.strip()}")
-    return os.path.realpath(node)
 
 
-def run(script: str, *args: str, given: str = "", seconds: float = 600) -> subprocess.CompletedProcess[str]:
-    """`node script args` in the room. Raises subprocess.TimeoutExpired when it takes too long."""
-    command = [*ROOM, "sh", "-c", LOCK, "sh", _check(), script, *args]
+@cache
+def node() -> str:
+    """The rules of the game are JavaScript."""
+    there = shutil.which("node")
+    if not there:
+        raise NoRoom("Node is missing. The rules of the game are JavaScript.")
+    return os.path.realpath(there)
+
+
+def run(program: str, *args: str, given: str = "", seconds: float = 600) -> subprocess.CompletedProcess[str]:
+    """`program args` in the room. Raises subprocess.TimeoutExpired when it takes too long."""
+    _check()
+    command = [*ROOM, "sh", "-c", LOCK, "sh", program, *args]
     process = subprocess.Popen(
         command,
         stdin=subprocess.PIPE,

@@ -12,8 +12,9 @@ import threading
 from functools import cache
 from pathlib import Path
 
+from ..world import ROOT
 from . import lab
-from .lab import ROOT, Job
+from .lab import Job
 
 HERE = (ROOT / "exam" / "kept", ROOT / "work" / "kept")  # what comes with the program, and what this computer has added
 KEYS = ("end", "seconds", "health", "lost")

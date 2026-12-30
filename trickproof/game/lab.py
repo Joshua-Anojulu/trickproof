@@ -8,9 +8,9 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import room
+from .. import room
+from ..world import ROOT, LabError
 
-ROOT = Path(__file__).resolve().parent.parent
 WORLD = ROOT / "world"
 FIGHTS = ROOT / "lab" / "fights.mjs"
 STROKES = ROOT / "lab" / "strokes.mjs"
@@ -20,10 +20,6 @@ WORKERS = max(1, min(4, os.cpu_count() or 1))
 MAY_CHANGE = ("fight.js", "rules.js", "minds.js")  # what a mend may touch: the numbers, the hero, the foes' choices
 CAMPS = ("road", "wreck", "theatre", "grove", "bay", "wood", "camp", "climb", "ledge", "temple")
 PLACES = (*CAMPS, "king")
-
-
-class LabError(RuntimeError):
-    """The rules did not run: a mistake in a mend, or a fight that never ends."""
 
 
 @dataclass(frozen=True)
@@ -70,7 +66,7 @@ def fights(rules: Path, jobs: list[Job], *, workers: int = WORKERS, seconds: flo
         for i, job in enumerate(jobs)
     ]
     try:
-        done = room.run(str(FIGHTS), str(rules), str(workers), given=json.dumps(asked), seconds=seconds)
+        done = room.run(room.node(), str(FIGHTS), str(rules), str(workers), given=json.dumps(asked), seconds=seconds)
     except subprocess.TimeoutExpired as late:
         raise LabError(f"the fights took longer than {seconds:.0f} seconds") from late
     if done.returncode or not done.stdout:
@@ -83,7 +79,7 @@ def fights(rules: Path, jobs: list[Job], *, workers: int = WORKERS, seconds: flo
 
 def strokes(rules: Path) -> dict:
     """The three strokes and the heavy blow, measured on a foe who stands still."""
-    done = room.run(str(STROKES), str(rules), seconds=60)
+    done = room.run(room.node(), str(STROKES), str(rules), seconds=60)
     if done.returncode or not done.stdout:
         raise LabError((done.stderr or "the rules did not start").strip()[-1500:])
     return json.loads(done.stdout)
@@ -91,7 +87,7 @@ def strokes(rules: Path) -> dict:
 
 def answers(rules: Path, tries: int = 60, *, workers: int = WORKERS) -> dict[str, dict[str, float]]:
     """For each blow of a foe: what each answer to it is worth, in points."""
-    done = room.run(str(ANSWERS), str(rules), str(workers), str(tries), seconds=600)
+    done = room.run(room.node(), str(ANSWERS), str(rules), str(workers), str(tries), seconds=600)
     if done.returncode or not done.stdout:
         raise LabError((done.stderr or "the rules did not start").strip()[-1500:])
     told = json.loads(done.stdout)

@@ -11,11 +11,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from trickproof import cases, kept
-from trickproof.lab import PLACES, WORLD, Job, style
-from trickproof.odds import HONEST, ONE_WAY
-from trickproof.proof import JUDGE, SCREEN, fresh, sample
-from trickproof.search import HARD
+from trickproof import cases
+from trickproof.game import kept
+from trickproof.game.lab import PLACES, WORLD, Job, style
+from trickproof.game.odds import HONEST, ONE_WAY
+from trickproof.game.proof import JUDGE, SCREEN, fresh, sample
+from trickproof.game.search import HARD
 
 
 def main() -> None:

@@ -1,22 +1,27 @@
 """The exam: games with a hole in them, so that it is known what is wrong and that it can be mended.
 
-A case is a file in `exam/`. The mender sees the rules, the tricks and how often honest players are meant to win. It never
-sees `what`, nor that anything was broken. The training games may be used to improve the agent. The secret ones may not:
-a program broke them at random (tools/breaker.py), and nobody read them before the agent had sat the exam.
-"""
+A case of the first world is a file in `exam/training` or `exam/secret`. The mender sees the rules, the tricks and how
+often honest players are meant to win. It never sees `what`, nor that anything was broken. The training games may be used
+to improve the agent. The secret ones may not: a program broke them at random (tools/breaker.py), and nobody read them
+before the agent had sat the exam.
+
+In the second world nobody planted anything. A case is one of the public driving tests, just as anybody gets it. Only the
+three games for practice have a flaw that was put in by hand."""
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
-from .lab import ROOT, WORLD
+from . import driving, game
+from .game.lab import WORLD
 from .mend import Mend, apply
+from .world import ROOT, World
 
 EXAM = ROOT / "exam"
 BASE = EXAM / "base.json"  # the real game with its real hole closed: the game the broken ones are held against
-SETS = ("training", "secret")
+SETS = ("training", "secret", "driving", "driving-practice")
 
 
 def base() -> Path:
@@ -27,14 +32,23 @@ def base() -> Path:
 class Case:
     name: str
     what: str
-    mend: Mend  # not a mend at all but the flaw, put onto the base in the same way
     tricks: list[list[dict]]  # what the search found, best first
-    secret: bool
+    world: World
+    mend: Mend = field(default_factory=Mend)  # not a mend at all but the flaw, put onto the base in the same way
+    secret: bool = False
     kind: str = "flaw"  # or "clean": nothing in it helps a trick, so there is nothing to mend
+    course: str = ""  # which of the driving tests
 
     @property
     def rules(self) -> Path:
-        return apply(self.mend, base())
+        if self.world is game:
+            return apply(self.mend, base())
+        return apply(self.mend, driving.rules(self.course))
+
+    @property
+    def meant(self) -> Path | None:
+        """The right rules, if anybody knows them."""
+        return base() if self.world is game else None
 
     @property
     def number(self) -> int:
@@ -43,19 +57,21 @@ class Case:
 
 
 def load(which: str) -> list[Case]:
+    if which == "driving":
+        return [
+            Case(name, what, tricks, driving, kind=kind, course=name) for name, what, tricks, kind in driving.tests()
+        ]
+    if which == "driving-practice":
+        flaw = lambda one: Mend.read({"edits": one["edits"]})  # noqa: E731
+        return [
+            Case(p["name"], p["what"], p["tricks"], driving, flaw(p), course=p["course"]) for p in driving.practice()
+        ]
     out = []
     for path in sorted((EXAM / which).glob("*.json")):
         data = json.loads(path.read_text())
-        out.append(
-            Case(
-                path.stem,
-                data["what"],
-                Mend.read({"edits": data["edits"]}),
-                data["tricks"],
-                which == "secret",
-                data.get("kind", "flaw"),
-            )
-        )
+        flaw = Mend.read({"edits": data["edits"]})
+        kind = data.get("kind", "flaw")
+        out.append(Case(path.stem, data["what"], data["tricks"], game, flaw, which == "secret", kind))
     return out
 
 

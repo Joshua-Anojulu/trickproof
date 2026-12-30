@@ -2,7 +2,7 @@ import subprocess
 
 import pytest
 
-from trickproof.lab import MAY_CHANGE, WORLD
+from trickproof.game.lab import MAY_CHANGE, WORLD
 from trickproof.mend import Edit, Mend, Refused, Sources, apply, check, patch
 
 SPEND = "const spend = n => { hero.stamina = Math.max(0, hero.stamina - n);"
@@ -16,7 +16,7 @@ def refused(*edits: Edit) -> str:
 
 def test_a_mend_lands_on_a_copy_and_the_game_stays_as_it_is():
     before = (WORLD / "game" / "rules.js").read_text()
-    there = apply(Mend((Edit("rules.js", SPEND, SPEND.replace("Math.max(0,", "Math.max(-30,")),)))
+    there = apply(Mend((Edit("rules.js", SPEND, SPEND.replace("Math.max(0,", "Math.max(-30,")),)), WORLD)
     assert there != WORLD and "Math.max(-30," in (there / "game" / "rules.js").read_text()
     assert (WORLD / "game" / "rules.js").read_text() == before
 
@@ -40,7 +40,7 @@ def test_a_mend_stays_small():
     "word", ["process.exit()", "fetch('x')", "globalThis.a = 1", "import('fs')", "[].constructor", "new Date()"]
 )
 def test_words_that_no_rule_needs_are_refused(word):
-    assert "no rule of a fight needs" in refused(Edit("rules.js", SPEND, f"{word}; {SPEND}"))
+    assert "no rule needs" in refused(Edit("rules.js", SPEND, f"{word}; {SPEND}"))
 
 
 def test_a_comment_may_use_any_word():
