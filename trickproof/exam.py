@@ -74,7 +74,10 @@ def sit(which: str, make: Callable, *, only: list[str] | None = None, at_once: i
         try:
             out = repair(case.rules, case.tricks, make(), meant=meant, salt=case.number, keep=log.note, say=tell)
         except Exception as trouble:  # the other games go on
-            tell(f"stopped: {type(trouble).__name__}: {trouble}")
+            note = f"stopped: {type(trouble).__name__}: {trouble}"
+            spent = sum(e["what"]["cost"] for e in log if e["kind"] == "model")
+            log.write(passed=False, note=note, cost=round(spent, 4), fights=0, proof=None)
+            tell(note)
             return
         log.write(seconds=round(time.time() - began), **out.plain())
         say(line(case.name, out), flush=True)

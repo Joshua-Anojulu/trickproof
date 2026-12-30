@@ -75,7 +75,11 @@ def test_variants_stand_side_by_side(go, right):
 
 def test_it_builds_on_what_it_had_by_name(go, right):
     longer = {"file": "rules.js", "find": "hero.tired = .55; };", "replace": "hero.tired = .9; };"}
-    dearer = {"file": "fight.js", "find": "balance: 22, cost: 30,", "replace": "balance: 22, cost: 34,"}
+    dearer = {
+        "file": "rules.js",
+        "find": "balance: 22, cost: 30,",
+        "replace": "balance: 22, cost: 34,",
+    }  # it is in fight.js
     work, model, mender = go(
         [
             (
@@ -95,6 +99,7 @@ def test_it_builds_on_what_it_had_by_name(go, right):
     ((text, _),) = results(model, 1)
     assert "\nboth: " in text and "no earlier variant 'no such thing'. There are: breath; price; both." in text
     assert [e.replace for e in work.mend.edits] == [longer["replace"], dearer["replace"]]  # each only once
+    assert [e.file for e in work.mend.edits] == ["rules.js", "fight.js"]
     assert any("->" in row and row.startswith("both: ") for row in mender.measured)
 
 

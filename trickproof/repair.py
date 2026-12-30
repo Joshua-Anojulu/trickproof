@@ -130,7 +130,11 @@ def repair(
                 if small.edits != out.mend.edits:
                     enough = f"{len(small.edits)} of its {len(out.mend.edits)} edits are enough"
                     say(enough)
-                    why, paid = mender.explain(small) if hasattr(mender, "explain") else ("", 0.0)
+                    try:
+                        why, paid = mender.explain(small) if hasattr(mender, "explain") else ("", 0.0)
+                    except Exception as trouble:  # a missing explanation must not cost a mend that holds
+                        say(f"no new explanation: {type(trouble).__name__}: {trouble}")
+                        why, paid = "", 0.0
                     small = Mend(small.edits, why or f"{small.why} ({enough}, and the others were left out.)")
                     out.cost += paid
                     one["smaller"], out.mend, first = small.plain(), small, None

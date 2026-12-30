@@ -143,4 +143,5 @@ class Claude:
         finally:
             self.purse.pay(paid)
         calls = [{"id": b.id, "name": b.name, "input": b.input} for b in answer.content if b.type == "tool_use"]
-        return Reply(answer.content, calls, "".join(b.text for b in answer.content if b.type == "text"), paid)
+        said = answer.content or [{"type": "text", "text": "…"}]  # an empty answer can't be sent back
+        return Reply(said, calls, "".join(b.text for b in answer.content if b.type == "text"), paid)

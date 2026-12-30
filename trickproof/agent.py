@@ -471,8 +471,16 @@ class Mender:
                     f"There is no earlier variant {name!r}. There are: {'; '.join(self.named) or 'none yet'}."
                 )
             all_of_them += self.named[_plain(name)].edits
-        all_of_them += (Edit(str(e["file"]), str(e["find"]), str(e["replace"])) for e in edits)
+        all_of_them += (
+            Edit(self._file(str(e.get("file", "")), str(e["find"])), str(e["find"]), str(e["replace"])) for e in edits
+        )
         return Mend(tuple(dict.fromkeys(all_of_them)), str(given.get("why", ""))[:1500])
+
+    def _file(self, name: str, find: str) -> str:
+        """The file that is meant. If the text isn't in the one that was named and stands once in another, it is that one."""
+        there = {n: "\n".join(lines).count(find) for n, lines in self.lines.items()}
+        others = [n for n, times in there.items() if times == 1]
+        return others[0] if name in there and not there[name] and len(others) == 1 else name
 
     def _compare(self, variants: list[dict]) -> str:
         if isinstance(variants, str):  # some models write the list as text
@@ -587,7 +595,7 @@ class Mender:
         single = one_way(self.meant, there, fresh("honest", 6, 5))
         self.work.fights += fought(single)
         say.append(
-            "Players with one way to fight at the hard places, meant and now: "
+            "Players with one way to fight at the hard places, meant and now (they may win less, but not more): "
             + ", ".join(f"{p.name} {p.meant:.0%} and {p.now:.0%}" for p in single)
             + "."
         )
