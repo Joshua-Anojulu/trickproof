@@ -11,9 +11,12 @@ on:
       steps:
         description: Seconds of driving for each
         default: "20000"
+      tests:
+        description: Which tests
+        default: '["roundabout", "merge", "u-turn", "two-way"]'
 permissions: {}
 concurrency:
-  group: learn-${{ inputs.mends }}
+  group: learn-${{ inputs.mends }}-${{ inputs.tests }}
 jobs:
   learn: # no model is asked here, so this job has no way to sign in to anything
     name: Learn ${{ matrix.test }}
@@ -22,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [roundabout, merge, u-turn, two-way]
+        test: ${{ fromJSON(inputs.tests) }}
     permissions:
       contents: read
     steps:

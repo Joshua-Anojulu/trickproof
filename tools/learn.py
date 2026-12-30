@@ -62,6 +62,7 @@ AS_THE_MAKERS = {
 def test(name: str, mend: dict | None):
     """The test as the package has it, or with the points of a mend. Both are loaded in the same way."""
     sys.path.insert(0, str(ROOT / "trickproof" / "driving"))
+    import gymnasium
     import highway_env
     from courses import COURSES
 
@@ -77,7 +78,8 @@ def test(name: str, mend: dict | None):
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
-    return getattr(module, course.kind)()
+    env, most = getattr(module, course.kind)(), gymnasium.spec(course.id).max_episode_steps
+    return gymnasium.wrappers.TimeLimit(env, most) if most else env
 
 
 def learn(job: tuple[str, dict | None, int, int]) -> tuple[int, dict[str, str]]:
