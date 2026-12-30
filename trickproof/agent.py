@@ -322,7 +322,7 @@ class Mender:
         """The proof has left out edits that nobody needs, so what the model wrote about its mend isn't true any more.
         It says it again, and what that costs."""
         self._answer(
-            f"The proof said yes, and these edits are enough. The others were left out:\n{json.dumps(mend.plain()['edits'], ensure_ascii=False)}\n\nTell the maker of the game in two or three plain sentences what was wrong and what the rule is now. Words only, no tool."
+            f"The proof said yes. These edits are enough, and only these go into the game:\n{json.dumps(mend.plain()['edits'], ensure_ascii=False)}\n\nThe others are thrown away and change nothing, so don't mention them or what they would have done. Write what the maker of the game will read, two or three plain sentences and nothing else, no headings, no lists, no tool: what was wrong, and what is the rule now, with these edits alone?"
         )
         try:
             reply = self.model.ask(SYSTEM, self.talk, TOOLS)

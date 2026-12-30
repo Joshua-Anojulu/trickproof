@@ -68,7 +68,7 @@ for (const s of D.steps) $('steps').append(make('li', s));
 
 /* the two fights */
 const films = D.fight.films, figures = [...document.querySelectorAll('.fights figure')], longest = Math.max(...films.map(f => f.frames.length)), step = films[0].every / 60;
-const half = 9.5;                                        // metres from the middle of the picture to its edge
+const half = 7;                                          // metres from the middle of the picture to its edge
 for (const f of films) f.eye = f.frames.map((_, n) => {  // the eye follows him slowly
   let x = 0, z = 0, of = 0; for (let t = Math.max(0, n - 30); t <= Math.min(f.frames.length - 1, n + 30); t++) { const r = f.frames[t], near = r[7].filter(o => o[4] !== 'dead' && Math.hypot(o[0] - r[0], o[1] - r[1]) < 12); const m = near.length ? .35 : 0; x += r[0] * (1 - m) + m * near.reduce((s, o) => s + o[0], 0) / (near.length || 1); z += r[1] * (1 - m) + m * near.reduce((s, o) => s + o[1], 0) / (near.length || 1); of++; } return [x / of, z / of];
 });

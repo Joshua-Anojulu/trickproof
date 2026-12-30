@@ -1,7 +1,9 @@
+import subprocess
+
 import pytest
 
-from trickproof.lab import WORLD
-from trickproof.mend import Edit, Mend, Refused, Sources, apply, check
+from trickproof.lab import MAY_CHANGE, WORLD
+from trickproof.mend import Edit, Mend, Refused, Sources, apply, check, patch
 
 SPEND = "const spend = n => { hero.stamina = Math.max(0, hero.stamina - n);"
 
@@ -43,3 +45,16 @@ def test_words_that_no_rule_needs_are_refused(word):
 
 def test_a_comment_may_use_any_word():
     check(Mend((Edit("rules.js", SPEND, f"// a process of getting tired\n  {SPEND}"),)), Sources.of(WORLD))
+
+
+def test_a_mend_becomes_a_patch_that_git_accepts(world, right, tmp_path):
+    (tmp_path / "game").mkdir()
+    for name in MAY_CHANGE:
+        (tmp_path / "game" / name).write_text((world / "game" / name).read_text())
+    done = subprocess.run(
+        ["git", "apply", "-"], input=patch(right, world), text=True, cwd=tmp_path, capture_output=True
+    )
+    assert not done.returncode, done.stderr
+    there = apply(right, world)
+    for name in MAY_CHANGE:
+        assert (tmp_path / "game" / name).read_text() == (there / "game" / name).read_text()

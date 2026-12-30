@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import hashlib
 import json
 import os
@@ -93,6 +94,18 @@ def check(mend: Mend, sources: Sources, *, most_edits: int = MOST_EDITS) -> dict
             raise Refused(f"Edit {n} uses {', '.join(sorted(new))}, which no rule of a fight needs.")
         text[edit.file] = text[edit.file].replace(edit.find, edit.replace)
     return {name: new for name, new in text.items() if new != sources.text[name]}
+
+
+def patch(mend: Mend, rules: Path = WORLD) -> str:
+    """The mend as a patch that `git apply` puts into the game."""
+    old, new = Sources.of(rules).text, check(mend, Sources.of(rules))
+    return "".join(
+        line if line.endswith("\n") else line + "\n\\ No newline at end of file\n"
+        for name in new
+        for line in difflib.unified_diff(
+            old[name].splitlines(keepends=True), new[name].splitlines(keepends=True), f"a/game/{name}", f"b/game/{name}"
+        )
+    )
 
 
 def folder(changed: dict[str, str], rules: Path = WORLD) -> Path:

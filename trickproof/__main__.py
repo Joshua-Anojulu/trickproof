@@ -6,6 +6,7 @@ python -m trickproof mend --with tuner                      find, mend, prove: t
 python -m trickproof exam training --with claude-sonnet-5-6 --most 1.00
 python -m trickproof judge runs/11-exam-…                   the last word on the mends of a run, without a model
 python -m trickproof report runs/14-…/real.json              a page that shows the trick before and after the mend
+python -m trickproof patch runs/16-…/real.json > mend.patch  the mend, ready for `git apply` in the game
 python -m trickproof sum                                    what came out of all exams so far
 """
 
@@ -20,7 +21,7 @@ from . import cases, exam, report
 from .agent import Mender, Relay
 from .holes import different
 from .lab import WORLD
-from .mend import Mend, apply
+from .mend import Mend, apply, patch
 from .model import PRICES, RELAY, Claude, Purse
 from .proof import JUDGE, MOST_WINS, finals, prove, toughest, words
 from .say import say_trick
@@ -87,6 +88,8 @@ def main() -> None:
     one = what.add_parser("report")
     one.add_argument("game", type=Path, help="the result of one game")
     one.add_argument("--out", type=Path, help="where the page goes, if not beside it")
+    one = what.add_parser("patch")
+    one.add_argument("game", type=Path, help="the result of one game")
     what.add_parser("sum")
     args = ask.parse_args()
 
@@ -118,9 +121,12 @@ def main() -> None:
             print(f"\nOnce more, longer and on other fights:\n{words(out.proof)}")
     elif args.what == "judge":
         exam.judge(args.run, only=args.only)
-    elif args.what == "report":
+    elif args.what in ("report", "patch"):
         run = json.loads(args.game.read_text())
         case = None if run["case"] == "real" else cases.named(run["case"])
+        if args.what == "patch":
+            print(patch(Mend.read(run["mend"]), case.rules if case else WORLD), end="")
+            return
         rules, tricks = (case.rules, case.tricks) if case else (WORLD, run["tricks"])
         print(report.write(run, rules, tricks, args.out or args.game.with_suffix(".html")))
     elif args.what == "exam":
