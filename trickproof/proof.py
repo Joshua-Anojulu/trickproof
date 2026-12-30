@@ -42,7 +42,7 @@ class Effort:
 
 REAL = Effort()
 EXAM = Effort(trick=20, first=12, search=1200, honest=10, replay=0, answers=40)
-SMALL = Effort(trick=6, first=2, close=12, search=150, honest=2, replay=1, answers=4)  # for the tests of this program
+SMALL = Effort(trick=6, first=2, close=90, search=150, honest=2, replay=1, answers=4)  # for the tests of this program
 SEEDS = {"trick": 200_000_000, "honest": 300_000_000}
 
 

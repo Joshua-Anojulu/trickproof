@@ -505,5 +505,9 @@
    "kind": "tuner",
    "what": "chain: .25 ->  * (1 + 0 * hero.: tricks 0.82 to 0.15, honest players 0.908 to 0.000 off, 952 fights"
   }
- ]
+ ],
+ "again": {
+  "passed": true,
+  "words": "yes  The known tricks don't win everything any more: the best of them won at least 85% at every hard place, now 0% at the theatre.\nyes  No other trick takes their place: 3840 fights of new searching and of the toughest tricks so far: the best one is stopped at the camp, where it wins 20%, and wins 63% of all hard fights.\nyes  Players with one way to fight gain nothing by it: the most is +0.0 points at the hard places, for the masher, who walks in and strikes without pause.\nyes  Honest players win as often as they should: +0.0 points, and with 95% certainty between -0.5 and +0.5.\nyes  No honest player loses much: the most is +0.0 points for the mixed player.\nyes  Their fights take about as long: the largest change is mixed's, from 19 to 19 seconds.\nyes  The right answer to each blow of a foe is still the right one: tried one by one, on one foe with one blow.\nyes  The three strokes and the heavy blow are what they were: measured on a foe who stands still.\nyes  The same seed still gives the same fight: fought twice and compared."
+ }
 }

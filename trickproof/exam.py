@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import cases
 from .lab import ROOT, WORLD
-from .mend import Mend, apply
+from .mend import Mend, Refused, apply
 from .proof import EXAM, MOST_WINS, NEW, REAL, Effort, fresh, prove, records, words
 from .repair import Outcome, repair
 from .search import search
@@ -98,9 +98,14 @@ def judge(there: Path, say=print) -> None:
         else:
             n, case = known[data["case"]]
             rules, tricks, meant, effort = case.rules, case.tricks, cases.base(), EXAM
+        try:
+            there = apply(mend, rules)
+        except Refused as no:
+            say(f"{data['case']}: the mend doesn't fit these rules any more. {no}")
+            continue
         proofs = []
         for salt in (100 * n + 71, 100 * n + 76):
-            proofs.append(prove(rules, apply(mend, rules), tricks, meant=meant, effort=effort, salt=salt))
+            proofs.append(prove(rules, there, tricks, meant=meant, effort=effort, salt=salt))
             if not proofs[-1].holds:
                 break
         data["again"] = {"passed": proofs[-1].holds, "words": words(proofs[-1])}
