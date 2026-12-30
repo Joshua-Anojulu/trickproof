@@ -129,6 +129,20 @@ def test_edits_that_nobody_needs_are_left_out(ask):
     assert out.mend.why == "both (1 of its 2 edits are enough, and the others were left out.)"
 
 
+def test_an_edit_that_gives_room_is_not_left_out(ask):
+    """Without it the mend still holds, but only just, and the next proof could say no."""
+    both = Mend((LONGER, DEARER), "both")
+    out, _, seen = ask(proof(0), proof(7), proof(20), hands=Hands(both))
+    assert out.passed and out.mend.edits == (LONGER, DEARER) and len(seen) == 3 and "smaller" not in out.rounds[0]
+
+
+def test_a_report_is_no_explanation(ask):
+    hands = Hands(Mend((LONGER, DEARER), "both"))
+    hands.explain = lambda mend: ("**What was wrong**\n\n- this\n- that", 0.02)
+    out, _, _ = ask(proof(0), proof(20), proof(0), proof(0), hands=hands)
+    assert out.mend.why.startswith("both (1 of its 2 edits are enough") and out.cost == pytest.approx(0.03)
+
+
 def test_a_mend_with_many_edits_is_looked_through_to_the_end(ask):
     many = Mend(tuple(Edit("fight.js", f"no {i}", "") for i in range(6)), "six")
     seen = []

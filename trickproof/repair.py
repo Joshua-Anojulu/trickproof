@@ -60,7 +60,7 @@ def only_just(proof: Proof) -> str:
 
 
 def smaller(mend: Mend, holds) -> Mend:
-    """Leaves out every edit that isn't needed. `holds` says whether what is left still does."""
+    """Leaves out every edit that isn't needed. `holds` says whether what is left does as well."""
     for one in list(mend.edits):
         rest = tuple(e for e in mend.edits if e != one)
         try:
@@ -69,6 +69,11 @@ def smaller(mend: Mend, holds) -> Mend:
         except Refused:  # another edit starts from the text that this one puts there
             continue
     return mend
+
+
+def short(why: str) -> bool:
+    """Two or three plain sentences were asked for, and small models sometimes write a report instead."""
+    return 0 < len(why) <= 900 and not any(sign in why for sign in ("**", "\n#", "\n- ", "\n1."))
 
 
 def repair(
@@ -153,8 +158,13 @@ def repair(
         if ok:
             first = out.proof
             if len(out.mend.edits) > 1:
-                parts = count(20 * n + 2)
-                small = smaller(out.mend, lambda m, p=parts: held(m, next(p), world.QUICK))
+                parts, least = count(20 * n + 2), min(ENOUGH, first.room()[0][0])
+
+                def as_well(mend: Mend, parts=parts, least=least) -> bool:
+                    """It holds without that edit too, and doesn't come nearer to a mark."""
+                    return held(mend, next(parts), world.QUICK) and out.proof.room()[0][0] >= least
+
+                small = smaller(out.mend, as_well)
                 if small.edits != out.mend.edits:
                     enough = f"{len(small.edits)} of its {len(out.mend.edits)} edits are enough"
                     say(enough)
@@ -163,7 +173,8 @@ def repair(
                     except Exception as trouble:  # a missing explanation must not cost a mend that holds
                         say(f"no new explanation: {type(trouble).__name__}: {trouble}")
                         why, paid = "", 0.0
-                    small = Mend(small.edits, why or f"{small.why} ({enough}, and the others were left out.)")
+                    left = f"{small.why} ({enough}, and the others were left out.)"
+                    small = Mend(small.edits, why if short(why) else left)
                     out.cost += paid
                     one["smaller"], out.mend, first = small.plain(), small, None
             if first and first.clear and confirm == effort:
