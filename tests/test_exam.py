@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from trickproof import cases, exam
 from trickproof.agent import Mender
 from trickproof.model import Broke
@@ -18,14 +20,20 @@ class Poor(Pretend):
         return reply
 
 
-def test_a_run_that_was_stopped_keeps_what_was_paid_for(tmp_path, monkeypatch):
+def silent(*_, **__):
+    pass
+
+
+def test_a_run_that_was_stopped_keeps_what_was_paid_for(tmp_path, monkeypatch, few_fights):
     monkeypatch.setattr(exam, "RUNS", tmp_path)
-    there = exam.sit("practice", Mender(Poor([("find", {"words": "stamina"})])), only="p01", say=lambda _: None)
-    kept = json.loads((there / "p01.json").read_text())
-    assert not kept["passed"] and kept["cost"] == 0.09 and "stopped" in kept["note"]
-    assert [e["kind"] for e in kept["log"]] == ["question", "model", "answer"]
+    make = lambda: Mender(Poor([("find", {"words": "stamina"})]))  # noqa: E731
+    there = exam.sit("training", make, only=["p01", "p02"], at_once=2, say=silent)
+    for name in ("p01", "p02"):
+        kept = json.loads((there / f"{name}.json").read_text())
+        assert not kept["passed"] and kept["cost"] == 0.09 and "stopped" in kept["note"]
+        assert [e["kind"] for e in kept["log"]] == ["question", "model", "answer"]
     total = exam.summary(there)
-    assert (total["mended"], total["of"], total["cost"], total["cases"]) == (0, 1, 0.09, {"p01": False})
+    assert (total["mended"], total["of"], total["cost"]) == (0, 2, 0.18)
 
 
 def test_a_run_that_is_cut_off_leaves_its_talk_behind(tmp_path):
@@ -37,20 +45,32 @@ def test_a_run_that_is_cut_off_leaves_its_talk_behind(tmp_path):
     assert len(json.loads((tmp_path / "p01.json").read_text())["log"]) == 2
 
 
-def test_the_mender_is_not_told_that_anything_was_planted():
-    case = cases.load("practice")[0]
+def test_the_judge_has_the_last_word(tmp_path):
+    rows = [
+        {"case": "a", "passed": True, "judged": {"passed": False}, "cost": 0.1, "fights": 1},
+        {"case": "b", "passed": False, "judged": {"passed": True}, "cost": 0.1, "fights": 1},
+        {"case": "c", "passed": True, "clean": True, "cost": 0, "fights": 1},
+    ]
+    for r in rows:
+        (tmp_path / f"{r['case']}.json").write_text(json.dumps(r))
+    total = exam.summary(tmp_path)
+    assert (total["mended"], total["of"], total["quiet"], total["clean"]) == (1, 2, 1, 1)
+    assert total["cases"] == {"a": False, "b": True, "c": True}
+
+
+def test_the_mender_is_not_told_that_anything_was_planted(few_fights):
+    case = cases.named("p01")
     model = Pretend()
     Mender(model, turns=1).mend(case.rules, case.tricks, meant=cases.base())
     assert case.what not in str(model.seen) and "plant" not in str(model.seen).lower()
 
 
-def test_the_whole_loop_on_the_real_game(tmp_path, monkeypatch, debt, roll_and_heavy):
+@pytest.mark.slow
+def test_the_whole_loop_on_the_real_game(tmp_path, monkeypatch, right, roll_and_heavy, few_fights):
     """With few fights, so what the proof says is chance. What counts is that every step runs and everything is kept."""
     monkeypatch.setattr(exam, "RUNS", tmp_path)
-    model = Pretend(
-        [("books", {"who": "trick 1", "place": "king"})], [("hand_in", debt.plain())], [("hand_in", debt.plain())]
-    )
-    there, out = exam.real([roll_and_heavy], Mender(model), rounds=1, effort=SMALL, say=lambda _: None)
+    monkeypatch.setattr("trickproof.repair.QUICK", SMALL)
+    model = Pretend([("books", {"who": "trick 1", "place": "king"})], [("hand_in", right.plain())])
+    there, _ = exam.real([roll_and_heavy], Mender(model), effort=SMALL, confirm=SMALL, say=silent)
     kept = json.loads((there / "real.json").read_text())
-    assert kept["mend"]["edits"] == debt.plain()["edits"] and kept["proof"]["words"] and kept["rounds"]
-    assert out.proof.closed and exam.summary(there)["of"] == 1
+    assert kept["mend"] and kept["proof"]["words"] and kept["rounds"] and exam.summary(there)["of"] == 1

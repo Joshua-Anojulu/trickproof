@@ -1,7 +1,8 @@
-"""The exam: games with a hole planted on purpose, so that it is known what is wrong and that it can be mended.
+"""The exam: games with a hole in them, so that it is known what is wrong and that it can be mended.
 
 A case is a file in `exam/`. The mender sees the rules, the tricks and how often honest players are meant to win. It never
-sees `what`, nor that anything was planted. The practice cases may be used to improve the agent, the secret ones may not.
+sees `what`, nor that anything was broken. The training games may be used to improve the agent. The secret ones may not:
+a program broke them at random (tools/breaker.py), and nobody read them before the agent had sat the exam.
 """
 
 from __future__ import annotations
@@ -14,7 +15,8 @@ from .lab import ROOT, WORLD
 from .mend import Mend, apply
 
 EXAM = ROOT / "exam"
-BASE = EXAM / "base.json"  # the real game with its real hole closed: the game the planted ones are held against
+BASE = EXAM / "base.json"  # the real game with its real hole closed: the game the broken ones are held against
+SETS = ("training", "secret")
 
 
 def base() -> Path:
@@ -28,11 +30,16 @@ class Case:
     mend: Mend  # not a mend at all but the flaw, put onto the base in the same way
     tricks: list[list[dict]]  # what the search found, best first
     secret: bool
-    kind: str = "flaw"  # or "clean": nothing planted, so there is nothing to mend
+    kind: str = "flaw"  # or "clean": nothing in it helps a trick, so there is nothing to mend
 
     @property
     def rules(self) -> Path:
         return apply(self.mend, base())
+
+    @property
+    def number(self) -> int:
+        """For the seeds: different fights in every game."""
+        return sum(ord(c) * 256**i for i, c in enumerate(self.name[-3:])) % 9973
 
 
 def load(which: str) -> list[Case]:
@@ -50,3 +57,7 @@ def load(which: str) -> list[Case]:
             )
         )
     return out
+
+
+def named(name: str) -> Case:
+    return next(c for which in SETS for c in load(which) if c.name == name)

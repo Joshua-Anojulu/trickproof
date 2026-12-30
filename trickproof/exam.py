@@ -4,20 +4,22 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import cases
 from .lab import ROOT, WORLD
 from .mend import Mend, Refused, apply
-from .proof import EXAM, MOST_WINS, NEW, REAL, Effort, fresh, prove, records, words
+from .proof import JUDGE, MOST_WINS, NEW, SCREEN, Effort, best_first, finals, prove, toughest, words
 from .repair import Outcome, repair
 from .search import search
 
 RUNS = ROOT / "runs"
 
 
-def _folder(which: str, mender) -> Path:
-    there = RUNS / f"{time.strftime('%Y-%m-%d-%H%M')}-{which}-{mender.name.replace(' ', '-')}"
+def _folder(which: str, name: str) -> Path:
+    there = RUNS / f"{time.strftime('%Y-%m-%d-%H%M')}-{which}-{name.replace(' ', '-')}"
     there.mkdir(parents=True, exist_ok=True)
     return there
 
@@ -39,78 +41,89 @@ class Log(list):
 
 
 def real(
-    tricks: list[list[dict]], mender, *, last: Mend | None = None, rounds: int = 3, effort: Effort = REAL, say=print
+    tricks: list[list[dict]],
+    mender,
+    *,
+    last: Mend | None = None,
+    effort: Effort = SCREEN,
+    confirm: Effort = JUDGE,
+    say=print,
 ) -> tuple[Path, Outcome]:
     """The game itself. Nobody planted anything here, and what is right is what its honest players win today."""
-    there, began = _folder("real", mender), time.time()
+    there, began = _folder("real", mender.name), time.time()
     log = Log(there / "real.json", case="real", what="The real game", tricks=tricks)
-    out = repair(WORLD, tricks, mender, last=last, rounds=rounds, effort=effort, keep=log.note, say=say)
+    out = repair(WORLD, tricks, mender, last=last, effort=effort, confirm=confirm, keep=log.note, say=say)
     log.write(seconds=round(time.time() - began), **out.plain())
     say(line("the real game", out))
     return there, out
 
 
-def sit(which: str, mender, *, only: str | None = None, rounds: int = 2, say=print) -> Path:
-    """One file for each case, written at once, so that nothing that was paid for gets lost."""
-    there = _folder(which, mender)
-    meant = cases.base()
-    for n, case in enumerate(cases.load(which), 1):
-        if only and case.name != only:
-            continue
+def sit(which: str, make: Callable, *, only: list[str] | None = None, at_once: int = 1, say=print) -> Path:
+    """`make` gives a new mender for each game. While one of them thinks, the others can fight, so several sit at once.
+    One file for each case, written at once, so that nothing that was paid for gets lost."""
+    there, meant = _folder(which, make().name), cases.base()
+    chosen = [c for c in cases.load(which) if not only or c.name in only]
+
+    def one(case: cases.Case) -> None:
+        tell = lambda s: say(f"  {case.name}: {s}", flush=True)  # noqa: E731
+        path, began = there / f"{case.name}.json", time.time()
         if case.kind == "clean":  # nobody has to mend it: the search only has to say that there is nothing
-            pool, used = search(case.rules, most=2000, seed=n, stats=NEW)
-            seen = records(case.rules, [t.steps for t in pool[:4]], fresh("trick", 30, n))
-            floor = max(r.floor for r in seen)
-            data = {
-                "case": case.name,
-                "what": case.what,
-                "clean": True,
-                "passed": floor <= MOST_WINS,
-                "floor": floor,
-                "cost": 0,
-                "fights": used,
-                "proof": None,
-            }
-            (there / f"{case.name}.json").write_text(json.dumps(data, indent=1))
-            say(
-                f"{case.name}: {'nothing found, as it should be' if data['passed'] else 'a false alarm'}, the best trick wins {floor:.0%} at its worst place"
-            )
-            continue
-        log, began = Log(there / f"{case.name}.json", case=case.name, what=case.what), time.time()
-        tell = lambda s, c=case: say(f"  {c.name}: {s}")  # noqa: E731
-        out = repair(case.rules, case.tricks, mender, meant=meant, rounds=rounds, salt=n, keep=log.note, say=tell)
+            path.write_text(json.dumps(alarm(case), indent=1))
+            return
+        log = Log(path, case=case.name, what=case.what)
+        try:
+            out = repair(case.rules, case.tricks, make(), meant=meant, salt=case.number, keep=log.note, say=tell)
+        except Exception as trouble:  # the other games go on
+            tell(f"stopped: {type(trouble).__name__}: {trouble}")
+            return
         log.write(seconds=round(time.time() - began), **out.plain())
-        say(line(case.name, out))
+        say(line(case.name, out), flush=True)
+
+    with ThreadPoolExecutor(at_once) as pool:
+        list(pool.map(one, chosen))
     return there
 
 
-def judge(there: Path, say=print) -> None:
-    """Holds mends that were handed in earlier against the proof as it is now. No model, so it costs nothing."""
-    known = {c.name: (n, c) for which in ("practice", "secret") for n, c in enumerate(cases.load(which), 1)}
+def alarm(case: cases.Case) -> dict:
+    """A game in which no trick wins. Does the search raise a false alarm?"""
+    pool, used = search(case.rules, most=2000, seed=case.number, stats=NEW)
+    left, more = finals(case.rules, [], [*(t.steps for t in pool[:6]), *toughest()], SCREEN, case.number)
+    best = best_first(left)[0]
+    return {
+        "case": case.name,
+        "what": case.what,
+        "clean": True,
+        "passed": best.floor <= MOST_WINS,
+        "floor": best.floor,
+        "cost": 0,
+        "fights": used + more,
+        "proof": None,
+    }
+
+
+def judge(there: Path, say=print, only: list[str] | None = None) -> None:
+    """Has the last word on mends that were handed in: one long proof, in fights that nobody has seen. No model, so it costs nothing."""
     for path in sorted(there.glob("*.json")):
         data = json.loads(path.read_text())
-        if not data.get("mend"):
-            say(f"{data['case']}: no mend was handed in")
+        if data.get("clean") or (only and data["case"] not in only):
             continue
-        mend = Mend.read(data["mend"])
+        if not data.get("mend"):
+            say(f"{data['case']}: no mend was handed in", flush=True)
+            continue
         if data["case"] == "real":
-            n, rules, tricks, meant, effort = 0, WORLD, data["tricks"], None, REAL
+            number, rules, tricks, meant = 0, WORLD, data["tricks"], None
         else:
-            n, case = known[data["case"]]
-            rules, tricks, meant, effort = case.rules, case.tricks, cases.base(), EXAM
+            case = cases.named(data["case"])
+            number, rules, tricks, meant = case.number, case.rules, case.tricks, cases.base()
         try:
-            there = apply(mend, rules)
+            mended = apply(Mend.read(data["mend"]), rules)
         except Refused as no:
             say(f"{data['case']}: the mend doesn't fit these rules any more. {no}")
             continue
-        proofs = []
-        for salt in (100 * n + 71, 100 * n + 76):
-            proofs.append(prove(rules, there, tricks, meant=meant, effort=effort, salt=salt))
-            if not proofs[-1].holds:
-                break
-        data["again"] = {"passed": proofs[-1].holds, "words": words(proofs[-1])}
+        proof = prove(rules, mended, tricks, meant=meant, effort=JUDGE, salt=50_000_000 + number)
+        data["judged"] = {"passed": proof.holds, "words": words(proof), "proof": proof.plain()}
         path.write_text(json.dumps(data, indent=1))
-        say(f"{data['case']}: {'it holds, twice' if proofs[-1].holds else 'it does not hold'}\n{words(proofs[-1])}")
+        say(f"{data['case']}: {'it holds' if proof.holds else 'it does not hold'}\n{words(proof)}", flush=True)
 
 
 def line(name: str, out: Outcome) -> str:
@@ -124,13 +137,18 @@ def line(name: str, out: Outcome) -> str:
 
 
 def summary(there: Path) -> dict:
+    """The judge's word counts where there is one."""
     rows = [json.loads(p.read_text()) for p in sorted(there.glob("*.json"))]
+    passed = lambda r: r["judged"]["passed"] if "judged" in r else r["passed"]  # noqa: E731
+    games = [r for r in rows if not r.get("clean")]
     return {
         "run": there.name,
-        "mended": sum(r["passed"] for r in rows),
-        "of": len(rows),
-        "closed": sum(bool(r["proof"] and r["proof"]["closed"]) for r in rows),
+        "mended": sum(map(passed, games)),
+        "of": len(games),
+        "quiet": sum(r["passed"] for r in rows if r.get("clean")),
+        "clean": len(rows) - len(games),
         "cost": round(sum(r["cost"] for r in rows), 3),
         "fights": sum(r["fights"] for r in rows),
-        "cases": {r["case"]: r["passed"] for r in rows},
+        "seconds": sum(r.get("seconds", 0) for r in rows),
+        "cases": {r["case"]: passed(r) for r in rows},
     }

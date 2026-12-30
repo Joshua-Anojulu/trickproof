@@ -7,14 +7,12 @@ from trickproof.mend import Edit, Mend, apply
 from trickproof.proof import KEEP_EACH, MOST_WINS, NEW, SMALL, fresh, honest, one_way, prove, records, words
 from trickproof.search import HARD
 
+slow = pytest.mark.slow
+
 
 @pytest.fixture(scope="module")
 def mended(base, roll_and_heavy):
     return prove(WORLD, base, [roll_and_heavy], effort=SMALL)
-
-
-def verdicts(proof):
-    return [ok for _, ok, _ in proof.questions()]
 
 
 def test_the_trick_wins_everything_in_the_real_game(roll_and_heavy):
@@ -22,11 +20,13 @@ def test_the_trick_wins_everything_in_the_real_game(roll_and_heavy):
     assert record.floor > 0.5
 
 
+@slow
 def test_the_mend_closes_the_real_hole(mended):
     assert mended.closed and mended.strokes_same and mended.repeats
     assert "yes  The known tricks don't win everything any more" in words(mended)
 
 
+@slow
 def test_changing_nothing_proves_nothing(roll_and_heavy):
     proof = prove(WORLD, WORLD, [roll_and_heavy], effort=SMALL)
     assert not proof.closed and proof.fair and proof.touched == 0
@@ -54,8 +54,8 @@ def test_players_with_one_way_to_fight_can_drink():
 
 
 def test_a_gift_to_players_with_one_way_to_fight_is_noticed(base):
-    gift = Edit("rules.js", "hero.clip === 'charge') damage *= 2;", "hero.clip === 'charge') damage = 0;")
-    change = {p.name: p.change for p in one_way(base, apply(Mend((gift,)), base), fresh("trick", 6, 7))}
+    gift = Edit("rules.js", "hero.clip === 'charge') damage *= 3;", "hero.clip === 'charge') damage = 0;")
+    change = {p.name: p.change for p in one_way(base, apply(Mend((gift,)), base), fresh("honest", 6, 7))}
     assert change["spinner"] > KEEP_EACH and max(change.values()) == change["spinner"]
 
 
@@ -73,6 +73,7 @@ def test_stronger_foes_are_no_mend(base):
     assert sum(p.change for p in players) / len(players) < -0.05
 
 
+@slow
 def test_a_weaker_heavy_blow_is_noticed(base, roll_and_heavy):
     weaker = apply(
         Mend(

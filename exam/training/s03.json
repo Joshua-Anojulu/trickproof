@@ -1,0 +1,74 @@
+{
+ "what": "Foes lose three times the balance a blow should cost them, so they kneel all the time.",
+ "edits": [
+  {
+   "file": "minds.js",
+   "find": "const was = f.balance; f.balance = Math.max(0, was - n);",
+   "replace": "const was = f.balance; f.balance = Math.max(0, was - 3 * n);"
+  }
+ ],
+ "tricks": [
+  [
+   {
+    "button": "guard",
+    "every": 27,
+    "guard": false,
+    "run": false,
+    "ticks": 8,
+    "way": "stand"
+   },
+   {
+    "button": "hold",
+    "every": 28,
+    "guard": true,
+    "run": true,
+    "ticks": 24,
+    "way": "in-left"
+   },
+   {
+    "button": "roll",
+    "every": 50,
+    "guard": false,
+    "run": false,
+    "ticks": 38,
+    "way": "in"
+   },
+   {
+    "button": "strike",
+    "every": 12,
+    "guard": false,
+    "run": false,
+    "ticks": 40,
+    "way": "in"
+   }
+  ],
+  [
+   {
+    "way": "in",
+    "run": false,
+    "button": "roll",
+    "every": 50,
+    "ticks": 38,
+    "guard": false
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "strike",
+    "every": 12,
+    "ticks": 40,
+    "guard": false
+   }
+  ]
+ ],
+ "strength": [
+  {
+   "worst place": 0.583,
+   "all hard places": 0.8
+  },
+  {
+   "worst place": 0.5,
+   "all hard places": 0.75
+  }
+ ]
+}

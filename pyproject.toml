@@ -19,3 +19,4 @@ ignore = ["E501"]  # the formatter keeps code short, and prompts are easier to r
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = ["slow: fights a whole proof. The check on GitHub leaves these out, so run them before a push."]

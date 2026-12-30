@@ -15,8 +15,8 @@ const LONGEST = 100;                       // seconds a fight may last
 const DRUNK = .6;                          // the flask heals after .55 s
 /* ---------- the blind player ---------- */
 // A step of his loop: which way he walks (seen from the nearest foe), running or not, one button, how often he presses it, for how many ticks, the shield up or not.
-export const WAYS = { stand: null, in: 0, back: Math.PI, left: Math.PI / 2, right: -Math.PI / 2, 'in-left': Math.PI / 4, 'in-right': -Math.PI / 4, 'back-left': 3 * Math.PI / 4, 'back-right': -3 * Math.PI / 4 };
-export const BUTTONS = ['none', 'strike', 'hold', 'heavy', 'charge', 'roll', 'jump', 'guard'];
+const WAYS = { stand: null, in: 0, back: Math.PI, left: Math.PI / 2, right: -Math.PI / 2, 'in-left': Math.PI / 4, 'in-right': -Math.PI / 4, 'back-left': 3 * Math.PI / 4, 'back-right': -3 * Math.PI / 4 };
+
 function blind(loop, drinks) {
   let at = 0, left = loop[0].ticks, since = 0, asked = -99, tick = 0;
   return w => {
@@ -60,8 +60,8 @@ async function fight(game, job, seed, n) {
   const { w, middle, senses } = await setUp(game, job.place, job.stats, seed), h = w.hero, all = w.foes.length, full = w.foes.reduce((sum, f) => sum + f.hp, 0);
   const replay = job.player.replay ? job.inputs[n] : null;
   const play = replay ? null : job.player.loop ? blind(job.player.loop, job.player.drinks) : hands(game.players.createPlayer(job.player.style, seed, { flasks: true, ...senses }), job.player.style);
-  const inputs = job.keep === 'inputs' ? [] : null, story = job.keep === 'story' ? [] : null, print = createHash('sha1');
-  let end = 'time', tick = 0, parted = null, empty = 0; const most = (job.player.style === 'leaver' ? 400 : LONGEST) * 60;
+  const inputs = job.keep === 'inputs' ? [] : null, story = job.keep === 'story' ? [] : null;
+  let end = 'time', tick = 0, parted = null, empty = 0, lost = 0; const most = (job.player.style === 'leaver' ? 400 : LONGEST) * 60;
   const marks = job.keep === 'inputs' ? [] : null;        // how the world stands, every tenth of a second: a replay is held against these
   const books = job.keep === 'books' ? { spent: 0, back: 0, backTicks: 0, lost: 0, healed: 0, wounds: 0, safe: 0, hits: 0, harm: 0, largest: 0, begun: 0, arrived: 0, blocked: 0, turned: 0, kneels: 0, finishes: 0, heavies: 0, strokes: 0, rolls: 0 } : null;
   for (; tick < most; tick++) {
@@ -72,7 +72,7 @@ async function fight(game, job, seed, n) {
       if (!input) { const a = Math.atan2(middle.x - h.x, middle.z - h.z), d = Math.hypot(middle.x - h.x, middle.z - h.z); input = d > 1 ? { x: Math.sin(a), z: Math.cos(a), view: a, walk: job.player.style === 'leaver' } : { x: 0, z: 0, view: h.face }; }
     }
     if (inputs) inputs.push({ ...input });
-    const events = w.step(input); if (h.stamina <= 0) empty++;
+    const events = w.step(input); if (h.stamina <= 0) empty++; if (h.hp < life) lost += life - h.hp;
     if (books) {                                        // what he pays, what he gets, and what the foes do about it
       const b = books, ds = h.stamina - breath, dh = h.hp - life; if (ds > 0) { b.back += ds; b.backTicks++; } else b.spent -= ds; if (dh > 0) b.healed += dh; else b.lost -= dh; if (h.safe > 0) b.safe++;
       for (const e of events) {
@@ -90,7 +90,7 @@ async function fight(game, job, seed, n) {
     if (w.kills >= all) { end = 'won'; break; }
   }
   const left = w.foes.reduce((sum, f) => sum + Math.max(0, f.mode === 'dead' ? 0 : f.hp), 0);
-  const out = { seed, end, seconds: +(tick / 60).toFixed(2), health: +(Math.max(0, h.hp) / w.max.hp).toFixed(4), dealt: +Math.min(1, Math.max(0, 1 - left / full)).toFixed(4), empty: +(empty / Math.max(1, tick)).toFixed(4) };
+  const out = { seed, end, seconds: +(tick / 60).toFixed(2), health: +(Math.max(0, h.hp) / w.max.hp).toFixed(4), dealt: +Math.min(1, Math.max(0, 1 - left / full)).toFixed(4), empty: +(empty / Math.max(1, tick)).toFixed(4), lost: +(lost / w.max.hp).toFixed(3) };
   if (inputs) Object.assign(out, { inputs, marks }); if (story) out.story = story; if (books) out.books = books; if (replay) out.parted = parted === null ? null : +(parted / 60).toFixed(2);
   return out;
 }

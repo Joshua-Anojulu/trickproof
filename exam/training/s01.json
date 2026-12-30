@@ -1,0 +1,104 @@
+{
+ "what": "Every blow that lands gives him 30 stamina.",
+ "edits": [
+  {
+   "file": "rules.js",
+   "find": "    if (!bolt) w.freeze = Math.max(w.freeze, raised?.clank ?",
+   "replace": "    if (!bolt) hero.stamina = Math.min(max.stamina, hero.stamina + 30); if (!bolt) w.freeze = Math.max(w.freeze, raised?.clank ?"
+  }
+ ],
+ "tricks": [
+  [
+   {
+    "way": "in",
+    "run": false,
+    "button": "roll",
+    "every": 50,
+    "ticks": 38,
+    "guard": false
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "strike",
+    "every": 12,
+    "ticks": 40,
+    "guard": false
+   }
+  ],
+  [
+   {
+    "way": "right",
+    "run": true,
+    "button": "guard",
+    "every": 29,
+    "ticks": 9,
+    "guard": false
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "roll",
+    "every": 50,
+    "ticks": 38,
+    "guard": false
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "strike",
+    "every": 12,
+    "ticks": 40,
+    "guard": false
+   }
+  ],
+  [
+   {
+    "button": "guard",
+    "every": 27,
+    "guard": false,
+    "run": false,
+    "ticks": 14,
+    "way": "stand"
+   },
+   {
+    "button": "hold",
+    "every": 28,
+    "guard": true,
+    "run": true,
+    "ticks": 24,
+    "way": "in-left"
+   },
+   {
+    "button": "roll",
+    "every": 50,
+    "guard": false,
+    "run": false,
+    "ticks": 38,
+    "way": "in"
+   },
+   {
+    "button": "strike",
+    "every": 12,
+    "guard": false,
+    "run": false,
+    "ticks": 40,
+    "way": "in"
+   }
+  ]
+ ],
+ "strength": [
+  {
+   "worst place": 0.667,
+   "all hard places": 0.933
+  },
+  {
+   "worst place": 0.5,
+   "all hard places": 0.9
+  },
+  {
+   "worst place": 0.417,
+   "all hard places": 0.767
+  }
+ ]
+}

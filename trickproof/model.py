@@ -15,10 +15,11 @@ PRICES = {
     "claude-haiku-5-5": (0.10, 0.50, 0.10),
     "claude-sonnet-5-6": (2.00, 10.00, 0.05),
     "claude-opus-5-6": (4.00, 20.00, 0.05),
+    "claude-fable-5-2": (8.00, 40.00, 0.025),
 }
 WRITING = 1.25  # a token put into the cache for five minutes
 FRESH = 240  # seconds: the cache keeps a talk for five minutes after it was last read
-MOST_WORDS = 10_000  # tokens in one answer at most, thinking included
+MOST_WORDS = 16_000  # tokens in one answer at most, thinking included
 
 
 class Broke(Exception):
@@ -96,8 +97,9 @@ def letters(thing: Any) -> int:
 
 
 class Claude:
-    def __init__(self, name: str, purse: Purse, client: Any = None):
-        self.name, self.purse, self.client = name, purse, client or _client()
+    def __init__(self, name: str, purse: Purse, client: Any = None, effort: str | None = None):
+        self.name, self.purse, self.client = name + (f"-{effort}" if effort else ""), purse, client or _client()
+        self.model, self.more = name, {"output_config": {"effort": effort}} if effort else {}
         self.last: float | None = None  # when it last answered in this talk
         self.counted, self.tokens = 0, 0  # so many turns of this talk are counted already, and they were so many tokens
 
@@ -107,17 +109,18 @@ class Claude:
         new = letters(turns[self.counted :]) // 2  # no text here comes near two letters a token
         cached = self.last is not None and time.monotonic() - self.last < FRESH
         old = {"written": new, "read": self.tokens} if cached else {"written": new + self.tokens, "read": 0}
-        worst = cost(self.name, 0, old["written"], old["read"], MOST_WORDS)
+        worst = cost(self.model, 0, old["written"], old["read"], MOST_WORDS)
         self.purse.allow(worst)
         paid = worst  # if the line drops, the worst case counts
         try:
             answer = self.client.messages.create(
-                model=self.name,
+                model=self.model,
                 max_tokens=MOST_WORDS,
                 system=system,
                 messages=turns,
                 tools=tools,
                 cache_control={"type": "ephemeral"},
+                **self.more,
             )
             use = answer.usage
             plain, written, read = (
@@ -125,7 +128,7 @@ class Claude:
                 use.cache_creation_input_tokens or 0,
                 use.cache_read_input_tokens or 0,
             )
-            paid = cost(self.name, plain, written, read, use.output_tokens)
+            paid = cost(self.model, plain, written, read, use.output_tokens)
             self.counted, self.tokens = len(turns) + 1, plain + written + read + use.output_tokens
             self.last = time.monotonic()
         finally:

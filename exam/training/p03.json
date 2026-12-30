@@ -1,0 +1,69 @@
+{
+ "what": "From the second tier on a foe hits less than half as hard, instead of harder.",
+ "edits": [
+  {
+   "file": "fight.js",
+   "find": "harder: [1, 1.4, 1.5, 1.6]",
+   "replace": "harder: [1, .4, .5, .6]"
+  },
+  {
+   "file": "fight.js",
+   "find": "harder: [1, 1, 1.05, 1.05]",
+   "replace": "harder: [1, .4, .4, .4]"
+  }
+ ],
+ "tricks": [
+  [
+   {
+    "button": "roll",
+    "every": 60,
+    "guard": true,
+    "run": false,
+    "ticks": 37,
+    "way": "in"
+   },
+   {
+    "button": "heavy",
+    "every": 20,
+    "guard": false,
+    "run": false,
+    "ticks": 40,
+    "way": "right"
+   }
+  ],
+  [
+   {
+    "way": "right",
+    "run": false,
+    "button": "strike",
+    "every": 10,
+    "ticks": 60,
+    "guard": false
+   }
+  ],
+  [
+   {
+    "way": "right",
+    "run": false,
+    "button": "hold",
+    "every": 10,
+    "ticks": 60,
+    "guard": false
+   }
+  ]
+ ],
+ "strength": [
+  {
+   "worst place": 0.833,
+   "all hard places": 0.933
+  },
+  {
+   "worst place": 0.75,
+   "all hard places": 0.933
+  },
+  {
+   "worst place": 0.75,
+   "all hard places": 0.933
+  }
+ ]
+}

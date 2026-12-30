@@ -6,7 +6,6 @@ import json
 import os
 import subprocess
 from dataclasses import dataclass
-from functools import lru_cache
 from pathlib import Path
 
 from . import room
@@ -89,7 +88,6 @@ def strokes(rules: Path) -> dict:
     return json.loads(done.stdout)
 
 
-@lru_cache(maxsize=64)
 def answers(rules: Path, tries: int = 60, *, workers: int = WORKERS) -> dict[str, dict[str, float]]:
     """For each blow of a foe: what each answer to it is worth, in points."""
     done = room.run(str(ANSWERS), str(rules), str(workers), str(tries), seconds=600)

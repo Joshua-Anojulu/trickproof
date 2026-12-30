@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from .agent import Work, say_trick
+from .agent import Work
 from .mend import Mend, apply
-from .proof import EXAM, MOST_WINS, Effort, Proof, prove, words
+from .proof import MOST_WINS, SCREEN, Effort, Proof, prove, words
+from .say import say_trick, say_wins
 
-ROUNDS = 2
+ROUNDS = 3
+QUICK = replace(SCREEN, search=300, first=2, second=8)  # enough to see whether an edit is needed
 
 
 @dataclass
@@ -44,10 +46,18 @@ class Outcome:
 def failed(proof: Proof) -> str:
     """What a mender is told after a proof that didn't hold."""
     text = "The proof said no:\n" + words(proof)
-    if not proof.closed:
-        best = proof.best
-        text += f"\n\nThe best trick under that mend wins {', '.join(f'{n / best.each:.0%} at the {p}' for p, n in best.wins.items())}:\n{say_trick(best.steps)}"
+    if proof.best.floor > MOST_WINS:
+        text += f"\n\nThe best trick under that mend wins {say_wins(proof.best)}:\n{say_trick(proof.best.steps)}"
     return text
+
+
+def smaller(mend: Mend, holds) -> Mend:
+    """Leaves out every edit that isn't needed. `holds` says whether what is left still does."""
+    for one in list(mend.edits):
+        rest = tuple(e for e in mend.edits if e != one)
+        if rest and holds(Mend(rest, mend.why)):
+            mend = Mend(rest, mend.why)
+    return mend
 
 
 def repair(
@@ -58,7 +68,8 @@ def repair(
     meant: Path | None = None,
     last: Mend | None = None,
     rounds: int = ROUNDS,
-    effort: Effort = EXAM,
+    effort: Effort = SCREEN,
+    confirm: Effort = SCREEN,
     salt: int = 1,
     keep=lambda _: None,
     say=lambda _: None,
@@ -66,43 +77,56 @@ def repair(
     """`tricks`: loops that win everything under these rules. The proof of each round is done with new fights, and so is the last one.
     `last`: a mend from an earlier run to go on from."""
     out, tricks, told = Outcome(mender.name), [list(t) for t in tricks], ""
+
+    def held(mend: Mend, number: int, how: Effort) -> bool:
+        out.proof = prove(rules, apply(mend, rules), tricks, meant=meant, effort=how, salt=100 * salt + number)
+        return out.proof.holds
+
+    def learn() -> str:
+        if out.proof.best.floor > MOST_WINS and out.proof.best.steps not in tricks:
+            tricks.append(out.proof.best.steps)
+        return failed(out.proof)
+
     if last:
         out.mend = last
-        out.proof = prove(rules, apply(last, rules), tricks, meant=meant, effort=effort, salt=100 * salt)
-        out.rounds.append({"mend": last.plain(), "holds": out.proof.holds, "words": words(out.proof), "earlier": True})
-        say(f"the mend from before: {'the proof holds' if out.proof.holds else 'the proof says no'}")
-        if out.proof.holds:
+        ok = held(last, 0, effort)
+        out.rounds.append({"mend": last.plain(), "holds": ok, "words": words(out.proof), "earlier": True})
+        say(f"the mend from before: {'the proof holds' if ok else 'the proof says no'}")
+        if ok:
             return out
-        told = failed(out.proof)
-        if out.proof.best.floor > MOST_WINS:
-            tricks.append(out.proof.best.steps)
+        told = learn()
     for n in range(1, rounds + 1):
-        work: Work = mender.mend(rules, tricks, meant=meant, last=out.mend, told=told, salt=100 * salt + n, keep=keep)
+        work: Work = mender.mend(rules, tricks, meant=meant, last=out.mend, told=told, salt=100 * salt, keep=keep)
         out.cost, out.fights, out.tries = out.cost + work.cost, out.fights + work.fights, out.tries + work.tries
-        if not work.mend:
-            out.note = f"no mend in round {n}: {work.ended}"
+        if not work.mend or work.mend.edits == (out.mend and out.mend.edits):
+            out.note = f"no new mend in round {n}: {work.ended}"
             return out
         out.mend = work.mend
-        there = apply(work.mend, rules)
-        out.proof = prove(rules, there, tricks, meant=meant, effort=effort, salt=100 * salt + 10 * n)
-        out.rounds.append(
-            {
-                "mend": work.mend.plain(),
-                "holds": out.proof.holds,
-                "words": words(out.proof),
-                "tries": work.tries,
-                "turns": work.turns,
-                "cost": work.cost,
-                "ended": work.ended,
-            }
-        )
-        say(f"round {n}: {'the proof holds' if out.proof.holds else 'the proof says no'}")
-        if out.proof.holds:
+        ok = held(out.mend, 10 * n, effort)
+        one = {
+            "mend": out.mend.plain(),
+            "holds": ok,
+            "words": words(out.proof),
+            "tries": work.tries,
+            "turns": work.turns,
+            "cost": work.cost,
+            "ended": work.ended,
+        }
+        out.rounds.append(one)
+        say(f"round {n}: {'the proof holds' if ok else 'the proof says no'}")
+        if ok:
+            if len(out.mend.edits) > 1:
+                parts = iter(range(6, 10))
+                small = smaller(out.mend, lambda m, p=parts, n=n: held(m, 10 * n + next(p), QUICK))
+                if small.edits != out.mend.edits:
+                    say(f"{len(small.edits)} of its {len(out.mend.edits)} edits are enough")
+                    one["smaller"], out.mend = small.plain(), small
             # It may have held by luck, and this mend was chosen because it held. So once more, with fights nobody has seen.
-            out.proof = prove(rules, there, tricks, meant=meant, effort=effort, salt=100 * salt + 10 * n + 5)
-            say(f"once more: {'it holds' if out.proof.holds else 'it does not hold'}")
-            return out
-        told = failed(out.proof)
-        if not out.proof.closed and out.proof.best.floor > MOST_WINS:
-            tricks.append(out.proof.best.steps)
+            ok = held(out.mend, 10 * n + 5, confirm)
+            say(f"once more: {'it holds' if ok else 'it does not hold'}")
+            one["once more"] = words(out.proof)
+            if ok:
+                return out
+        told = learn()
+    out.note = "the proof said no in the last round"
     return out

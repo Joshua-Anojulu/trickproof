@@ -10,64 +10,72 @@
  "tricks": [
   [
    {
-    "way": "back",
+    "button": "guard",
+    "every": 27,
+    "guard": false,
     "run": false,
+    "ticks": 5,
+    "way": "left"
+   },
+   {
+    "button": "heavy",
+    "every": 20,
+    "guard": false,
+    "run": false,
+    "ticks": 40,
+    "way": "right"
+   }
+  ],
+  [
+   {
+    "button": "heavy",
+    "every": 10,
+    "guard": true,
+    "run": false,
+    "ticks": 3,
+    "way": "in"
+   },
+   {
+    "button": "heavy",
+    "every": 12,
+    "guard": false,
+    "run": false,
+    "ticks": 40,
+    "way": "left"
+   }
+  ],
+  [
+   {
+    "button": "roll",
+    "every": 60,
+    "guard": false,
+    "run": false,
+    "ticks": 38,
+    "way": "in"
+   },
+   {
     "button": "none",
     "every": 10,
-    "ticks": 30,
-    "guard": false
+    "guard": false,
+    "run": false,
+    "ticks": 40,
+    "way": "right"
    },
    {
-    "way": "in",
-    "run": false,
-    "button": "heavy",
-    "every": 30,
-    "ticks": 36,
-    "guard": false
-   }
-  ],
-  [
-   {
-    "way": "in",
-    "run": false,
     "button": "roll",
     "every": 60,
+    "guard": false,
+    "run": false,
     "ticks": 38,
-    "guard": false
+    "way": "in"
    },
    {
-    "way": "left",
-    "run": false,
-    "button": "guard",
-    "every": 24,
-    "ticks": 50,
-    "guard": true
-   },
-   {
-    "way": "in",
-    "run": false,
     "button": "heavy",
     "every": 60,
-    "ticks": 34,
-    "guard": false
-   }
-  ],
-  [
-   {
-    "way": "in",
+    "guard": false,
     "run": false,
-    "button": "roll",
-    "every": 60,
-    "ticks": 38,
-    "guard": false
-   },
-   {
-    "way": "in",
-    "run": false,
-    "button": "heavy",
-    "every": 60,
-    "ticks": 34,
-    "guard": false
+    "ticks": 45,
+    "way": "in"
    }
   ]
  ],

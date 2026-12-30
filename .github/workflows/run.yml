@@ -5,55 +5,45 @@ on:
       which:
         description: Which games
         type: choice
-        options: [practice, secret, real]
-        default: practice
+        options: [training, secret, real]
+        default: training
       mender:
         description: Who mends
         type: choice
-        options: [claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6, tuner]
+        options: [claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6, claude-fable-5-2, tuner]
         default: claude-haiku-5-5
+      effort:
+        description: How long it thinks (low, medium, high, xhigh, max; empty for the model's own habit)
+        default: ""
       most:
         description: Dollars at most for each game
-        default: "0.10"
+        default: "0.50"
       only:
-        description: One game only, such as p01 (empty for all)
+        description: Some games only, such as "p01 s05" (empty for all)
         default: ""
+      parts:
+        description: On so many computers
+        type: choice
+        options: ["1", "2", "3", "4"]
+        default: "1"
+      at_once:
+        description: So many games side by side on each
+        default: "4"
       after:
         description: The real game only, go on from the mend of an earlier run, such as runs/10-…/real.json
         default: ""
 permissions: {}
 concurrency:
-  group: run-${{ inputs.which }}-${{ inputs.mender }}-${{ inputs.only }}
+  group: run-${{ inputs.which }}-${{ inputs.mender }}-${{ inputs.effort }}-${{ inputs.only }}
 jobs:
-  list:
-    name: List the games
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    outputs:
-      cases: ${{ steps.cases.outputs.cases }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - id: cases
-        env:
-          WHICH: ${{ inputs.which }}
-          ONLY: ${{ inputs.only }}
-        run: |
-          if [ "$WHICH" = real ]; then echo 'cases=["real"]' >> "$GITHUB_OUTPUT"; exit; fi
-          if [ -n "$ONLY" ]; then test -f "exam/$WHICH/$ONLY.json"; echo "cases=$(jq -nc --arg only "$ONLY" '[$only]')" >> "$GITHUB_OUTPUT"; exit; fi
-          echo "cases=$(cd "exam/$WHICH" && printf '%s\n' *.json | jq -Rnc '[inputs | rtrimstr(".json")]')" >> "$GITHUB_OUTPUT"
   mend:
-    name: Mend ${{ matrix.case }}
-    needs: list
+    name: Mend ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
-        case: ${{ fromJSON(needs.list.outputs.cases) }}
+        part: ${{ fromJSON(inputs.which == 'real' && '[1]' || inputs.parts == '4' && '[1,2,3,4]' || inputs.parts == '3' && '[1,2,3]' || inputs.parts == '2' && '[1,2]' || '[1]') }}
     permissions:
       contents: read
       id-token: write # lets GitHub vouch for this repo, so Claude needs no key
@@ -73,19 +63,28 @@ jobs:
           ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           WHICH: ${{ inputs.which }}
-          CASE: ${{ matrix.case }}
           MENDER: ${{ inputs.mender }}
+          EFFORT: ${{ inputs.effort }}
           MOST: ${{ inputs.most }}
+          ONLY: ${{ inputs.only }}
+          PART: ${{ matrix.part }}/${{ inputs.parts }}
+          AT_ONCE: ${{ inputs.at_once }}
           AFTER: ${{ inputs.after }}
         run: |
           if [ -n "$AFTER" ]; then cp "$AFTER" before.json; fi
           rm -rf runs # what earlier runs left in the repo stays out of this one's results
-          if [ "$WHICH" = real ]; then uv run python -m trickproof mend --with "$MENDER" --most "$MOST" ${AFTER:+--after before.json}
-          else uv run python -m trickproof exam "$WHICH" --only "$CASE" --with "$MENDER" --most "$MOST"; fi
+          who=(--with "$MENDER" --most "$MOST" ${EFFORT:+--effort "$EFFORT"})
+          if [ "$WHICH" = real ]; then
+            if [ -n "$AFTER" ]; then from=(--after before.json); else from=(--tricks exam/real.json); fi
+            uv run python -m trickproof mend "${who[@]}" "${from[@]}"
+          else
+            read -ra names <<< "$ONLY"
+            uv run python -m trickproof exam "$WHICH" "${who[@]}" --part "$PART" --at-once "$AT_ONCE" ${ONLY:+--only "${names[@]}"}
+          fi
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ matrix.case }}
+          name: part-${{ matrix.part }}
           path: runs/
   keep:
     name: Keep

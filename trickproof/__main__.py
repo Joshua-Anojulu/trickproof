@@ -3,8 +3,8 @@
 python -m trickproof find                                   search the real game for tricks
 python -m trickproof prove mend.json                        hold a mend of the real game against the marks
 python -m trickproof mend --with tuner                      find, mend, prove: the whole loop on the real game
-python -m trickproof exam practice --with claude-sonnet-5-6 --most 1.00
-python -m trickproof judge runs/11-exam-…                   hold the mends of an earlier run against the proof as it is now
+python -m trickproof exam training --with claude-sonnet-5-6 --most 1.00
+python -m trickproof judge runs/11-exam-…                   the last word on the mends of a run, without a model
 python -m trickproof sum                                    what came out of all exams so far
 """
 
@@ -12,39 +12,36 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Callable
 from pathlib import Path
 
 from . import cases, exam
-from .agent import Mender, say_trick
+from .agent import Mender
+from .holes import different
 from .lab import WORLD
 from .mend import Mend, apply
 from .model import PRICES, Claude, Purse
-from .proof import MOST_WINS, REAL, Record, fresh, prove, records, words
-from .search import search, shape
+from .proof import JUDGE, MOST_WINS, finals, prove, toughest, words
+from .say import say_trick
+from .search import search
 from .tuner import Tuner
 
 
-def mender(args):
+def maker(args) -> Callable:
+    """Gives a new mender for each game, each with its own purse."""
     if args.mender == "tuner":
-        return Tuner()
+        return Tuner
     if args.most is None:
-        raise SystemExit("A run with a model needs --most, the most dollars it may spend.")
-    return Mender(Claude(args.mender, Purse(args.most)))
-
-
-def different(seen: list[Record]) -> list[Record]:
-    """The best first, and of each kind of trick only the best."""
-    best = {}
-    for r in sorted(seen, key=lambda r: (-r.floor, -r.rate)):
-        best.setdefault(shape(r.steps), r)
-    return list(best.values())
+        raise SystemExit("A run with a model needs --most, the most dollars it may spend on one game.")
+    return lambda: Mender(Claude(args.mender, Purse(args.most), effort=args.effort))
 
 
 def find(rules: Path, most: int, seed: int = 1) -> list[list[dict]]:
     """Searches, and keeps the tricks that win everything on fights they haven't been chosen by."""
     pool, used = search(rules, most=most, seed=seed, stats="start", say=print)
-    seen = different(records(rules, [t.steps for t in pool[:10]], fresh("trick", 40, seed)))
-    print(f"{used} fights of searching. The best, on fresh fights:")
+    left, more = finals(rules, [], [*(t.steps for t in pool[:10]), *toughest()], JUDGE, seed)
+    seen = different(left)
+    print(f"{used + more} fights of searching. The best, on fresh fights:")
     for r in seen[:3]:
         print(
             f"\n{r.rate:.0%} of all hard fights, {r.floor:.0%} at the {r.stopper}, which stops it best:\n{say_trick(r.steps)}"
@@ -64,14 +61,21 @@ def main() -> None:
     for name in ("mend", "exam"):
         one = what.add_parser(name)
         if name == "exam":
-            one.add_argument("which", choices=("practice", "secret"))
-            one.add_argument("--only")
+            one.add_argument("which", choices=cases.SETS)
+            one.add_argument("--only", nargs="*", help="some games only, such as p01 s05")
+            one.add_argument(
+                "--part", default="1/1", help="2/3: the second of three equal parts, for several computers"
+            )
+            one.add_argument("--at-once", type=int, default=1, help="so many games side by side")
         else:
             one.add_argument("--after", type=Path, help="go on from the mend of an earlier run")
+            one.add_argument("--tricks", type=Path, help="tricks that are known already, as in exam/real.json")
         one.add_argument("--with", dest="mender", choices=("tuner", *PRICES), default="tuner")
-        one.add_argument("--most", type=float)
+        one.add_argument("--effort", choices=("low", "medium", "high", "xhigh", "max"))
+        one.add_argument("--most", type=float, help="dollars, for each game")
     one = what.add_parser("judge")
     one.add_argument("run", type=Path)
+    one.add_argument("--only", nargs="*")
     what.add_parser("sum")
     args = ask.parse_args()
 
@@ -80,7 +84,7 @@ def main() -> None:
     elif args.what == "prove":
         mend = Mend.read(json.loads(args.mend.read_text()))
         tricks = json.loads((cases.EXAM / "real.json").read_text())["tricks"]
-        proof = prove(WORLD, apply(mend), tricks, effort=REAL, say=print)
+        proof = prove(WORLD, apply(mend), tricks, effort=JUDGE, say=print)
         print(words(proof))
         raise SystemExit(0 if proof.holds else 1)
     elif args.what == "mend":
@@ -88,27 +92,33 @@ def main() -> None:
         if args.after:
             before = json.loads(args.after.read_text())
             tricks, last = before["tricks"], Mend.read(before["mend"])
+        elif args.tricks:
+            tricks = json.loads(args.tricks.read_text())["tricks"]
         else:
             tricks = find(WORLD, 4000)
         if not tricks:
             raise SystemExit("No trick wins everything. There is nothing to mend.")
-        _, out = exam.real(tricks, mender(args), last=last)
+        _, out = exam.real(tricks, maker(args)(), last=last)
         if out.mend:
             print(json.dumps(out.mend.plain(), indent=1, ensure_ascii=False))
         for one in out.rounds:
             print(f"\n{one['words']}")
         if out.passed:
-            print(f"\nOnce more, on other fights:\n{words(out.proof)}")
+            print(f"\nOnce more, longer and on other fights:\n{words(out.proof)}")
     elif args.what == "judge":
-        exam.judge(args.run)
+        exam.judge(args.run, only=args.only)
     elif args.what == "exam":
-        there = exam.sit(args.which, mender(args), only=args.only)
+        part, parts = map(int, args.part.split("/"))
+        names = args.only or [c.name for c in cases.load(args.which)]
+        there = exam.sit(args.which, maker(args), only=names[part - 1 :: parts], at_once=args.at_once)
         print(json.dumps(exam.summary(there), indent=1))
     else:
         for there in sorted(p for p in exam.RUNS.glob("*") if p.is_dir()):
             s = exam.summary(there)
             print(
-                f"{s['run']}: mended {s['mended']} of {s['of']}, hole closed in {s['closed']}, {s['fights']} fights, ${s['cost']}"
+                f"{s['run']}: mended {s['mended']} of {s['of']}"
+                + (f", quiet in {s['quiet']} of {s['clean']} without a hole" if s["clean"] else "")
+                + f", {s['fights']} fights, ${s['cost']}"
             )
 
 

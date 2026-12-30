@@ -14,7 +14,7 @@
     "run": false,
     "button": "roll",
     "every": 50,
-    "ticks": 39,
+    "ticks": 38,
     "guard": false
    },
    {
@@ -28,31 +28,53 @@
   ],
   [
    {
-    "way": "in",
+    "way": "back-right",
     "run": false,
-    "button": "roll",
-    "every": 50,
-    "ticks": 38,
+    "button": "none",
+    "every": 9,
+    "ticks": 48,
     "guard": false
    },
    {
-    "way": "in",
-    "run": true,
+    "way": "in-left",
+    "run": false,
+    "button": "strike",
+    "every": 6,
+    "ticks": 29,
+    "guard": true
+   },
+   {
+    "way": "in-left",
+    "run": false,
     "button": "hold",
-    "every": 12,
-    "ticks": 50,
+    "every": 11,
+    "ticks": 31,
+    "guard": false
+   }
+  ],
+  [
+   {
+    "way": "right",
+    "run": false,
+    "button": "strike",
+    "every": 10,
+    "ticks": 60,
     "guard": false
    }
   ]
  ],
  "strength": [
   {
-   "worst place": 0.875,
-   "all hard places": 0.92
+   "worst place": 0.75,
+   "all hard places": 0.883
   },
   {
-   "worst place": 0.775,
-   "all hard places": 0.935
+   "worst place": 0.667,
+   "all hard places": 0.867
+  },
+  {
+   "worst place": 0.5,
+   "all hard places": 0.867
   }
  ]
 }

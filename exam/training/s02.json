@@ -28,45 +28,29 @@
   ],
   [
    {
-    "way": "in",
-    "run": false,
-    "button": "roll",
-    "every": 60,
-    "ticks": 38,
+    "way": "left",
+    "run": true,
+    "button": "strike",
+    "every": 10,
+    "ticks": 32,
     "guard": false
    },
    {
-    "way": "in-left",
+    "way": "right",
     "run": false,
-    "button": "none",
-    "every": 20,
-    "ticks": 14,
-    "guard": true
-   },
-   {
-    "way": "in",
-    "run": false,
-    "button": "heavy",
-    "every": 60,
-    "ticks": 34,
+    "button": "strike",
+    "every": 10,
+    "ticks": 60,
     "guard": false
    }
   ],
   [
    {
-    "way": "in",
+    "way": "right",
     "run": false,
-    "button": "roll",
-    "every": 60,
-    "ticks": 38,
-    "guard": false
-   },
-   {
-    "way": "in",
-    "run": false,
-    "button": "heavy",
-    "every": 60,
-    "ticks": 34,
+    "button": "strike",
+    "every": 10,
+    "ticks": 60,
     "guard": false
    }
   ]
@@ -81,8 +65,8 @@
    "all hard places": 1.0
   },
   {
-   "worst place": 0.975,
-   "all hard places": 0.995
+   "worst place": 0.917,
+   "all hard places": 0.983
   }
  ]
 }

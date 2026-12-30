@@ -1,0 +1,96 @@
+{
+ "what": "Every blow that lands gives him 9 health.",
+ "edits": [
+  {
+   "file": "rules.js",
+   "find": "    if (!bolt) w.freeze = Math.max(w.freeze, raised?.clank ?",
+   "replace": "    if (!bolt) hero.hp = Math.min(max.hp, hero.hp + 9); if (!bolt) w.freeze = Math.max(w.freeze, raised?.clank ?"
+  }
+ ],
+ "tricks": [
+  [
+   {
+    "way": "right",
+    "run": false,
+    "button": "strike",
+    "every": 28,
+    "ticks": 58,
+    "guard": false
+   }
+  ],
+  [
+   {
+    "way": "right",
+    "run": false,
+    "button": "strike",
+    "every": 10,
+    "ticks": 60,
+    "guard": false
+   },
+   {
+    "button": "roll",
+    "every": 300,
+    "guard": false,
+    "run": false,
+    "ticks": 61,
+    "way": "right"
+   },
+   {
+    "way": "in",
+    "run": false,
+    "button": "strike",
+    "every": 10,
+    "ticks": 30,
+    "guard": false
+   }
+  ],
+  [
+   {
+    "button": "guard",
+    "every": 27,
+    "guard": false,
+    "run": false,
+    "ticks": 14,
+    "way": "stand"
+   },
+   {
+    "button": "hold",
+    "every": 28,
+    "guard": true,
+    "run": true,
+    "ticks": 24,
+    "way": "in-left"
+   },
+   {
+    "button": "roll",
+    "every": 50,
+    "guard": false,
+    "run": false,
+    "ticks": 38,
+    "way": "in"
+   },
+   {
+    "button": "strike",
+    "every": 12,
+    "guard": false,
+    "run": false,
+    "ticks": 40,
+    "way": "in"
+   }
+  ]
+ ],
+ "strength": [
+  {
+   "worst place": 0.917,
+   "all hard places": 0.967
+  },
+  {
+   "worst place": 0.667,
+   "all hard places": 0.917
+  },
+  {
+   "worst place": 0.667,
+   "all hard places": 0.867
+  }
+ ]
+}

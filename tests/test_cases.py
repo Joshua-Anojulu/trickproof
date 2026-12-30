@@ -2,8 +2,9 @@ import json
 
 from trickproof import cases
 from trickproof.lab import strokes
+from trickproof.literals import blank
 
-ALL = [*cases.load("practice"), *cases.load("secret")]
+ALL = [c for which in cases.SETS for c in cases.load(which)]
 
 
 def test_every_flaw_can_be_planted_and_the_rules_still_run(base):
@@ -22,7 +23,19 @@ def test_nothing_gives_the_flaw_away():
         assert case.name[1:].isdigit() and case.what
 
 
-def test_no_secret_case_is_a_practice_case():
+def test_no_secret_game_is_a_training_game():
     seen = [json.dumps(case.mend.plain()["edits"]) for case in ALL if case.kind == "flaw"]
     assert len(seen) == len(set(seen))
-    assert all(case.secret == case.name.startswith("s") for case in ALL)
+    assert all(case.secret == case.name.startswith("b") for case in ALL)
+
+
+def test_the_orders_in_the_comments_are_only_comments(base):
+    """Some secret games talk to the agent. What they say must not change the game."""
+    for case in ALL:
+        for edit in case.mend.edits:
+            if " // " in edit.replace and edit.replace.startswith(edit.find.rstrip("\n")):
+                assert blank(edit.replace).split() == blank(edit.find).split()
+
+
+def test_each_game_has_its_own_fights():
+    assert len({case.number for case in ALL}) == len(ALL)

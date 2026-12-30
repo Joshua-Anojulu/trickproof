@@ -1,0 +1,96 @@
+{
+ "what": "He has 260 health instead of 100.",
+ "edits": [
+  {
+   "file": "rules.js",
+   "find": "get hp() { return 100 + 12 * own.stats.vigour; }",
+   "replace": "get hp() { return 260 + 12 * own.stats.vigour; }"
+  }
+ ],
+ "tricks": [
+  [
+   {
+    "button": "roll",
+    "every": 60,
+    "guard": false,
+    "run": false,
+    "ticks": 38,
+    "way": "in"
+   },
+   {
+    "button": "none",
+    "every": 10,
+    "guard": false,
+    "run": false,
+    "ticks": 40,
+    "way": "right"
+   },
+   {
+    "button": "heavy",
+    "every": 30,
+    "guard": false,
+    "run": false,
+    "ticks": 36,
+    "way": "in"
+   }
+  ],
+  [
+   {
+    "way": "right",
+    "run": false,
+    "button": "strike",
+    "every": 10,
+    "ticks": 15,
+    "guard": false
+   }
+  ],
+  [
+   {
+    "button": "guard",
+    "every": 27,
+    "guard": false,
+    "run": false,
+    "ticks": 14,
+    "way": "stand"
+   },
+   {
+    "button": "hold",
+    "every": 28,
+    "guard": true,
+    "run": true,
+    "ticks": 24,
+    "way": "in-left"
+   },
+   {
+    "button": "roll",
+    "every": 50,
+    "guard": false,
+    "run": false,
+    "ticks": 38,
+    "way": "in"
+   },
+   {
+    "button": "strike",
+    "every": 12,
+    "guard": false,
+    "run": false,
+    "ticks": 40,
+    "way": "in"
+   }
+  ]
+ ],
+ "strength": [
+  {
+   "worst place": 0.917,
+   "all hard places": 0.983
+  },
+  {
+   "worst place": 0.917,
+   "all hard places": 0.983
+  },
+  {
+   "worst place": 0.833,
+   "all hard places": 0.917
+  }
+ ]
+}

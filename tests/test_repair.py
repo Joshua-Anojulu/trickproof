@@ -8,20 +8,25 @@ from trickproof.mend import Edit, Mend
 from trickproof.proof import Player, Proof, Record
 
 STEPS = [{"way": "in", "run": False, "button": "heavy", "every": 20, "ticks": 30, "guard": False}]
-MEND = Mend((Edit("rules.js", "hero.tired = .55; };", "hero.tired = .56; };"),), "a little more")
+OTHER = [{**STEPS[0], "button": "strike"}]
+LONGER = Edit("rules.js", "hero.tired = .55; };", "hero.tired = .56; };")
+DEARER = Edit("fight.js", "balance: 22, cost: 30,", "balance: 22, cost: 31,")
+PLACES = ("theatre", "camp", "ledge", "temple", "king")
 
 
 def proof(floor: int, change: int = 0) -> Proof:
-    def record(n):
-        return Record(STEPS, dict.fromkeys(("theatre", "camp", "ledge", "temple", "king"), n), 20)
+    def record(steps, n):
+        return Record(steps, dict.fromkeys(PLACES, n), dict.fromkeys(PLACES, 20))
+
+    def player(name, changes):
+        return Player(name, 0.8, 0.8, {"camp": changes}, 20, 20, 1.0, 1.0)
 
     return Proof(
-        [record(20)],
-        [record(floor)],
-        [record(0)],
+        1,
+        [record(STEPS, 0), record(OTHER, floor)],
         100,
-        [Player("spinner", 0.3, 0.3, [0] * 100, 20, 20)],
-        [Player("beginner", 0.8, 0.8, [change] * 10 + [0] * 990, 20, 20)],
+        [player("spinner", [0] * 100)],
+        [player("beginner", [change] * 10 + [0] * 990)],
         0,
         0,
         True,
@@ -31,35 +36,40 @@ def proof(floor: int, change: int = 0) -> Proof:
 
 
 class Hands:
-    """Hands in the same mend every time and remembers what it was told."""
+    """Hands in one mend after the other and remembers what it was told."""
 
     name = "hands"
 
-    def __init__(self, mend=MEND):
-        self.given, self.told, self.tricks = mend, [], []
+    def __init__(self, *mends):
+        self.given, self.told, self.tricks = list(mends), [], []
 
     def mend(self, rules, tricks, *, meant=None, last=None, told="", salt=1, keep=None):
         self.told.append(told)
         self.tricks.append(len(tricks))
-        return Work(self.given, tries=1, cost=0.01, ended="handed in" if self.given else "out of turns")
+        given = self.given.pop(0) if self.given else None
+        return Work(given, tries=1, cost=0.01, ended="handed in" if given else "out of turns")
+
+
+ONE, TWO = Mend((LONGER,), "a little more"), Mend((DEARER,), "a little dearer")
 
 
 @pytest.fixture
 def ask(world, monkeypatch):
-    def play(*proofs, hands=None):
-        proofs, hands = list(proofs), hands or Hands()
-        salts = []
-        monkeypatch.setattr(loop, "prove", lambda *a, salt, **k: (salts.append(salt), proofs.pop(0))[1])
-        return loop.repair(world, [STEPS], hands, rounds=2), hands, salts
+    def play(*proofs, hands=None, **how):
+        proofs, hands, seen = list(proofs), hands or Hands(ONE, TWO), []
+        monkeypatch.setattr(
+            loop, "prove", lambda before, after, *a, salt, **k: (seen.append((salt, after)), proofs.pop(0))[1]
+        )
+        return loop.repair(world, [STEPS], hands, **{"rounds": 2, **how}), hands, seen
 
     return play
 
 
 def test_a_mend_counts_only_when_it_holds_twice(ask):
-    out, _, salts = ask(proof(0), proof(0))
-    assert out.passed and len(set(salts)) == 2 and out.cost == 0.01
-    out, _, _ = ask(proof(0), proof(20))
-    assert not out.passed
+    out, _, seen = ask(proof(0), proof(0))
+    assert out.passed and len({salt for salt, _ in seen}) == 2 and out.cost == 0.01
+    out, hands, _ = ask(proof(0), proof(20), proof(0), proof(0))  # it held by luck, so it goes back
+    assert out.passed and out.mend == TWO and "The proof said no" in hands.told[1]
 
 
 def test_a_no_goes_back_with_the_new_trick(ask):
@@ -69,32 +79,47 @@ def test_a_no_goes_back_with_the_new_trick(ask):
     assert hands.tricks == [1, 2]
 
 
-def test_it_can_go_on_from_an_earlier_mend(ask, world, monkeypatch):
-    proofs, hands = [proof(20), proof(0), proof(0)], Hands()
-    monkeypatch.setattr(loop, "prove", lambda *a, **k: proofs.pop(0))
-    out = loop.repair(world, [STEPS], hands, last=MEND, rounds=1)
+def test_the_same_mend_again_ends_it(ask):
+    out, _, _ = ask(proof(20), hands=Hands(ONE, ONE))
+    assert not out.passed and "no new mend in round 2" in out.note
+
+
+def test_it_can_go_on_from_an_earlier_mend(ask):
+    out, hands, _ = ask(proof(20), proof(0), proof(0), hands=Hands(TWO), last=ONE, rounds=1)
     assert out.passed and "The proof said no" in hands.told[0] and hands.tricks == [2]
     assert out.rounds[0]["earlier"] and out.cost == 0.01
 
 
 def test_no_mend_ends_it(ask):
-    out, _, _ = ask(hands=Hands(None))
+    out, _, _ = ask(hands=Hands())
     assert not out.passed and "out of turns" in out.note
+
+
+def test_edits_that_nobody_needs_are_left_out(ask):
+    both = Mend((LONGER, DEARER), "both")
+    out, _, seen = ask(proof(0), proof(20), proof(0), proof(0), hands=Hands(both))
+    # Without the first edit the trick is back, without the second nothing happens.
+    assert out.passed and out.mend.edits == (LONGER,) and out.rounds[0]["smaller"]["edits"][0]["file"] == "rules.js"
+    assert len(seen) == 4 and seen[-1][1] == seen[-2][1]
 
 
 def test_the_marks():
     assert proof(7).holds and not proof(8).holds  # 35% of 20 fights
     assert proof(0, change=-1).fair  # ten fights lost of a thousand
     worse = proof(0)
-    worse.players[0].changes = [-1] * 60 + [0] * 940
+    worse.players[0].changes = {"camp": [-1] * 60 + [0] * 940}
     assert worse.closed and not worse.fair
     easier = proof(0)
-    easier.players[0].changes = [1] * 60 + [0] * 940
+    easier.players[0].changes = {"camp": [1] * 60 + [0] * 940}
     assert not easier.fair
     lazy = proof(0)
-    lazy.one_way[0].changes = [1] * 10 + [0] * 90
+    lazy.one_way[0].changes = {"camp": [1] * 10 + [0] * 90}
     assert lazy.closed
-    lazy.one_way[0].changes = [1] * 11 + [
-        0
-    ] * 89  # more than ten points on top for a player who only strikes heavy blows
+    lazy.one_way[0].changes = {"camp": [1] * 11 + [0] * 89}  # more than ten points on top, with heavy blows only
     assert not lazy.closed and lazy.fair
+
+
+def test_every_place_counts_the_same():
+    """Where nobody ever loses a fight fewer are fought, and that must not make the place count less."""
+    one = Player("turner", 1, 1, {"camp": [-1] * 10, "road": [0, 0]}, 20, 20, 1.0, 1.0)
+    assert one.change == -0.5
