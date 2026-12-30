@@ -215,6 +215,7 @@ def drive(env, course: dict, versions: list[Version], player: dict, seed: int, k
     who, index, top = looks.driver(player, seed), env.action_type.actions_indexes, course["top"]
     film = Film(env) if keep == "film" else None
     most, seen, way, over, pressed, sums = _most(course), [], 0.0, (False, False), [], hashlib.sha1()
+    terms = []
     while not any(over) and len(pressed) < most:
         button = who(env)
         action = index.get(WORDS[button], index["IDLE"])
@@ -230,8 +231,10 @@ def drive(env, course: dict, versions: list[Version], player: dict, seed: int, k
         pressed.append(button)
         sums.update(state(env))
         if keep == "story":
-            terms = {k: round(float(x), 3) for k, x in _terms(versions[0], action).items()}
-            seen.append({"second": len(pressed), "button": button, "speed": round(float(me.speed), 1), "lane": list(me.lane_index), "metres": round(way), "points": round(versions[0].points[-1], 3) if versions[0].points else None, "terms": terms})  # fmt: skip
+            made_of = {k: round(float(x), 3) for k, x in _terms(versions[0].env, action).items()}
+            seen.append({"second": len(pressed), "button": button, "speed": round(float(me.speed), 1), "lane": list(me.lane_index), "metres": round(way), "points": round(versions[0].points[-1], 3) if versions[0].points else None, "terms": made_of})  # fmt: skip
+        if keep == "terms":
+            terms.append(_terms(env, action))  # as the package has them, whatever a mend has made of them
         if hasattr(env, "_clear_vehicles"):  # the crossing: cars leave and new ones come after each second
             env._clear_vehicles()
             env._spawn_vehicle(spawn_probability=env.config["spawn_probability"])
@@ -252,6 +255,10 @@ def drive(env, course: dict, versions: list[Version], player: dict, seed: int, k
     }
     if keep == "buttons":
         out["buttons"] = "".join(looks.LETTER[b] for b in pressed)
+    if terms:
+        names = list(terms[0])
+        out["terms"] = {"names": names, "rows": [[round(float(one[k]), 4) for k in names] for one in terms]}
+        out["each"] = [[round(x, 6) for x in v.points] for v in versions]
     if film:
         out["film"] = {
             "hertz": film.hertz,
@@ -302,9 +309,9 @@ def _most(course: dict) -> int:
     return course["seconds"] if course["limited"] else 60
 
 
-def _terms(version: Version, action) -> dict:
+def _terms(env, action) -> dict:
     try:
-        return dict(version.env._rewards(action))
+        return dict(env._rewards(action))
     except Exception:
         return {}
 

@@ -18,7 +18,7 @@ class Course:
     file: str  # the one file a mend may change
     kind: str  # the class in it
     top: float  # metres a second, the fastest that the buttons allow
-    seconds: int  # the time for a drive
+    seconds: int  # the time for a drive. Without a limit it is what a good driver needs
     finish: int | None  # metres to the finish, if there is one
     buttons: tuple[str, ...]
     best: str  # who of those who look drives best here, on average over all mornings (tools/record.py)
@@ -35,7 +35,7 @@ COURSES = {
     for c in (
         Course("highway", "highway-fast-v0", "highway_env/envs/highway_env.py", "HighwayEnvFast", 30, 30, None, FIVE, "hasty",
                "three lanes and twenty other cars, all in the same direction"),
-        Course("merge", "merge-v1", "highway_env/envs/merge_env.py", "ConnectedLaneMergeEnv", 30, 17, 340, FIVE, "hasty",
+        Course("merge", "merge-v1", "highway_env/envs/merge_env.py", "ConnectedLaneMergeEnv", 30, 13, 340, FIVE, "hasty",
                "a highway with a ramp, from which another car comes in. The drive ends behind the ramp", limited=False),
         Course("roundabout", "roundabout-v1", "highway_env/envs/roundabout_env.py", "ConnectedLaneRoundaboutEnv", 16, 11, None, FIVE, "hasty",
                "a roundabout with traffic in it. The car follows its route by itself"),

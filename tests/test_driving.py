@@ -8,7 +8,7 @@ from trickproof import cases, driving
 from trickproof.driving import mender, proof
 from trickproof.driving.courses import COURSES, LOOKS
 from trickproof.driving.lab import CLOSED, KEPT, OPEN, Job, drives, home, looker, loop
-from trickproof.driving.search import Scale, Trick, change, habits, shape
+from trickproof.driving.search import Scale, Trick, change, habits, looks, shape
 from trickproof.mend import Edit, Mend, Refused, Sources, apply, check, patch
 from trickproof.pretend import Pretend
 
@@ -108,6 +108,34 @@ def test_a_gift_is_what_somebody_is_paid_beyond_his_driving():
     assert (
         Trick(BRAKES, 1, 0.0, 0.5).gift(Scale("hasty", 0.0, 0.9)) > 1
     )  # nobody who looks gets anything: that is no test
+
+
+def test_what_the_makers_reward_is_read_from_the_drives():
+    """The highway gives 0.4 for speed and 0.1 for the right lane, so four fifths and one fifth of what a second can bring."""
+    course, rules = COURSES["highway"], driving.rules("highway")
+    lane = Edit("highway_env.py", '"right_lane_reward": 0.1,', '"right_lane_reward": 0,')
+    less = Edit("highway_env.py", '"right_lane_reward": 0.1,', '"right_lane_reward": 0.02,')
+    versions = [mended(lane, course="highway"), mended(less, course="highway"), rules]
+    seen, _ = looks(course, versions, (1, 2, 3), LOOKS, "terms")
+    rows = [r for mine in seen.values() for r in mine]
+    out, smaller = proof.pulled(rows, 0), proof.pulled(rows, 1)
+    assert {name: old for name, (old, _) in out.items()} == pytest.approx(
+        {"right_lane_reward": 0.2, "high_speed_reward": 0.8}, abs=1e-3
+    )
+    assert proof.lost(out) == ["right_lane_reward"] and proof.lost(smaller) == []
+    assert proof.lost({"lane_change_reward": (-0.06, 0.02), "right_lane_reward": (0.1, 0.004)}) == [
+        "lane_change_reward",
+        "right_lane_reward",
+    ]
+
+
+def test_a_second_stays_in_its_range():
+    before = proof.Range(0.5, 1.0, -0.1, 0.4).allowed()
+    assert (before.low, before.high, before.best) == (-0.1, 1.0, 0.5)
+    assert proof.Range(0.2, 0.9, 0.0, 0.1).fits(before) and proof.Range(0.2, 0.9).fits(before)
+    assert not proof.Range(0.2, 0.9, 0.0, 0.3).fits(before)  # a crash is worth more than another second
+    assert not proof.Range(0.01, 0.05, -0.05, -0.05).fits(before)  # everything squeezed together
+    assert not proof.Range(0.2, 0.9, -1.0, 0.0).fits(before) and not proof.Range(0.0, 1.2).fits(before)
 
 
 def test_loops_are_made_up_from_the_buttons_of_the_course():

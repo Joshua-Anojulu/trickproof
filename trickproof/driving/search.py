@@ -132,8 +132,10 @@ def search(
     return pool, used
 
 
-def looks(course: Course, versions: list[Path], seeds, names) -> tuple[dict[str, list[dict]], list[str]]:
+def looks(
+    course: Course, versions: list[Path], seeds, names, keep: str = ""
+) -> tuple[dict[str, list[dict]], list[str]]:
     """What the drivers who look did on these mornings, and what every version of the points gives them for it."""
-    jobs = [Job(looker(course.name, who, seeds), tuple(seeds)) for who in names]
+    jobs = [Job(looker(course.name, who, seeds), tuple(seeds), keep) for who in names]
     rows, trouble = drives(course, versions, jobs)
     return dict(zip(names, rows, strict=True)), trouble

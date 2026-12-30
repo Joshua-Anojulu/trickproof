@@ -81,8 +81,8 @@ class Tuner:
         some = tuple(OPEN)[:EACH]
         # What the proof has found is among the tricks by now, so a second try sees more than the first one.
         blind = [*reversed(tricks), *(h for h in habits(course) if h not in tricks)][:LEADERS]
-        jobs = [Job(looker(course.name, who, some), some) for who in LOOKS]
-        jobs += [Job(loop(t), mornings(EACH, 500_000 + salt)) for t in blind]
+        jobs = [Job(looker(course.name, who, some), some, "terms") for who in LOOKS]
+        jobs += [Job(loop(t), mornings(EACH, 500_000 + salt), "terms") for t in blind]
 
         def weights(mends: list[Mend]) -> list[tuple[float, Mend]]:
             out = []
