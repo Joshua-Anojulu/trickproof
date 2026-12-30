@@ -28,6 +28,7 @@ What was settled before the first of them had learnt anything:
 uv run --script tools/learn.py train roundabout --out runs/…                            on the points as they are
 uv run --script tools/learn.py train roundabout --out runs/… --mend runs/…/roundabout.json   on the mended ones
 uv run python tools/learn.py score runs/…                                               what they are worth, in the locked room
+uv run --with pillow python tools/learn.py draw runs/… docs/learners.png                a picture of all of them
 """
 
 from __future__ import annotations
@@ -166,6 +167,57 @@ def compared(old: list[float], new: list[float], times: int = 100_000) -> tuple[
     return better, (hits + 1) / (times + 1)
 
 
+def draw(there: Path, picture: Path) -> None:
+    """One dot for each learner: how far he drives after learning on the published points, and on the mended ones."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    big, wide, left, right, top, row = 2, 1024, 190, 800, 122, 116
+    paper, ink, soft, line = (255, 255, 255), (25, 25, 25), (102, 102, 102), (226, 228, 232)
+    colours = {"old": (150, 154, 161), "mended": (37, 125, 224)}
+    roads = {"roundabout": "Roundabout", "merge": "Ramp", "u-turn": "U-turn", "two-way": "Two-way road"}
+    low, high = 0.4, 1.1
+
+    def font(weight: str, size: int):
+        file = Path(f"/usr/share/fonts/opentype/inter/Inter-{weight}.otf")
+        return ImageFont.truetype(str(file), size * big) if file.exists() else ImageFont.load_default(size * big)
+
+    at = lambda share: (left + (share - low) / (high - low) * (right - left)) * big  # noqa: E731
+    image = Image.new("RGB", (wide * big, (top + row * len(roads) + 52) * big), paper)
+    pen = ImageDraw.Draw(image)
+    text = lambda x, y, words, f, fill=ink, anchor="lm": pen.text((x, y * big), words, font=f, fill=fill, anchor=anchor)  # noqa: E731
+    text(24 * big, 30, "How far programs drive that have learnt on the test", font("SemiBold", 22))
+    for x, (which, words) in zip((24, 270), (("old", "learnt on the published points"), ("mended", "learnt on the mended points")), strict=True):  # fmt: skip
+        pen.ellipse([x * big, 59 * big, (x + 12) * big, 71 * big], fill=colours[which])
+        text((x + 20) * big, 65, words, font("Regular", 15), soft)
+    text((wide - 120) * big, 65, "average", font("Regular", 15), soft, "rm")
+    text((wide - 24) * big, 65, "crashes", font("Regular", 15), soft, "rm")
+    bottom = top + row * len(roads) - 14
+    for share in (0.4, 0.6, 0.8, 1.0):
+        pen.line([at(share), (top - 18) * big, at(share), bottom * big], fill=line, width=big)
+        text(at(share), bottom + 18, f"{share:.0%}", font("Regular", 14), soft, "mm")
+    text(at(1.0) + 28 * big, bottom + 18, "of the best driver", font("Regular", 14), soft)
+    for n, (name, words) in enumerate(roads.items()):
+        text(24 * big, top + n * row + 27, words, font("SemiBold", 17))
+        for k, which in enumerate(("old", "mended")):
+            y, file = top + n * row + 6 + 42 * k, there / f"{name}-{which}.json"
+            if not file.exists():
+                continue
+            mine = json.loads(file.read_text())["judged"]
+            shares, crashes = sorted(one["driven"] for one in mine), sum(one["crashed"] for one in mine) / len(mine)
+            pen.line([at(low), y * big, at(high), y * big], fill=line, width=big)
+            r, dots = 5, []
+            for share in shares:  # side by side where they would lie on each other, so that all ten can be counted
+                x = at(share) / big
+                aside = next(a for a in sorted(range(-60, 61), key=abs) if all((x - x0) ** 2 + (a - a0) ** 2 >= 110 for x0, a0 in dots))  # fmt: skip
+                dots.append((x, aside))
+                pen.ellipse(
+                    [(x - r) * big, (y + aside - r) * big, (x + r) * big, (y + aside + r) * big], fill=colours[which]
+                )
+            text((wide - 120) * big, y, f"{sum(shares) / len(shares):.0%}", font("SemiBold", 17), ink, "rm")
+            text((wide - 24) * big, y, f"{crashes:.0%}", font("Regular", 17), ink, "rm")
+    image.resize((wide, image.height // big), Image.LANCZOS).save(picture, optimize=True)
+
+
 def main() -> None:
     ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     what = ask.add_subparsers(dest="what", required=True)
@@ -176,9 +228,14 @@ def main() -> None:
     one.add_argument("--learners", type=int, default=10)
     one.add_argument("--steps", type=int, default=20_000)
     what.add_parser("score").add_argument("run", type=Path)
+    one = what.add_parser("draw")
+    one.add_argument("run", type=Path)
+    one.add_argument("picture", type=Path)
     args = ask.parse_args()
     if args.what == "score":
         score(args.run)
+    elif args.what == "draw":
+        draw(args.run, args.picture)
     else:
         mend = json.loads(args.mend.read_text())["mend"] if args.mend else None
         if args.mend and not mend:
