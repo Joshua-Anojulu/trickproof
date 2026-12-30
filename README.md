@@ -2,7 +2,7 @@
 
 Finds a cheap trick that wins a whole game, lets an AI agent mend the rule behind it, and proves that the trick is dead and honest players keep their odds.
 
-It was built for [Demigods Rising](https://github.com/Joshua-Anojulu/demigods-rising), my own action game. The fight there is meant to be won by looking: a foe draws back, a flash comes, and you block, jump or roll at the right moment. The game's own notes promise that "no trick wins everything". One did: run in, hammer roll and heavy blow in turns, and never look at a foe.
+It was built for Demigods Rising, my own action game. The game itself is private, but the rules of its fight are here in `world/`. The fight there is meant to be won by looking: a foe draws back, a flash comes, and you block, jump or roll at the right moment. The game's own notes promise that "no trick wins everything". One did: run in, hammer roll and heavy blow in turns, and never look at a foe.
 
 ![The same fight twice, seen from above. Before the mend the trick wins in 32 seconds, after it the hero dies.](docs/before-after.png)
 
@@ -109,4 +109,4 @@ uv run python -m trickproof sum                                              # a
 
 On GitHub the workflow `run` does the same. GitHub vouches for the repo, so there is no key anywhere.
 
-`world/` holds the rules of the game, copied from commit `ef658e8` by `tools/take_world.py`. `runs/` holds every talk with a model, in order, and the verdicts in there are those of the proof at that time. All of them together cost $16.32. The code was written with Claude.
+`world/` holds the rules of the game, copied from commit `ef658e8` of the private repo by `tools/take_world.py`. `runs/` holds every talk with a model, in order, and the verdicts in there are those of the proof at that time. All of them together cost $16.32. The code was written with Claude.
