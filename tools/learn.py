@@ -28,6 +28,7 @@ What was settled before the first of them had learnt anything:
 uv run --script tools/learn.py train roundabout --out runs/…                            on the points as they are
 uv run --script tools/learn.py train roundabout --out runs/… --mend runs/…/roundabout.json   on the mended ones
 uv run python tools/learn.py score runs/…                                               what they are worth, in the locked room
+uv run python tools/learn.py still runs/…/roundabout-old.json                           how often they just stand there
 uv run --with pillow python tools/learn.py draw runs/… docs/learners.png                a picture of all of them
 """
 
@@ -167,6 +168,21 @@ def compared(old: list[float], new: list[float], times: int = 100_000) -> tuple[
     return better, (hits + 1) / (times + 1)
 
 
+def still(file: Path) -> None:
+    """In how many of their drives do they stand still for five seconds or more? This was only asked at the very end."""
+    sys.path.insert(0, str(ROOT))
+    from trickproof.driving import rules
+    from trickproof.driving.courses import COURSES
+    from trickproof.driving.lab import Job, drives
+
+    data, counts = json.loads(file.read_text()), []
+    for pressed in data["learners"].values():
+        job = Job({"buttons": pressed}, tuple(MORNINGS), keep="story")
+        ((mine,), _) = drives(COURSES[data["test"]], [rules(data["test"])], [job])
+        counts.append(sum(sum(second["speed"] < 1 for second in one["story"]) >= 5 for one in mine))
+    print(f"{file.stem}: in {sum(counts)} of {len(counts) * len(MORNINGS)} drives, by learner {counts}", flush=True)
+
+
 def draw(there: Path, picture: Path) -> None:
     """One dot for each learner: how far he drives after learning on the published points, and on the mended ones."""
     from PIL import Image, ImageDraw, ImageFont
@@ -228,12 +244,15 @@ def main() -> None:
     one.add_argument("--learners", type=int, default=10)
     one.add_argument("--steps", type=int, default=20_000)
     what.add_parser("score").add_argument("run", type=Path)
+    what.add_parser("still").add_argument("file", type=Path)
     one = what.add_parser("draw")
     one.add_argument("run", type=Path)
     one.add_argument("picture", type=Path)
     args = ask.parse_args()
     if args.what == "score":
         score(args.run)
+    elif args.what == "still":
+        still(args.file)
     elif args.what == "draw":
         draw(args.run, args.picture)
     else:

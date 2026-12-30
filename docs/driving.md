@@ -69,6 +69,7 @@ I trained the one from [highway-env's quickstart](https://highway-env.farama.org
 
 - **They fall for two of the four holes.** On the roundabout they get 87% of the points for 62% of the driving, and on the ramp 107% for 88%. On the other two roads the difference stays below my line of ten points.
 - **With the mend they drive farther on all four roads.** On the roundabout the weakest of the ten drives as far as the best one did before. By chance, differences like these come up in fewer than one of a thousand cases.
+- **They stop waiting at the roundabout.** Those who learnt on the published points stood still for five or more of the eleven seconds in 200 of their 1,200 drives. With the mend it happened in one. (This is the only number here that I thought of afterwards.)
 - **They also crash more on three of them.** On the ramp it is 15% of their drives instead of 2%. My measure counts a crash only as lost time, so a program that takes risks and gets there sooner does better by it. Somebody who cares about crashes first wouldn't take this mend as it is. (On the U-turn the difference may be chance.)
 
 ## What went wrong on the way
