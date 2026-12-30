@@ -148,6 +148,10 @@ def main() -> None:
         if args.what == "patch":
             print(patch(Mend.read(run["mend"]), case.rules if case else WORLD), end="")
             return
+        if case and case.world is driving:
+            raise SystemExit(
+                "The page is for the game. For a driving test there is a picture that moves: tools/film.py"
+            )
         rules, tricks = (case.rules, case.tricks) if case else (WORLD, run["tricks"])
         print(report.write(run, rules, tricks, args.out or args.game.with_suffix(".html")))
     elif args.what == "exam":

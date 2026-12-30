@@ -35,6 +35,8 @@ class Job:
     rules: Path | None = None  # another folder of rules than the one the call names
 
 
+NUMBERS = ("seconds", "health", "dealt", "empty", "lost")  # what every fight comes back with
+
 # At this share of his health the player of a trick stops, backs off and drinks. The game's own players do it at the same
 # point. It takes no look at a foe: his own health and his three flasks are on the screen all the time.
 DRINKS = 0.45
@@ -74,6 +76,8 @@ def fights(rules: Path, jobs: list[Job], *, workers: int = WORKERS, seconds: flo
     answer = json.loads(done.stdout)
     if "failed" in answer:
         raise LabError(answer["failed"])
+    if any(r[k] is None for rows in answer["results"].values() for r in rows for k in NUMBERS):
+        raise LabError("under these rules health or time isn't a number any more")
     return [answer["results"][str(i)] for i in range(len(jobs))]
 
 

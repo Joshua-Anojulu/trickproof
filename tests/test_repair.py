@@ -9,6 +9,7 @@ from trickproof import repair as loop
 from trickproof.agent import Work
 from trickproof.game.proof import Player, Proof, Record
 from trickproof.mend import Edit, Mend, apply
+from trickproof.world import LabError
 
 STEPS = [{"way": "in", "run": False, "button": "heavy", "every": 20, "ticks": 30, "guard": False}]
 OTHER = [{**STEPS[0], "button": "strike"}]
@@ -144,6 +145,23 @@ def test_an_edit_that_another_one_needs_is_not_left_out():
     second = Edit("rules.js", LONGER.replace, LONGER.replace.replace(".56", ".57"))
     rules = apply(Mend(), game.lab.WORLD)
     assert loop.smaller(Mend((first, second)), lambda m: bool(apply(m, rules)) and False).edits == (first, second)
+
+
+def test_rules_that_break_in_the_proof_are_a_no(monkeypatch):
+    """The small proof is short, so some mends only break the rules later. The talk goes on, and nothing is lost."""
+    left = [LabError("health isn't a number any more"), proof(0)]
+
+    def prove(*_, **__):
+        now = left.pop(0)
+        if isinstance(now, Exception):
+            raise now
+        return now
+
+    monkeypatch.setattr(game, "prove", prove)
+    hands = Hands(ONE, TWO)
+    out = loop.repair(game.lab.WORLD, [STEPS], hands, game, rounds=2)
+    assert out.passed and out.mend == TWO and "isn't a number any more" in hands.told[1] and hands.tricks == [1, 1]
+    assert not out.rounds[0]["holds"] and "isn't a number" in out.rounds[0]["words"]
 
 
 def test_what_it_costs_to_keep_the_talk_warm_is_counted(ask):

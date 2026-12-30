@@ -11,7 +11,7 @@ from typing import Any
 
 from .agent import Work
 from .mend import Mend, Refused, apply
-from .world import Proof, World
+from .world import LabError, Proof, World
 
 ROUNDS = 3
 ENOUGH = 0.2  # a mend that stays so far away from every mark isn't worth another round
@@ -48,9 +48,9 @@ class Outcome:
         }
 
 
-def failed(proof: Proof) -> str:
+def failed(said: str, proof: Proof | None) -> str:
     """What a mender is told after a proof that didn't hold."""
-    return "\n\n".join(filter(None, ("The proof said no:\n" + proof.told(), proof.still())))
+    return "\n\n".join(filter(None, (f"The proof said no:\n{said}", proof and proof.still())))
 
 
 def only_just(proof: Proof) -> str:
@@ -92,16 +92,24 @@ def repair(
     effort, confirm = effort or world.SCREEN, confirm or world.SCREEN
     rounds = rounds or getattr(mender, "rounds", ROUNDS)
 
+    broke = ""
+
     def held(mend: Mend, number: int, how: Any) -> bool:
+        nonlocal broke
+        there, broke = apply(mend, rules), ""
         with getattr(mender, "warm", lambda: nullcontext([]))() as paid:
-            out.proof = world.prove(
-                rules, apply(mend, rules), tricks, meant=meant, effort=how, salt=1000 * salt + number
-            )
+            try:
+                out.proof = world.prove(rules, there, tricks, meant=meant, effort=how, salt=1000 * salt + number)
+            except LabError as no:  # it did run in the small proof, and this one looks harder
+                out.proof, broke = None, f"NO   The rules run: {no}"
         out.cost += sum(paid)
-        return out.proof.holds
+        return bool(out.proof and out.proof.holds)
+
+    def said() -> str:
+        return out.proof.told() if out.proof else broke
 
     def learn(strict: float = 0) -> None:
-        if (best := out.proof.alive(strict)) and best not in tricks:
+        if out.proof and (best := out.proof.alive(strict)) and best not in tricks:
             tricks.append(best)
 
     best: tuple[float, Mend, Proof] | None = None  # holds already, and could perhaps be better
@@ -110,12 +118,12 @@ def repair(
     if last:
         out.mend = last
         ok = held(last, 0, effort)
-        out.rounds.append({"mend": last.plain(), "holds": ok, "words": out.proof.told(), "earlier": True})
+        out.rounds.append({"mend": last.plain(), "holds": ok, "words": said(), "earlier": True})
         say(f"the mend from before: {'the proof holds' if ok else 'the proof says no'}")
         if ok:
             return out
         learn()
-        told = failed(out.proof)
+        told = failed(said(), out.proof)
     for n in range(1, rounds + 1):
         work: Work = mender.mend(
             rules, tricks, meant=meant, last=out.mend, told=told, holds=bool(best), salt=100 * salt, keep=keep
@@ -140,7 +148,7 @@ def repair(
             say(f"round {n}: the right rules again, {same}")
             return out
         ok = held(out.mend, 20 * n, effort)
-        one |= {"holds": ok, "words": out.proof.told()}
+        one |= {"holds": ok, "words": said()}
         say(f"round {n}: {'the proof holds' if ok else 'the proof says no'}")
         if ok:
             first = out.proof
@@ -164,7 +172,7 @@ def repair(
                 # It may have held by luck, and this mend was chosen because it held. So once more, with fights nobody has seen.
                 ok = held(out.mend, 20 * n + 1, confirm)
                 say(f"once more: {'it holds' if ok else 'it does not hold'}")
-                one["once more"] = out.proof.told()
+                one["once more"] = said()
         if not ok and best:
             break  # it wanted to do better and didn't
         if ok:
@@ -179,7 +187,7 @@ def repair(
             told = only_just(out.proof)
         else:
             learn()
-            told = failed(out.proof)
+            told = failed(said(), out.proof)
     else:
         out.note = "" if best else "the proof said no in the last round"
     if best:

@@ -213,6 +213,7 @@ def drive(env, course: dict, versions: list[Version], player: dict, seed: int, k
     for v in versions:
         v.begin(seed)
     who, index, top = looks.driver(player, seed), env.action_type.actions_indexes, course["top"]
+    film = Film(env) if keep == "film" else None
     most, seen, way, over, pressed, sums = _most(course), [], 0.0, (False, False), [], hashlib.sha1()
     while not any(over) and len(pressed) < most:
         button = who(env)
@@ -251,7 +252,50 @@ def drive(env, course: dict, versions: list[Version], player: dict, seed: int, k
     }
     if keep == "buttons":
         out["buttons"] = "".join(looks.LETTER[b] for b in pressed)
+    if film:
+        out["film"] = {
+            "hertz": film.hertz,
+            "pictures": film.pictures,
+            "lanes": film.lanes,
+            "points": versions[0].points,
+        }
     return out | ({"story": seen} if seen else {})
+
+
+class Film:
+    """Where every car is in every tick, and where the lanes are, for a picture (tools/film.py)."""
+
+    def __init__(self, env):
+        self.env, self.hertz, self.names, self.pictures, step = (
+            env,
+            env.config["simulation_frequency"],
+            {},
+            [],
+            env.road.step,
+        )
+
+        def then(dt: float) -> None:
+            step(dt)
+            self.shoot()
+
+        env.road.step = then
+        self.shoot()
+        lanes = [one for ends in env.road.network.graph.values() for some in ends.values() for one in some]
+        self.lanes = [{"width": float(one.width_at(0)), "way": self._way(one)} for one in lanes]
+
+    @staticmethod
+    def _way(lane) -> list[list[float]]:
+        steps = max(2, int(lane.length / 2))
+        return [lane.position(s, 0).round(2).tolist() for s in np.linspace(0, lane.length, steps)]
+
+    def shoot(self) -> None:
+        me, cars = self.env.vehicle, []
+        for v in self.env.road.vehicles:
+            number = self.names.setdefault(id(v), len(self.names))
+            cars.append(
+                [number, *v.position.round(2).tolist(), round(float(v.heading), 3), int(v.crashed), int(v is me)]
+            )
+        self.pictures.append(cars)
 
 
 def _most(course: dict) -> int:

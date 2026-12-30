@@ -8,6 +8,8 @@ import json
 import os
 import re
 import shutil
+import threading
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -15,6 +17,7 @@ from .literals import Literal, blank
 from .world import ROOT
 
 WORK = ROOT / "work"
+_filling = threading.Lock()
 LIST = "may-change.json"  # lies in every folder of rules: the files that a mend may touch
 MOST_EDITS = 6
 MOST_LETTERS = 1600  # of new text in all: a mend is small, or it is another game
@@ -128,17 +131,25 @@ def patch(mend: Mend, rules: Path) -> str:
 def folder(changed: dict[str, str], rules: Path) -> Path:
     """A copy of the rules with these files in place of the old ones. The same change always gives the same folder."""
     key = hashlib.sha1((str(rules.resolve()) + json.dumps(changed, sort_keys=True)).encode()).hexdigest()[:16]
-    out = WORK / key
-    if (out / "ready").exists():
-        return out
-    shutil.rmtree(out, ignore_errors=True)
-    # What stays the same is linked, not copied: the mender without AI makes over a thousand of these.
-    shutil.copytree(rules, out, copy_function=os.link, ignore=shutil.ignore_patterns("ready"))
-    for name, text in changed.items():
-        there = out / changeable(rules)[name]
-        there.unlink()  # first cut the link, or the old rules would change as well
-        there.write_text(text)
-    (out / "ready").write_text("")
+
+    def fill(out: Path) -> None:
+        # What stays the same is linked, not copied: the mender without AI makes over a thousand of these.
+        shutil.copytree(rules, out, copy_function=os.link, ignore=shutil.ignore_patterns("ready"))
+        for name, text in changed.items():
+            there = out / changeable(rules)[name]
+            there.unlink()  # first cut the link, or the old rules would change as well
+            there.write_text(text)
+
+    return made(WORK / key, fill)
+
+
+def made(out: Path, fill: Callable[[Path], None]) -> Path:
+    """A folder that is filled only once, even if several games ask for it at the same moment."""
+    with _filling:
+        if not (out / "ready").exists():
+            shutil.rmtree(out, ignore_errors=True)
+            fill(out)
+            (out / "ready").write_text("")
     return out
 
 

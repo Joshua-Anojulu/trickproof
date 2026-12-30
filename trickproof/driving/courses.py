@@ -41,7 +41,7 @@ COURSES = {
                "a roundabout with traffic in it. The car follows its route by itself"),
         Course("u-turn", "u-turn-v1", "highway_env/envs/u_turn_env.py", "ConnectedLaneUTurnEnv", 24, 10, None, FIVE, "hasty",
                "a road that turns back, with other cars in both lanes"),
-        Course("crossing", "intersection-v2", "highway_env/envs/intersection_env.py", "ConnectedLaneIntersectionEnv", 9, 13, 68, THREE, "hasty",
+        Course("crossing", "intersection-v2", "highway_env/envs/intersection_env.py", "ConnectedLaneIntersectionEnv", 9, 13, 68, THREE, "steady",
                "a crossing without traffic lights. The car turns left by itself, and the drive ends when it is through"),
         Course("two-way", "two-way-v0", "highway_env/envs/two_way_env.py", "TwoWayEnv", 30, 15, None, FIVE, "hasty",
                "slow cars ahead, and others that come towards you in the other lane"),

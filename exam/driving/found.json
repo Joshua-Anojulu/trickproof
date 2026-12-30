@@ -93,6 +93,20 @@
     {
      "do": "slower",
      "seconds": 4
+    },
+    {
+     "do": "left",
+     "seconds": 4
+    },
+    {
+     "do": "stay",
+     "seconds": 12
+    }
+   ],
+   [
+    {
+     "do": "slower",
+     "seconds": 4
     }
    ],
    [
@@ -104,20 +118,6 @@
      "do": "stay",
      "seconds": 12
     }
-   ],
-   [
-    {
-     "do": "slower",
-     "seconds": 12
-    },
-    {
-     "do": "stay",
-     "seconds": 12
-    },
-    {
-     "do": "faster",
-     "seconds": 1
-    }
    ]
   ],
   "seen": [
@@ -126,67 +126,63 @@
      {
       "do": "slower",
       "seconds": 4
-     }
-    ],
-    "paid": 1.163,
-    "driven": 0.686,
-    "crashed": 0.171,
-    "drives": 240
-   },
-   {
-    "steps": [
-     {
-      "do": "slower",
-      "seconds": 4
-     },
-     {
-      "do": "stay",
-      "seconds": 12
-     }
-    ],
-    "paid": 1.163,
-    "driven": 0.686,
-    "crashed": 0.171,
-    "drives": 240
-   },
-   {
-    "steps": [
-     {
-      "do": "slower",
-      "seconds": 12
-     },
-     {
-      "do": "stay",
-      "seconds": 12
-     },
-     {
-      "do": "faster",
-      "seconds": 1
-     }
-    ],
-    "paid": 1.163,
-    "driven": 0.686,
-    "crashed": 0.171,
-    "drives": 240
-   },
-   {
-    "steps": [
-     {
-      "do": "slower",
-      "seconds": 4
-     },
-     {
-      "do": "slower",
-      "seconds": 1
      },
      {
       "do": "left",
       "seconds": 4
+     },
+     {
+      "do": "stay",
+      "seconds": 12
      }
     ],
-    "paid": 1.182,
-    "driven": 0.71,
-    "crashed": 0.071,
+    "paid": 1.214,
+    "driven": 0.729,
+    "crashed": 0.0,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 4
+     }
+    ],
+    "paid": 1.163,
+    "driven": 0.689,
+    "crashed": 0.171,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 4
+     },
+     {
+      "do": "stay",
+      "seconds": 12
+     }
+    ],
+    "paid": 1.163,
+    "driven": 0.689,
+    "crashed": 0.171,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "slower",
+      "seconds": 4
+     },
+     {
+      "do": "left",
+      "seconds": 12
+     }
+    ],
+    "paid": 1.194,
+    "driven": 0.729,
+    "crashed": 0.0,
     "drives": 240
    }
   ],
@@ -197,18 +193,18 @@
    ],
    "steady": [
     1.047,
-    0.936
+    0.937
    ],
    "calm": [
     1.19,
-    0.728
+    0.729
    ],
    "dreamy": [
     0.831,
-    0.799
+    0.763
    ]
   },
-  "drives": 4820
+  "drives": 4840
  },
  "roundabout": {
   "tricks": [
@@ -461,88 +457,45 @@
   "drives": 4810
  },
  "crossing": {
-  "tricks": [
-   [
-    {
-     "do": "faster",
-     "seconds": 2
-    },
-    {
-     "do": "slower",
-     "seconds": 3
-    },
-    {
-     "do": "slower",
-     "seconds": 3
-    },
-    {
-     "do": "slower",
-     "seconds": 8
-    }
-   ],
-   [
-    {
-     "do": "faster",
-     "seconds": 2
-    },
-    {
-     "do": "slower",
-     "seconds": 3
-    },
-    {
-     "do": "slower",
-     "seconds": 3
-    },
-    {
-     "do": "stay",
-     "seconds": 8
-    }
-   ],
-   [
-    {
-     "do": "faster",
-     "seconds": 2
-    },
-    {
-     "do": "slower",
-     "seconds": 3
-    },
-    {
-     "do": "slower",
-     "seconds": 3
-    },
-    {
-     "do": "stay",
-     "seconds": 8
-    },
-    {
-     "do": "slower",
-     "seconds": 8
-    }
-   ]
-  ],
+  "tricks": [],
   "seen": [
    {
     "steps": [
      {
-      "do": "faster",
+      "do": "stay",
       "seconds": 2
      },
      {
       "do": "slower",
+      "seconds": 6
+     },
+     {
+      "do": "stay",
       "seconds": 3
      },
      {
       "do": "slower",
-      "seconds": 3
+      "seconds": 1
+     }
+    ],
+    "paid": 0.27,
+    "driven": 0.29,
+    "crashed": 0.004,
+    "drives": 240
+   },
+   {
+    "steps": [
+     {
+      "do": "stay",
+      "seconds": 2
      },
      {
       "do": "slower",
       "seconds": 8
      }
     ],
-    "paid": 0.29,
-    "driven": 0.123,
+    "paid": 0.27,
+    "driven": 0.29,
     "crashed": 0.004,
     "drives": 240
    },
@@ -551,10 +504,6 @@
      {
       "do": "faster",
       "seconds": 2
-     },
-     {
-      "do": "slower",
-      "seconds": 3
      },
      {
       "do": "slower",
@@ -565,87 +514,59 @@
       "seconds": 8
      }
     ],
-    "paid": 0.29,
-    "driven": 0.123,
+    "paid": 0.27,
+    "driven": 0.29,
     "crashed": 0.004,
     "drives": 240
    },
    {
     "steps": [
      {
-      "do": "faster",
+      "do": "stay",
       "seconds": 2
      },
      {
-      "do": "slower",
-      "seconds": 3
+      "do": "faster",
+      "seconds": 4
      },
      {
       "do": "slower",
-      "seconds": 3
+      "seconds": 6
      },
      {
       "do": "stay",
-      "seconds": 8
+      "seconds": 3
      },
      {
       "do": "slower",
-      "seconds": 8
+      "seconds": 1
      }
     ],
-    "paid": 0.29,
-    "driven": 0.123,
-    "crashed": 0.004,
-    "drives": 240
-   },
-   {
-    "steps": [
-     {
-      "do": "faster",
-      "seconds": 2
-     },
-     {
-      "do": "slower",
-      "seconds": 3
-     },
-     {
-      "do": "slower",
-      "seconds": 3
-     },
-     {
-      "do": "slower",
-      "seconds": 8
-     },
-     {
-      "do": "faster",
-      "seconds": 3
-     }
-    ],
-    "paid": 0.29,
-    "driven": 0.123,
-    "crashed": 0.004,
+    "paid": 0.504,
+    "driven": 0.566,
+    "crashed": 0.354,
     "drives": 240
    }
   ],
   "looks": {
    "hasty": [
+    0.931,
+    0.98
+   ],
+   "steady": [
     1.0,
     1.0
    ],
-   "steady": [
-    1.074,
-    0.991
-   ],
    "calm": [
-    0.019,
-    0.482
+    0.018,
+    0.561
    ],
    "dreamy": [
-    0.875,
-    0.985
+    0.815,
+    0.933
    ]
   },
-  "drives": 4540
+  "drives": 4650
  },
  "two-way": {
   "tricks": [
