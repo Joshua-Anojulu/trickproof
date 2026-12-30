@@ -13,7 +13,7 @@ on:
 permissions: {}
 jobs:
   keep: # apart from the run itself, so nothing that can talk to Claude can also write here
-    name: Put what happened on a branch
+    name: Put what happened on the branch raw-runs
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -22,10 +22,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: raw-runs
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          path: got
+          path: ${{ runner.temp }}/got
           run-id: ${{ inputs.run }}
           github-token: ${{ github.token }}
       - env:
@@ -33,15 +34,17 @@ jobs:
           RUN: ${{ inputs.run }}
         run: |
           case "$RUN" in *[!0-9]* | "") exit 1 ;; esac
-          rm -rf runs && mkdir runs
-          find got -name '*.json' | while read -r file; do
-            there="runs/$(basename "$(dirname "$file")")"
-            mkdir -p "$there" && cp "$file" "$there/"
-          done
-          rm -rf got && find runs -type f
+          there="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "runs-$RUN-$GITHUB_RUN_ID"
-          git add runs
-          git commit -m "What came out of run $RUN"
-          git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD
+          for try in 1 2 3 4 5; do # two runs may end at the same time
+            git fetch -q --depth 1 "$there" raw-runs && git reset -q --hard FETCH_HEAD
+            find "$RUNNER_TEMP/got" -name '*.json' | while read -r file; do
+              to="$RUN/$(basename "$(dirname "$file")")"
+              mkdir -p "$to" && cp "$file" "$to/"
+            done
+            git add "$RUN" && git commit -qm "What came out of run $RUN"
+            git push -q "$there" HEAD:raw-runs && exit 0
+            sleep $((5 * try))
+          done
+          exit 1
