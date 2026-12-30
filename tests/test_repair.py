@@ -11,6 +11,7 @@ STEPS = [{"way": "in", "run": False, "button": "heavy", "every": 20, "ticks": 30
 OTHER = [{**STEPS[0], "button": "strike"}]
 LONGER = Edit("rules.js", "hero.tired = .55; };", "hero.tired = .56; };")
 DEARER = Edit("fight.js", "balance: 22, cost: 30,", "balance: 22, cost: 31,")
+SPOTS = ("export const SAFE =", "export const GIVE_UP =", "export function phase(", "export const FOES =")
 PLACES = ("theatre", "camp", "ledge", "temple", "king")
 
 
@@ -109,6 +110,16 @@ def test_edits_that_nobody_needs_are_left_out(ask):
     assert out.passed and out.mend.edits == (LONGER,) and out.rounds[0]["smaller"]["edits"][0]["file"] == "rules.js"
     assert len(seen) == 4 and seen[-1][1] == seen[-2][1]
     assert out.mend.why == "both (1 of its 2 edits are enough, and the others were left out.)"
+
+
+def test_a_mend_with_many_edits_is_looked_through_to_the_end(ask):
+    many = Mend(tuple(Edit("fight.js", f"no {i}", "") for i in range(6)), "six")
+    seen = []
+    kept = loop.smaller(many, lambda m: seen.append(m) or len(m.edits) > 2)
+    assert len(seen) == 6 and len(kept.edits) == 3
+    six = Mend((LONGER, DEARER, *(Edit("fight.js", a, a + " ") for a in SPOTS)), "six")
+    out, _, salts = ask(*[proof(20 if i else 0) for i in range(7)], hands=Hands(six), rounds=1)
+    assert out.passed and len(out.mend.edits) == 6 and len({s for s, _ in salts}) == 7
 
 
 def test_a_smaller_mend_is_explained_again(ask):

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from itertools import count
 from pathlib import Path
 
 from .agent import Work
@@ -82,7 +83,7 @@ def repair(
     rounds = rounds or getattr(mender, "rounds", ROUNDS)
 
     def held(mend: Mend, number: int, how: Effort) -> bool:
-        out.proof = prove(rules, apply(mend, rules), tricks, meant=meant, effort=how, salt=100 * salt + number)
+        out.proof = prove(rules, apply(mend, rules), tricks, meant=meant, effort=how, salt=1000 * salt + number)
         return out.proof.holds
 
     def learn() -> str:
@@ -118,14 +119,14 @@ def repair(
             one |= {"holds": True, "words": f"It gives back the right rules, {same}."}
             say(f"round {n}: the right rules again, {same}")
             return out
-        ok = held(out.mend, 10 * n, effort)
+        ok = held(out.mend, 20 * n, effort)
         one |= {"holds": ok, "words": words(out.proof)}
         say(f"round {n}: {'the proof holds' if ok else 'the proof says no'}")
         if ok:
             first = out.proof
             if len(out.mend.edits) > 1:
-                parts = iter(range(6, 10))
-                small = smaller(out.mend, lambda m, p=parts, n=n: held(m, 10 * n + next(p), QUICK))
+                parts = count(20 * n + 2)
+                small = smaller(out.mend, lambda m, p=parts: held(m, next(p), QUICK))
                 if small.edits != out.mend.edits:
                     enough = f"{len(small.edits)} of its {len(out.mend.edits)} edits are enough"
                     say(enough)
@@ -137,7 +138,7 @@ def repair(
                 out.proof = first
                 return out
             # It may have held by luck, and this mend was chosen because it held. So once more, with fights nobody has seen.
-            ok = held(out.mend, 10 * n + 5, confirm)
+            ok = held(out.mend, 20 * n + 1, confirm)
             say(f"once more: {'it holds' if ok else 'it does not hold'}")
             one["once more"] = words(out.proof)
             if ok:

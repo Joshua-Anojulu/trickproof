@@ -25,18 +25,22 @@ def plain_step(s: dict) -> str:
     return f"For {s['ticks'] / 60:.1f} seconds: {way}{f', {press}' if press else ''}{guard}."
 
 
-def _films(rules: list[Path], trick: list[dict], place: str, n: int) -> dict:
-    """A fight that shows what is usual now: won before the mend, lost after it. The same seed under both rules."""
+def _films(rules: list[Path], trick: list[dict], n: int) -> dict:
+    """The place where the mend shows most, and a fight that is usual there. The same seed under both rules."""
+    ends = ["won", "fell", "time"]
     seeds = fresh("trick", n, 880_000_000)
-    jobs = [Job(loop(trick), place, seeds, stats=NEW, rules=r) for r in rules]
-    before, after = ([r["end"] == "won" for r in rows] for rows in fights(rules[0], jobs))
-    usual = (sum(before) * 2 >= len(seeds), sum(after) * 2 >= len(seeds))
-    seed = next((s for s, a, b in zip(seeds, before, after, strict=True) if (a, b) == usual), seeds[0])
+    jobs = [Job(loop(trick), place, seeds, stats=NEW, rules=r) for place in HARD for r in rules]
+    seen = [[r["end"] for r in rows] for rows in fights(rules[0], jobs)]
+    shown = lambda i: seen[2 * i].count("won") - seen[2 * i + 1].count("won") + seen[2 * i + 1].count("fell")  # noqa: E731
+    best = max(range(len(HARD)), key=shown)
+    place, before, after = HARD[best], seen[2 * best], seen[2 * best + 1]
+    usual = max(((a, b) for a in ends for b in ends), key=[*zip(before, after, strict=True)].count)
+    seed = next(s for s, *both in zip(seeds, before, after, strict=True) if tuple(both) == usual)
     filmed = fights(rules[0], [Job(loop(trick), place, (seed,), stats=NEW, rules=r, keep="film") for r in rules])
     return {
         "place": place,
         "of": len(seeds),
-        "won": [sum(before), sum(after)],
+        "won": [before.count("won"), after.count("won")],
         "films": [{"end": r["end"], "seconds": r["seconds"], "empty": r["empty"], **r["film"]} for (r,) in filmed],
     }
 
@@ -58,19 +62,26 @@ def gather(run: dict, rules: Path, known: list[list[dict]], *, each: int = 8, ma
     tricks = [*known, *(t for t in toughest() if t not in known)]
     seeds = fresh("trick", each, 881_000_000)
     was, now = records(rules, tricks, seeds), records(mended, tricks, seeds)
+    # With so few fights a trick can look strong by luck. The ones that do fight on.
+    close = [i for i, r in enumerate(now) if r.floor > 0.2]
+    for i, r in zip(close, records(mended, [tricks[i] for i in close], fresh("trick", main, 883_000_000)), strict=True):
+        now[i] = r
     seeds = fresh("trick", main, 882_000_000)
     worst = best_first(records(rules, known, seeds))[0]
     (after,) = records(mended, [worst.steps], seeds)
     proof = run.get("proof") or {}
+    told = next((r["mend"] for r in run.get("rounds", []) if r["mend"]["why"] == mend.why), run["mend"])
     return {
         "title": run["what"],
         "steps": [plain_step(s) for s in worst.steps],
         "worst": [worst.floor, after.floor],
-        "fight": _films([rules, mended], worst.steps, after.stopper, main),
+        "left": proof.get("best", {}).get("floor"),  # the strongest trick that the proof found under the new rules
+        "fight": _films([rules, mended], worst.steps, main),
         "tricks": [[round(a.floor, 3), round(b.floor, 3)] for a, b in zip(was, now, strict=True)],
         "honest": [[p["name"], p["meant"], p["now"]] for p in proof.get("players", []) if p["name"] in HONEST],
         "places": list(HARD),
         "why": mend.why,
+        "left_out": len(told["edits"]) - len(mend.edits),  # edits that it speaks of there and nobody needed
         "edits": [{"file": e.file, "find": e.find, "replace": e.replace} for e in mend.edits],
         "passed": run["passed"],
         "restored": run.get("restored", ""),

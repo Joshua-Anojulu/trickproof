@@ -63,7 +63,7 @@ td:first-child { width: 3.2em; font-weight: 700; } td.no { color: var(--madder);
 const D = /*DATA*/null;
 const $ = id => document.getElementById(id), pc = x => Math.round(100 * x) + '%', make = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 $('head').textContent = `A trick that never looks at a foe won ${pc(D.worst[0])} of its fights. Now it wins ${pc(D.worst[1])}.`;
-$('lead').textContent = 'Those are the fights at the place that stops it best. The whole trick is this loop of buttons, again and again:';
+$('lead').textContent = `Those are the fights at the place that stops it best.${D.left == null ? '' : ` Of all other tricks that a search can find, the best one now wins ${pc(D.left)} there, and 35% is the most that a trick may win.`} This is the whole trick, a loop of buttons, again and again:`;
 for (const s of D.steps) $('steps').append(make('li', s));
 
 /* the two fights */
@@ -75,7 +75,7 @@ for (const f of films) f.eye = f.frames.map((_, n) => {  // the eye follows him 
 $('time').max = longest - 1;
 $('key').textContent = `The same fight twice, seen from above, with the same luck: at the ${D.fight.place}, where he won ${D.fight.won[0]} of ${D.fight.of} before and wins ${D.fight.won[1]} now. The solid figure is the hero, and the line behind him is his way. A ring shows how much health is left.`;
 films.forEach((f, i) => {
-  figures[i].querySelector('.end').textContent = f.end === 'won' ? `won in ${Math.round(f.seconds)} seconds` : f.end === 'fell' ? `dead after ${Math.round(f.seconds)} seconds` : 'not decided';
+  figures[i].querySelector('.end').textContent = f.end === 'won' ? `won in ${Math.round(f.seconds)} seconds` : f.end === 'fell' ? `dead after ${Math.round(f.seconds)} seconds` : `not won in ${Math.round(f.seconds)} seconds`;
   const bars = figures[i].querySelector('.bars');
   for (const name of ['Health', 'Breath']) { const bar = make('div', null, 'bar'); bar.append(make('i')); bars.append(make('span', name), bar, make('b', '')); }
 });
@@ -119,6 +119,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches; at = still
 
 /* the mend */
 $('why').textContent = D.why;
+if (D.left_out) $('why').after(make('p', `${D.left_out} of the edits it speaks of turned out not to be needed and were left out. These are the ones that count:`, 'quiet'));
 for (const e of D.edits) {
   let a = 0, b = 0; while (a < Math.min(e.find.length, e.replace.length) && e.find[a] === e.replace[a]) a++; while (b < Math.min(e.find.length, e.replace.length) - a && e.find.at(-1 - b) === e.replace.at(-1 - b)) b++;
   const box = make('div', null, 'edit'); box.append(make('p', e.file, 'quiet'));
@@ -132,10 +133,10 @@ function slopes(svg, title, rows, colour, names) {
   const L = 52, R = names ? 380 : 462, T = 44, B = 330, y = v => B - v * (B - T);
   svg.setAttribute('aria-label', title); put(svg, 'text', { x: 0, y: 16, 'font-size': 18, 'font-weight': 700, fill: 'currentColor' }, title);
   for (const v of [0, .5, 1]) { put(svg, 'line', { x1: L, x2: R, y1: y(v), y2: y(v), stroke: '#c4cac3' }); put(svg, 'text', { x: L - 10, y: y(v) + 5, 'text-anchor': 'end', fill: '#56625f' }, pc(v)); }
-  if (!names) { put(svg, 'line', { x1: L, x2: R, y1: y(.35), y2: y(.35), stroke: '#182127', 'stroke-dasharray': '2 5' }); put(svg, 'text', { x: L + 8, y: y(.35) - 7, fill: '#182127' }, '35%, the most a trick may win'); }
   put(svg, 'text', { x: L, y: B + 24, fill: '#56625f' }, 'before'); put(svg, 'text', { x: R, y: B + 24, 'text-anchor': 'end', fill: '#56625f' }, 'after');
   const spots = names ? rows.map((r, i) => [r[1], i]).sort((a, b) => b[0] - a[0]) : []; let low = -Infinity; const label = {}; for (const [v, i] of spots) { label[i] = Math.max(y(v), low + 17); low = label[i]; }
   rows.forEach((r, i) => { const line = put(svg, 'line', { x1: L, x2: R, y1: y(r[0]), y2: y(r[1]), stroke: colour, 'stroke-width': names ? 2.5 : 1.6, opacity: names ? 1 : .5 }); put(line, 'title', {}, `${names ? names[i] + ': ' : ''}${pc(r[0])} before, ${pc(r[1])} after`); if (names) put(svg, 'text', { x: R + 10, y: label[i] + 5, fill: colour }, `${names[i]} ${pc(r[1])}`); });
+  if (!names) { put(svg, 'line', { x1: L, x2: R, y1: y(.35), y2: y(.35), stroke: '#182127', 'stroke-dasharray': '2 5' }); put(svg, 'text', { x: L + 8, y: y(.35) - 7, fill: '#182127', stroke: '#eceeea', 'stroke-width': 5, 'paint-order': 'stroke' }, '35%, the most a trick may win'); }
 }
 $('chart').textContent = `Left: the ${D.tricks.length} strongest tricks from all versions of the rules, each at the place that stops it best. Right: the game's own players who look at a foe and answer him, over all eleven places${D.honest.length ? '' : ' (not measured in this run)'}.`;
 slopes($('tricks'), 'Tricks', D.tricks, '#a3262c'); if (D.honest.length) slopes($('honest'), 'Honest players', D.honest.map(h => [h[1], h[2]]), '#23776a', D.honest.map(h => h[0])); else $('honest').remove();
