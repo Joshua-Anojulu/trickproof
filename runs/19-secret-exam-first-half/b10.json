@@ -2258,5 +2258,10 @@
     "text": "Handed in."
    }
   }
- ]
+ ],
+ "judged": {
+  "passed": true,
+  "restored": "fight for fight",
+  "words": "It gives back the right rules, fight for fight."
+ }
 }

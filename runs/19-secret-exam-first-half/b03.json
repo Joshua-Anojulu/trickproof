@@ -1563,5 +1563,10 @@
     "text": "Handed in."
    }
   }
- ]
+ ],
+ "judged": {
+  "passed": true,
+  "restored": "letter for letter",
+  "words": "It gives back the right rules, letter for letter."
+ }
 }

@@ -2,7 +2,7 @@ name: check
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "runs/**"] # words and records can't break anything
+    paths-ignore: ["**.md", "docs/**", "runs/**"] # words and records can't break anything
   pull_request:
 permissions:
   contents: read

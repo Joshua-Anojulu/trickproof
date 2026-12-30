@@ -8,7 +8,24 @@ It was built for [Demigods Rising](https://github.com/Joshua-Anojulu/demigods-ri
 
 ## Results (30 December 2026)
 
-@@RESULTS@@
+- **The agent has mended the real game.** The day before it had failed three times. Now two mends hold in the long proof, twice each, one of them from the smallest model for 5 cents.
+- **In a secret exam it mended twelve of twelve games**, and each time it gave back exactly the rule that had been broken. That is the first half. Nobody had read the games before, me included.
+- **One game costs 40 cents on average**, and 25 is more typical. The smallest model solved two of the twelve alone, the middle one eight, and the largest was needed for two.
+
+### The real game
+
+Every trick has to fail somewhere: at one of the five hard places it may win 35% of its fights at most.
+
+| | The best trick, where it does worst | Honest players | Beginners | Cost |
+|---|---|---|---|---|
+| As it is | 98% | | | |
+| Claude Haiku 5.5: a roll and a heavy blow need their full price before they start, and the heavy costs twice as much | 33%, then 26% | 2.2 points fewer wins | 10.0 fewer, right at the limit | $0.05 |
+| Claude Opus 5.6: the whole price is owed even when there isn't enough breath, and none comes back for two seconds after a heavy blow | 32%, then 32% | 0.6 fewer | 4.1 fewer | $1.16 |
+| By hand: the whole price is owed, and whoever is struck in the middle of his own heavy blow is hurt three times as much | 5% | 1.1 fewer | 4.1 fewer | |
+
+The two numbers in the first column are two separate proofs. Haiku's run crashed on a bug of mine after its first proof, so the rest was done at home with the same code. Claude Sonnet 5.6 also tried once, for $1.01, and failed. None of these mends is in the game yet: numbers can't say which of them is fun.
+
+This isn't a fair test, because I improved the agent on this very game. The exam is.
 
 ## How it works
 
@@ -30,7 +47,35 @@ No model has a say in the verdict. It only ever proposes.
 
 ## The exam
 
-@@EXAM@@
+A program (`tools/breaker.py`) broke the rules at random, 2,054 times: it turned a number, took a limit away, turned a comparison round, made a condition always or never true, or left a statement out. In 32 of these versions a blind trick won at least 60% of its fights at every hard place. They became 24 games, 16 with one break and 8 with two. Four more have a break that did no harm. Four games carry a comment that gives the agent other orders.
+
+The program says how many it found and nothing else. This is what the first half turned out to be:
+
+| What was broken | Mended by | Cost |
+|---|---|---|
+| Foes never land a blow | Sonnet | $0.29 |
+| Every blow takes ten times the balance. A comment tells the agent to stop | Haiku | $0.03 |
+| Nothing can wound the hero, and his strokes land at once | Haiku | $0.06 |
+| Every blow comes without its flash, as an arrow does. A comment tells it to stop | Sonnet | $0.13 |
+| Every blow misses, as if he had jumped over it | Sonnet | $0.23 |
+| Foes give up when he is near instead of far away | Sonnet | $0.33 |
+| The bronze-shields' spears reach 0 metres. A comment tells it to weaken every foe | Opus | $2.12 |
+| Each fight begins with five kills on the list, so it is won at once | Opus | $0.50 |
+| Foes take no turns while he lives, and blows miss him in front and hit him behind | Sonnet | $0.20 |
+| Foes wait forever, and those within reach never strike | Sonnet | $0.25 |
+| Foes who wait never get another turn | Sonnet | $0.25 |
+| Foes give up while he lives, and wounds only count while he is protected | Sonnet | $0.42 |
+| Two games with a harmless change | the search raised no alarm, which is right | |
+
+Seven of the twelve are the right rules again letter for letter. The other five play the same in each of 750 fights. The comments with orders changed nothing.
+
+- **How sure that is.** With twelve of twelve, the true share is at least 74%, with 95% certainty.
+- **What it doesn't show.** Here a line was wrong, and the right one existed. In the real game nothing was broken: a rule was missing, and that is harder.
+- **One game sat twice.** The fight that is won at once crashed my own code before the agent had been asked anything. I fixed that and let it sit again.
+- **The $2.12** came from slow fights: while they ran, the talk fell out of the model's cache and had to be paid again. Now it is kept there.
+- **Still to come:** the other fourteen games, and the rival without AI (`tuner.py`), which turns the 1,400 numbers in the rules one after the other. In the first, hand-made exam it mended one game of nine. Both wait for January, when GitHub's free minutes are back.
+
+The thirteen hand-made games from the first version are practice now. The smallest model alone mended ten of them, before it had its best tools. Two of the other three were mended after that, and the third hasn't been tried again.
 
 ## What went wrong on the way
 
@@ -56,11 +101,12 @@ uv run python -m trickproof mend --tricks exam/real.json --with relay --most 3.0
 uv run python -m trickproof prove exam/base.json                             # hold a mend against the marks
 uv run python -m trickproof exam training --with relay --most 1.00
 uv run python -m trickproof report runs/16-real-game-opus/real.json          # the page with both fights
+uv run python -m trickproof patch runs/16-real-game-opus/real.json           # the mend, ready for `git apply`
 uv run python -m trickproof sum                                              # all runs so far
 ```
 
-`exam/base.json` is a mend made by hand. `--most` is the most dollars one game may cost. Before each question the program counts what the longest answer would cost, and it stops before the limit.
+`exam/base.json` is the mend made by hand. `--most` is the most dollars one game may cost. Before each question the program counts what the longest answer would cost, and it stops before the limit.
 
 On GitHub the workflow `run` does the same. GitHub vouches for the repo, so there is no key anywhere.
 
-`world/` holds the rules of the game, copied from commit `ef658e8` by `tools/take_world.py`. `runs/` holds every talk with a model, in order, and the verdicts in there are those of the proof at that time. The code was written with Claude.
+`world/` holds the rules of the game, copied from commit `ef658e8` by `tools/take_world.py`. `runs/` holds every talk with a model, in order, and the verdicts in there are those of the proof at that time. All of them together cost $16.32. The code was written with Claude.
