@@ -1,0 +1,61 @@
+name: learn
+on:
+  workflow_dispatch:
+    inputs:
+      mends:
+        description: The run whose mends they learn on, such as runs/24-driving-tests (empty for the points as they are)
+        default: ""
+      learners:
+        description: So many for each test
+        default: "10"
+      steps:
+        description: Seconds of driving for each
+        default: "20000"
+permissions: {}
+concurrency:
+  group: learn-${{ inputs.mends }}
+jobs:
+  learn: # no model is asked here, so this job has no way to sign in to anything
+    name: Learn ${{ matrix.test }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [roundabout, merge, u-turn, two-way]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - env:
+          TEST: ${{ matrix.test }}
+          MENDS: ${{ inputs.mends }}
+          LEARNERS: ${{ inputs.learners }}
+          STEPS: ${{ inputs.steps }}
+        run: |
+          [ -z "$MENDS" ] || cp "$MENDS/$TEST.json" mend.json
+          rm -rf runs # what earlier runs left in the repo stays out of this one's results
+          uv run --script tools/learn.py train "$TEST" --out runs/learners --learners "$LEARNERS" --steps "$STEPS" ${MENDS:+--mend mend.json}
+      - run: uv sync --locked --extra driving
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 # so that trickproof/room.py may lock itself in
+      - run: uv run --no-sync python tools/learn.py score runs/learners
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-${{ matrix.test }}
+          path: runs/
+  keep:
+    name: Keep
+    needs: learn
+    if: always() && needs.learn.result != 'cancelled'
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/keep.yml
+    with:
+      run: ${{ github.run_id }}
