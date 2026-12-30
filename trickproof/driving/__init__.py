@@ -13,8 +13,9 @@ from .mender import Examiner as Mender
 from .proof import JUDGE, QUICK, SCREEN, alarm, prove, same
 
 FOUND = ROOT / "exam" / "driving" / "found.json"  # what the search found in each test
+PRACTICE = ROOT / "exam" / "driving" / "practice.json"  # flaws that were planted in the two tests without a hole
 
-__all__ = ["JUDGE", "QUICK", "SCREEN", "Mender", "alarm", "prove", "rules", "same", "tests"]
+__all__ = ["JUDGE", "QUICK", "SCREEN", "Mender", "alarm", "prove", "practice", "rules", "same", "tests"]
 
 
 def rules(name: str) -> Path:
@@ -34,3 +35,8 @@ def tests() -> list[tuple[str, str, list, str]]:
     return [
         (name, COURSES[name].about, one["tricks"], "flaw" if one["tricks"] else "clean") for name, one in found.items()
     ]
+
+
+def practice() -> list[dict]:
+    """Games to improve the agent with, so that it meets the real tests only once."""
+    return json.loads(PRACTICE.read_text()) if PRACTICE.exists() else []

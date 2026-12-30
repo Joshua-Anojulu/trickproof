@@ -23,6 +23,7 @@ from trickproof.driving.say import say_loop, say_paid
 
 
 def look(names: list[str]) -> None:
+    KEPT.parent.mkdir(parents=True, exist_ok=True)
     done = json.loads(KEPT.read_text()) if KEPT.exists() else {}
     for seeds in (OPEN, CLOSED[:40], CLOSED[40:80], CLOSED[80:]):
         for name in names:

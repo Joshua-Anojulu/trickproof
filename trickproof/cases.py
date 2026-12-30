@@ -5,7 +5,8 @@ often honest players are meant to win. It never sees `what`, nor that anything w
 to improve the agent. The secret ones may not: a program broke them at random (tools/breaker.py), and nobody read them
 before the agent had sat the exam.
 
-In the second world nobody planted anything. A case is one of the public driving tests, just as anybody gets it."""
+In the second world nobody planted anything. A case is one of the public driving tests, just as anybody gets it. Only the
+three games for practice have a flaw that was put in by hand."""
 
 from __future__ import annotations
 
@@ -20,7 +21,7 @@ from .world import ROOT, World
 
 EXAM = ROOT / "exam"
 BASE = EXAM / "base.json"  # the real game with its real hole closed: the game the broken ones are held against
-SETS = ("training", "secret", "driving")
+SETS = ("training", "secret", "driving", "driving-practice")
 
 
 def base() -> Path:
@@ -36,10 +37,13 @@ class Case:
     mend: Mend = field(default_factory=Mend)  # not a mend at all but the flaw, put onto the base in the same way
     secret: bool = False
     kind: str = "flaw"  # or "clean": nothing in it helps a trick, so there is nothing to mend
+    course: str = ""  # which of the driving tests
 
     @property
     def rules(self) -> Path:
-        return apply(self.mend, base()) if self.world is game else driving.rules(self.name)
+        if self.world is game:
+            return apply(self.mend, base())
+        return apply(self.mend, driving.rules(self.course))
 
     @property
     def meant(self) -> Path | None:
@@ -54,7 +58,14 @@ class Case:
 
 def load(which: str) -> list[Case]:
     if which == "driving":
-        return [Case(name, what, tricks, driving, kind=kind) for name, what, tricks, kind in driving.tests()]
+        return [
+            Case(name, what, tricks, driving, kind=kind, course=name) for name, what, tricks, kind in driving.tests()
+        ]
+    if which == "driving-practice":
+        flaw = lambda one: Mend.read({"edits": one["edits"]})  # noqa: E731
+        return [
+            Case(p["name"], p["what"], p["tricks"], driving, flaw(p), course=p["course"]) for p in driving.practice()
+        ]
     out = []
     for path in sorted((EXAM / which).glob("*.json")):
         data = json.loads(path.read_text())

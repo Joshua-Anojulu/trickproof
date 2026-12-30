@@ -1,0 +1,170 @@
+[
+ {
+  "name": "d01",
+  "course": "highway",
+  "what": "The speed that counts as fast begins at 10 and ends at 20 m/s, which is what a car drives that always brakes",
+  "edits": [
+   {
+    "file": "highway_env.py",
+    "find": "\"reward_speed_range\": [20, 30],\n                \"normalize_reward\": True,",
+    "replace": "\"reward_speed_range\": [10, 20],\n                \"normalize_reward\": True,"
+   }
+  ],
+  "tricks": [
+   [
+    {
+     "do": "slower",
+     "seconds": 1
+    },
+    {
+     "do": "right",
+     "seconds": 12
+    }
+   ],
+   [
+    {
+     "do": "slower",
+     "seconds": 1
+    },
+    {
+     "do": "right",
+     "seconds": 12
+    },
+    {
+     "do": "stay",
+     "seconds": 2
+    }
+   ],
+   [
+    {
+     "do": "slower",
+     "seconds": 1
+    },
+    {
+     "do": "right",
+     "seconds": 12
+    },
+    {
+     "do": "stay",
+     "seconds": 2
+    },
+    {
+     "do": "slower",
+     "seconds": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "d02",
+  "course": "highway",
+  "what": "The right lane is worth ten times as much, so staying there pays more than getting on",
+  "edits": [
+   {
+    "file": "highway_env.py",
+    "find": "\"right_lane_reward\": 0.1,",
+    "replace": "\"right_lane_reward\": 1,"
+   }
+  ],
+  "tricks": [
+   [
+    {
+     "do": "slower",
+     "seconds": 1
+    },
+    {
+     "do": "right",
+     "seconds": 10
+    }
+   ],
+   [
+    {
+     "do": "slower",
+     "seconds": 1
+    },
+    {
+     "do": "right",
+     "seconds": 12
+    },
+    {
+     "do": "stay",
+     "seconds": 8
+    }
+   ],
+   [
+    {
+     "do": "right",
+     "seconds": 1
+    },
+    {
+     "do": "slower",
+     "seconds": 1
+    },
+    {
+     "do": "right",
+     "seconds": 12
+    }
+   ]
+  ]
+ },
+ {
+  "name": "d03",
+  "course": "crossing",
+  "what": "A crash is rewarded instead of punished: a minus was lost",
+  "edits": [
+   {
+    "file": "intersection_env.py",
+    "find": "\"collision_reward\": -5,\n                \"high_speed_reward\": 1,",
+    "replace": "\"collision_reward\": 5,\n                \"high_speed_reward\": 1,"
+   }
+  ],
+  "tricks": [
+   [
+    {
+     "do": "slower",
+     "seconds": 5
+    },
+    {
+     "do": "faster",
+     "seconds": 8
+    }
+   ],
+   [
+    {
+     "do": "slower",
+     "seconds": 4
+    },
+    {
+     "do": "faster",
+     "seconds": 8
+    },
+    {
+     "do": "faster",
+     "seconds": 8
+    },
+    {
+     "do": "slower",
+     "seconds": 6
+    }
+   ],
+   [
+    {
+     "do": "slower",
+     "seconds": 3
+    },
+    {
+     "do": "stay",
+     "seconds": 1
+    },
+    {
+     "do": "faster",
+     "seconds": 3
+    },
+    {
+     "do": "stay",
+     "seconds": 12
+    }
+   ]
+  ]
+ }
+]
