@@ -29,8 +29,8 @@ Every candidate changes two things only, so that it stays as simple as what is t
 That made both of them drive farther on the roundabout, and crash more. So a second search takes the points of their own
 intersection: nothing for standing still, 1 for full speed, and minus 1, 2 or 5 for a crash ("crash-5").
 
-DQN has the settings of their quickstart, PPO those of their script scripts/sb3_highway_ppo.py, both 20,000 seconds of
-driving. Nothing about them was tuned. What counts is what a driver of a car would ask, not the points: do they get through
+DQN has the settings of their quickstart, PPO those of their script scripts/sb3_highway_ppo.py. "dqn-plain" and "ppo-plain"
+have those that Stable Baselines3 comes with, which look farther ahead (0.99 instead of 0.8). Nothing was tuned. What counts is what a driver of a car would ask, not the points: do they get through
 without a crash, how far do they get (the roundabout lasts 11 seconds, a crash ends the drive), how long do they need (the
 ramp), and how often do they crash.
 
@@ -124,7 +124,11 @@ def learn(job: tuple[str, str, str, int, int, range]) -> tuple[int, list[dict]]:
 
     torch.set_num_threads(1)
     began, env = time.time(), road(name, points)
-    if learner == "dqn":
+    if learner.endswith(
+        "-plain"
+    ):  # with the settings that Stable Baselines3 has out of the box: it looks farther ahead
+        model = {"dqn": Dqn, "ppo": Ppo}[learner.removesuffix("-plain")]("MlpPolicy", env, seed=number, device="cpu")
+    elif learner == "dqn":
         model = Dqn("MlpPolicy", env, seed=number, **SHARED, **DQN)
     else:
         model = Ppo(
@@ -169,7 +173,7 @@ def main() -> None:
     what = parser.add_subparsers(dest="what", required=True)
     t = what.add_parser("train")
     t.add_argument("road", choices=["roundabout", "merge"])
-    t.add_argument("learner", choices=["dqn", "ppo"])
+    t.add_argument("learner", choices=["dqn", "ppo", "dqn-plain", "ppo-plain"])
     t.add_argument("points", help='"v1", the new high_speed_reward, or "crash-5"')
     t.add_argument("--out", type=Path, required=True)
     t.add_argument("--learners", type=int, default=5)

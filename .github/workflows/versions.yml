@@ -17,6 +17,9 @@ on:
       steps:
         description: Seconds of driving for each
         default: "20000"
+      kinds:
+        description: Which learners
+        default: '["dqn", "ppo"]'
       roads:
         description: Which roads
         default: '["roundabout", "merge"]'
@@ -30,7 +33,7 @@ jobs:
       fail-fast: false
       matrix:
         road: ${{ fromJSON(inputs.roads) }}
-        learner: [dqn, ppo]
+        learner: ${{ fromJSON(inputs.kinds) }}
         points: ${{ fromJSON(inputs.points) }}
     permissions:
       contents: read
