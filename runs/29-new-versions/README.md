@@ -29,6 +29,6 @@ Drives through without a crash, and drives that ended in one, in percent, after 
 
 With the settings of Stable Baselines3, PPO stands still on v1 for the whole drive, in every one of 400 drives.
 
-**Roundabout.** By the rule above the number is 4. But the rule left out the other points, and "crash-1" gets clearly more drives through, because PPO with the library's settings still waits or creeps on 4. So both are trained again. The one with more drives through on the new mornings, averaged over the four kinds, is the proposal. Written down on 31 December 2026, 09:00 UTC, before those trainings began.
+**Roundabout.** By the rule above the number is 4. But the rule left out the other points, and "crash-1" gets clearly more drives through, because PPO with the library's settings still waits or creeps on 4. So both are trained again. The one with more drives through on the new mornings, averaged over the four kinds, is the proposal. Written down on 31 December 2026, 08:57 UTC, before those trainings began.
 
 **Ramp.** No number passes. Every one makes the cars faster (on v1 both kinds with the library's settings drive as slowly as they're allowed to), but "dqn-plain" then crashes in 5 to 17 of 100 drives instead of 0. So there is no proposal for the ramp.
