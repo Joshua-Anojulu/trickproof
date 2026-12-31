@@ -30,8 +30,9 @@ That made both of them drive farther on the roundabout, and crash more. So a sec
 intersection: nothing for standing still, 1 for full speed, and minus 1, 2 or 5 for a crash ("crash-5").
 
 DQN has the settings of their quickstart, PPO those of their script scripts/sb3_highway_ppo.py, both 20,000 seconds of
-driving. Nothing about them was tuned. What counts is what a driver of a car would ask, not the points: how far they get
-(the roundabout lasts 11 seconds, a crash ends the drive), how long they need (the ramp), and how often they crash.
+driving. Nothing about them was tuned. What counts is what a driver of a car would ask, not the points: do they get through
+without a crash, how far do they get (the roundabout lasts 11 seconds, a crash ends the drive), how long do they need (the
+ramp), and how often do they crash.
 
 uv run --script tools/versions.py train roundabout dqn 1 --out runs/…       five learners, high_speed_reward 1
 uv run --script tools/versions.py train roundabout dqn v1 --out runs/…      the same on the version they have now
@@ -49,6 +50,7 @@ import time
 from pathlib import Path
 
 os.environ |= {"NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR", "OPENBLAS_CORETYPE": "Haswell"}
+LETTERS = "l.rfs"  # left, stay, right, faster, slower, in the order of the package
 SHARED = {"learning_rate": 5e-4, "gamma": 0.8, "device": "cpu"}
 DQN = {
     "policy_kwargs": {"net_arch": [256, 256]},
@@ -98,12 +100,19 @@ def road(name: str, points: str):
 
 def drive(model, env, morning: int) -> dict:
     seen, _ = env.reset(seed=morning)
-    metres, standing, seconds, over = 0.0, 0, 0, False
-    while not over and seconds < 60:
-        seen, _, crashed, late, info = env.step(int(model.predict(seen, deterministic=True)[0]))
-        seconds, over = seconds + 1, crashed or late
+    metres, standing, pressed, over = 0.0, 0, "", False
+    while not over and len(pressed) < 60:
+        button = int(model.predict(seen, deterministic=True)[0])
+        seen, _, crashed, late, info = env.step(button)
+        pressed, over = pressed + LETTERS[button], crashed or late
         metres, standing = metres + info["speed"], standing + (info["speed"] < 1)
-    return {"metres": round(metres, 1), "seconds": seconds, "crashed": bool(info["crashed"]), "standing": standing}
+    out = {"metres": round(metres, 1), "seconds": len(pressed), "crashed": bool(info["crashed"]), "standing": standing}
+    # On the ramp the drive ends when they are past it. At the roundabout they are through once they leave the ring in the north.
+    through = env.vehicle.lane_index[:2] in (("nx", "nxs"), ("nxs", "nxr")) if "nx" in env.road.network.graph else True
+    return out | {
+        "through": bool(through) and not out["crashed"],
+        "pressed": pressed,
+    }  # the buttons are enough to film it
 
 
 def learn(job: tuple[str, str, str, int, int, range]) -> tuple[int, list[dict]]:
@@ -134,6 +143,8 @@ def mean(rows: list[dict], key: str) -> float:
 def told(name: str, rows: list[dict]) -> dict[str, float]:
     """What a driver would ask. On the ramp only those who arrive have a time."""
     out = {"crashed": 100 * mean(rows, "crashed"), "standing": 100 * statistics.fmean(r["standing"] >= 5 for r in rows)}
+    if "through" in rows[0]:
+        out = {"through": 100 * mean(rows, "through")} | out
     there = [r for r in rows if not r["crashed"]]
     return out | (
         {"metres": mean(rows, "metres")}
