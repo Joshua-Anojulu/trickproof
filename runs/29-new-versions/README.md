@@ -54,3 +54,12 @@ These results count. There are 8 new learners in each cell, and each drove on 20
 - **It costs crashes.** Three times as many drives end in one, because the cars now drive in. Whoever cares about crashes first won't like it.
 - **One gain may be luck.** After 100,000 steps, "dqn" gets 83 instead of 79 of 100 drives through. A random split of the 16 learners is that far apart in 5.5% of the cases. All other gains of "crash-1" stay below 0.2%.
 - **On v1, "ppo-plain" stands still again,** all 8 learners in all 1,600 drives.
+- **They don't drive with much care.** A car that always presses "faster" gets through in 60 of 100 of these drives. Both kinds of PPO beat that by picking their moment: they go at once or wait a second or two. After that they rarely brake. "dqn-plain" doesn't even beat it.
+
+The first test drive with "ppo-plain", on the left after learning on v1, on the right on "crash-1":
+
+![On the left the green car stands still in front of the roundabout until the time is up. On the right it drives through.](through.gif)
+
+And the first one in which the one on the right crashes:
+
+![On the right the green car drives into another car at the entry after two seconds.](crash.gif)
