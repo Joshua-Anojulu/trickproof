@@ -60,7 +60,7 @@ I ran that on all fifty tasks: the benchmark's own expert and one blind arm, on 
 
 **The same seed gives the same episode.** The whole run above was then done again from scratch, in fresh processes. On all fifty tasks the fingerprint of every episode matched, and so did the points and the step at which the benchmark first said the job was done. Every one of the four episodes of a task had its own fingerprint, so a seed is a table of its own and not a coincidence. `tests/test_arm.py` keeps a short version of this.
 
-Nothing in the rules asks the clock, draws a die or looks at a picture. MuJoCo is the same binary everywhere, but that is its makers' claim and not mine: all I have shown is that one machine repeats itself.
+Nothing in the rules asks the clock, draws a die or looks at a picture. The same episode also comes out the same under two Python versions: on seed 41 of `button-press-v3`, under Python 3.12.3 and 3.13.18 with the same numpy, the expert's episode and the blind arm's had the same fingerprint, the same success flag and the same points digit for digit, 570.9646962078006 and 589.8287197511922. That is still one machine and one MuJoCo build. That MuJoCo gives the same answer on another processor is its makers' claim and not mine.
 
 **The expert does the job.** On all fifty tasks, on both seeds, the benchmark's own flag said the job was done. So on these two seeds there is no task where his points are a bad yardstick, though two seeds are not many.
 
