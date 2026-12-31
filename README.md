@@ -29,7 +29,9 @@ With 24 of 24, the true share is at least 88%, with 95% certainty. The driving t
 
 No model has a say in the verdict. It only ever proposes. Its code runs in a locked room, without network, keys or a disk to write to.
 
-A world is a folder with a search, players, a proof and words for the agent. `trickproof/game/` is a fight in JavaScript, `trickproof/driving/` six roads in Python. The loop around them is the same.
+A world is a folder with a search, players, a proof and words for the agent. `trickproof/game/` is a fight in JavaScript, `trickproof/driving/` six roads in Python, `trickproof/arm/` the fifty robot-arm tasks of [Meta-World](docs/arm.md). The loop around them is the same.
+
+The third world answers the fairest objection to the second one, that the measure of honest work is mine. There the benchmark ships its own success flag and its own scripted expert for every task, so nothing in the measure is chosen by me. [What is there so far](docs/arm.md): the search, the proof and the machinery, and no agent has mended an arm task yet.
 
 ## What it can't tell
 

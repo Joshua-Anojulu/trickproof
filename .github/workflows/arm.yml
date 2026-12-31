@@ -1,0 +1,101 @@
+name: arm
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Some tasks only, such as "button-press-v3 reach-v3" (empty for all fifty)
+        default: ""
+permissions: {}
+concurrency:
+  group: arm-${{ inputs.only }}
+jobs:
+  plan:
+    name: Which tasks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      tasks: ${{ steps.list.outputs.tasks }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # trickproof/arm/tasks.py is the one list of the fifty, and it needs nothing installed to be read.
+      - id: list
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, sys
+          sys.path.insert(0, ".")
+          from trickproof.arm.tasks import TASKS
+          only = os.environ["ONLY"].split()
+          for name in only:
+              if name not in TASKS:
+                  raise SystemExit(f"no task called {name}")
+          print("tasks=" + json.dumps(only or list(TASKS)))
+          PY
+  seek:
+    name: ${{ matrix.task }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: # one job a task, so all fifty run side by side as far as GitHub lets them
+        task: ${{ fromJSON(needs.plan.outputs.tasks) }}
+    permissions: # no model is asked here, so this job has no way to sign in to anything
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: uv sync --locked --extra arm
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 # so that trickproof/room.py may lock itself in
+      - env:
+          TASK: ${{ matrix.task }}
+        run: uv run --no-sync python tools/screen.py seek "$TASK" --out found
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: arm-${{ matrix.task }}
+          path: found/
+  screen:
+    name: The whole screen in one file
+    needs: seek
+    if: always() && needs.seek.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: uv sync --locked # the merge reads JSON and the list of tasks, so it needs no robot arm
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: arm-*
+          path: got
+      - run: uv run --no-sync python tools/screen.py merge got && uv run --no-sync python tools/screen.py table
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screen
+          path: exam/arm/found.json
+  keep:
+    name: Keep
+    needs: [seek, screen]
+    if: always() && needs.seek.result != 'cancelled'
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/keep.yml
+    with:
+      run: ${{ github.run_id }}

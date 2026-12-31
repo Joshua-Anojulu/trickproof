@@ -5,7 +5,7 @@ on:
       which:
         description: Which games
         type: choice
-        options: [training, secret, real, driving-practice, driving]
+        options: [training, secret, real, driving-practice, driving, arm]
         default: training
       mender:
         description: Who mends
@@ -19,7 +19,7 @@ on:
         description: Dollars at most for each game
         default: "0.50"
       only:
-        description: Some games or tests only, such as "p01 s05" or "roundabout merge" (empty for all)
+        description: Some games or tests only, such as "p01 s05", "roundabout merge" or "button-press-v3" (empty for all)
         default: ""
       parts:
         description: On so many computers
@@ -54,7 +54,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
-      - run: uv sync --locked --extra driving
+      - run: uv sync --locked --extra driving --extra arm
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 # so that trickproof/room.py may lock itself in
       - env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

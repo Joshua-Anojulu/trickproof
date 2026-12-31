@@ -1,4 +1,5 @@
-"""What the loop needs to know about a world. There are two: the fight of a game (game/) and public driving tests (driving/).
+"""What the loop needs to know about a world. There are three: the fight of a game (game/), public driving tests (driving/)
+and the fifty public robot-arm tasks of Meta-World (arm/).
 
 A world is a package with these names in it: `Mender`, the agent with the words and tools for this world; `Tuner`, the
 rival without AI; `prove`, the proof of a mend; `same`, whether two sets of rules play the same; `alarm`, whether the

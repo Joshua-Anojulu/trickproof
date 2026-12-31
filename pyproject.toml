@@ -8,6 +8,7 @@ dependencies = ["anthropic>=2.25.0"]
 
 [project.optional-dependencies]
 driving = ["highway-env==1.12.2", "numpy>=2.5"]  # the second world: public driving tests
+arm = ["metaworld==3.1.2", "gymnasium==1.4.0", "mujoco==3.3.0", "numpy>=2.5"]  # the third world: public robot-arm tasks
 
 [dependency-groups]
 dev = ["pytest>=9", "ruff>=0.14"]
@@ -25,6 +26,7 @@ ignore = ["E501"]  # the formatter keeps code short, and prompts are easier to r
 
 [tool.ruff.lint.per-file-ignores]
 "trickproof/driving/drive.py" = ["E402"]  # it has to set up numpy before it loads it
+"trickproof/arm/act.py" = ["E402"]  # the same
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -2,8 +2,9 @@
 
 python -m trickproof find                                   search the real game for tricks
 python -m trickproof find roundabout                        search one of the driving tests
+python -m trickproof find button-press-v3                   search one of the fifty robot-arm tasks
 python -m trickproof prove mend.json                        hold a mend of the real game against the marks
-python -m trickproof prove mend.json roundabout             the same for a driving test
+python -m trickproof prove mend.json roundabout             the same for a driving test or a robot-arm task
 python -m trickproof mend --with tuner                      find, mend, prove: the whole loop on the real game
 python -m trickproof exam training --with claude-sonnet-5-6 --most 1.00
 python -m trickproof judge runs/11-exam-…                   the last word on the mends of a run, without a model
@@ -19,8 +20,12 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 
-from . import cases, driving, exam, game
+from . import arm, cases, driving, exam, game
 from .agent import Relay
+from .arm.proof import find as find_arm
+from .arm.say import say_loop as say_arm_loop
+from .arm.say import say_paid as say_arm_paid
+from .arm.tasks import TASKS
 from .driving.courses import COURSES
 from .driving.proof import find as find_blind
 from .driving.say import say_loop, say_paid
@@ -74,17 +79,26 @@ def look_at(course: str) -> None:
     print("\nThose who look: " + ", ".join(f"{p.name} {p.paid:.0%} for {p.driven:.0%}" for p in people))
 
 
+def look_at_task(name: str) -> None:
+    """Searches one robot-arm task for blind arms that are paid for a job they never do."""
+    best, scale, used, _ = find_arm(arm.rules(name), 1)
+    print(f"{used} episodes. The best paid blind arms, on fresh seeds:")
+    for trick in best[:3]:
+        print(f"\n{trick.gift(scale):+.0%}: it {say_arm_paid(trick, scale)}\n{say_arm_loop(trick.steps)}")
+    print(f"\nThe benchmark's own expert: {scale.points:.0f} points an episode, the job done in {scale.done:.0%}.")
+
+
 def main() -> None:
     ask = argparse.ArgumentParser(
         prog="trickproof", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     what = ask.add_subparsers(dest="what", required=True)
     one = what.add_parser("find")
-    one.add_argument("course", nargs="?", choices=COURSES, help="a driving test, if not the game")
+    one.add_argument("course", nargs="?", choices=[*COURSES, *TASKS], help="a driving test or a robot-arm task, if not the game")  # fmt: skip
     one.add_argument("--fights", type=int, default=4000)
     one = what.add_parser("prove")
     one.add_argument("mend", type=Path)
-    one.add_argument("course", nargs="?", choices=COURSES, help="a driving test, if not the game")
+    one.add_argument("course", nargs="?", choices=[*COURSES, *TASKS], help="a driving test or a robot-arm task, if not the game")  # fmt: skip
     for name in ("mend", "exam"):
         one = what.add_parser(name)
         if name == "exam":
@@ -112,10 +126,17 @@ def main() -> None:
     args = ask.parse_args()
 
     if args.what == "find":
-        look_at(args.course) if args.course else find(WORLD, args.fights)
+        if args.course in TASKS:
+            look_at_task(args.course)
+        elif args.course:
+            look_at(args.course)
+        else:
+            find(WORLD, args.fights)
     elif args.what == "prove":
         mend = Mend.read(json.loads(args.mend.read_text()))
-        if args.course:
+        if args.course in TASKS:
+            world, rules, tricks = arm, arm.rules(args.course), cases.named(args.course).tricks
+        elif args.course:
             world, rules, tricks = driving, driving.rules(args.course), cases.named(args.course).tricks
         else:
             world, rules, tricks = game, WORLD, json.loads((cases.EXAM / "real.json").read_text())["tricks"]
