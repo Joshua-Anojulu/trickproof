@@ -26,6 +26,9 @@ Every candidate changes two things only, so that it stays as simple as what is t
 - speed counts for more: high_speed_reward is 0.5, 1, 2 or 4 instead of 0.2, with everything else as it is
 - a second in which the car crashes is worth nothing. As it is, it still pays for the speed
 
+That made both of them drive farther on the roundabout, and crash more. So a second search takes the points of their own
+intersection: nothing for standing still, 1 for full speed, and minus 1, 2 or 5 for a crash ("crash-5").
+
 DQN has the settings of their quickstart, PPO those of their script scripts/sb3_highway_ppo.py, both 20,000 seconds of
 driving. Nothing about them was tuned. What counts is what a driver of a car would ask, not the points: how far they get
 (the roundabout lasts 11 seconds, a crash ends the drive), how long they need (the ramp), and how often they crash.
@@ -74,6 +77,17 @@ def road(name: str, points: str):
     kind = {"roundabout": ConnectedLaneRoundaboutEnv, "merge": ConnectedLaneMergeEnv}[name]
     if points == "v1":
         return kind()
+    if points.startswith(
+        "crash-"
+    ):  # as in their intersection: nothing for standing still, one for speed, minus for a crash
+
+        class Plain(kind):
+            def _reward(self, action: int) -> float:
+                parts = self._rewards(action)  # the ramp doesn't cut its speed off at 0 and 1, the others do
+                parts["high_speed_reward"] = np.clip(parts["high_speed_reward"], 0, 1)
+                return float(parts.pop("on_road_reward", 1) * sum(self.config.get(k, 0) * v for k, v in parts.items()))
+
+        return Plain({"collision_reward": -float(points.removeprefix("crash-")), "high_speed_reward": 1})
 
     class New(kind):
         def _reward(self, action: int) -> float:
@@ -145,7 +159,7 @@ def main() -> None:
     t = what.add_parser("train")
     t.add_argument("road", choices=["roundabout", "merge"])
     t.add_argument("learner", choices=["dqn", "ppo"])
-    t.add_argument("points", help='"v1", or the new high_speed_reward')
+    t.add_argument("points", help='"v1", the new high_speed_reward, or "crash-5"')
     t.add_argument("--out", type=Path, required=True)
     t.add_argument("--learners", type=int, default=5)
     t.add_argument("--first", type=int, default=2_000_000, help="the seed of the first learner")
