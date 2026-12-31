@@ -8,7 +8,7 @@ What changes is one number, `high_speed_reward`, and that a second with a crash 
 
 ## How the number is chosen
 
-Written down on 31 December, 07:40 UTC, before the results of the fourth search were in.
+Written down on 31 December 2026, 07:37 UTC, before the results of the fourth search were in.
 
 - Roundabout: the number with the most drives through, averaged over the four kinds of learners.
 - Ramp: the number with the shortest time, averaged over the four kinds, among those where no kind crashes over 2 points more often than on v1.

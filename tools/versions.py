@@ -30,18 +30,20 @@ That made both of them drive farther on the roundabout, and crash more. So a sec
 intersection: nothing for standing still, 1 for full speed, and minus 1, 2 or 5 for a crash ("crash-5").
 
 DQN has the settings of their quickstart, PPO those of their script scripts/sb3_highway_ppo.py. "dqn-plain" and "ppo-plain"
-have those that Stable Baselines3 comes with, which look farther ahead (0.99 instead of 0.8). Nothing was tuned. What counts is what a driver of a car would ask, not the points: do they get through
-without a crash, how far do they get (the roundabout lasts 11 seconds, a crash ends the drive), how long do they need (the
-ramp), and how often do they crash.
+have those that Stable Baselines3 comes with, which look farther ahead (0.99 instead of 0.8). Nothing was tuned. What
+counts is what a driver of a car would ask, not the points: do they get through without a crash, how far do they get (the
+roundabout lasts 11 seconds, a crash ends the drive), how long do they need (the ramp), and how often do they crash.
 
 uv run --script tools/versions.py train roundabout dqn 1 --out runs/…       five learners, high_speed_reward 1
 uv run --script tools/versions.py train roundabout dqn v1 --out runs/…      the same on the version they have now
 uv run --script tools/versions.py table runs/…                              all of them side by side
+uv run --script tools/versions.py compare runs/…                            each against v1, and could it be luck
 """
 
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import multiprocessing
 import os
@@ -124,9 +126,7 @@ def learn(job: tuple[str, str, str, int, int, range]) -> tuple[int, list[dict]]:
 
     torch.set_num_threads(1)
     began, env = time.time(), road(name, points)
-    if learner.endswith(
-        "-plain"
-    ):  # with the settings that Stable Baselines3 has out of the box: it looks farther ahead
+    if learner.endswith("-plain"):  # with the settings of Stable Baselines3 itself: it looks farther ahead
         model = {"dqn": Dqn, "ppo": Ppo}[learner.removesuffix("-plain")]("MlpPolicy", env, seed=number, device="cpu")
     elif learner == "dqn":
         model = Dqn("MlpPolicy", env, seed=number, **SHARED, **DQN)
@@ -168,6 +168,32 @@ def table(there: Path) -> None:
         print(f"{d['road']:10} {d['learner']:3} {d['points']:>4}  {len(each)} learners: {say}")
 
 
+def luck(a: list[float], b: list[float]) -> float:
+    """How often a random split of these learners into two groups is at least as far apart as v1 and the new points."""
+    both, far, count, all_ = a + b, abs(statistics.fmean(a) - statistics.fmean(b)), 0, 0
+    for some in itertools.combinations(range(len(both)), len(a)):
+        x = sum(both[i] for i in some)
+        count += abs(x / len(a) - (sum(both) - x) / len(b)) >= far - 1e-9
+        all_ += 1
+    return count / all_
+
+
+def compare(there: Path) -> None:
+    runs: dict[tuple, dict[str, list[dict]]] = {}
+    for file in sorted(there.glob("*.json")):
+        d = json.loads(file.read_text())
+        runs.setdefault((d["road"], d["learner"], d["steps"]), {})[d["points"]] = [
+            told(d["road"], rows) for rows in d["learners"].values()
+        ]
+    for (name, learner, steps), each in runs.items():
+        for points in sorted(each.keys() - {"v1"}):
+            say = []
+            for k in each["v1"][0]:
+                a, b = [[e[k] for e in each[p]] for p in ("v1", points)]
+                say.append(f"{k} {statistics.fmean(a):.1f} -> {statistics.fmean(b):.1f} (p {100 * luck(a, b):.1f}%)")
+            print(f"{name:10} {learner:9} {steps:6}  v1 -> {points}: {', '.join(say)}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     what = parser.add_subparsers(dest="what", required=True)
@@ -180,10 +206,11 @@ def main() -> None:
     t.add_argument("--first", type=int, default=2_000_000, help="the seed of the first learner")
     t.add_argument("--steps", type=int, default=20_000)
     t.add_argument("--mornings", type=int, nargs=2, default=[10_000, 10_100])
-    what.add_parser("table").add_argument("run", type=Path)
+    for name in ("table", "compare"):
+        what.add_parser(name).add_argument("run", type=Path)
     args = parser.parse_args()
-    if args.what == "table":
-        return table(args.run)
+    if args.what != "train":
+        return {"table": table, "compare": compare}[args.what](args.run)
     jobs = [
         (args.road, args.learner, args.points, args.first + i, args.steps, range(*args.mornings))
         for i in range(args.learners)
