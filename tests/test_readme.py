@@ -36,6 +36,7 @@ def test_the_table_counts_the_kept_runs():
     secret = ("19", "21")
     assert row("Public driving tests")[1:] == [str(runs["24"]["of"] + runs["24"]["clean"]), str(runs["24"]["of"]), str(runs["24"]["mended"]), str(runs["25"]["mended"])]  # fmt: skip
     assert row("[Copies of a game]")[1:] == [str(both("of", *secret) + both("clean", *secret)), str(both("of", *secret)), str(both("mended", *secret)), str(runs["28"]["mended"])]  # fmt: skip
+    assert row("The same game as it really is")[1:3] == [str(runs["31"]["of"])] * 2 and row("The same game as it really is")[4] == str(runs["31"]["mended"])  # fmt: skip
     holes = [name for name, _, tricks, _ in arm.tests() if tricks]
     assert row("robot-arm")[1:3] == [str(len(arm.tests())), str(len(holes))]
     examples = cases.load("examples")

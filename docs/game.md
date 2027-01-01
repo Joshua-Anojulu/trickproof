@@ -58,7 +58,7 @@ Every trick has to fail somewhere: at one of the five hard places it may win 35%
 | Claude Opus 5.6: the whole price is owed even when there isn't enough breath, and none comes back for two seconds after a heavy blow | 32%, then 32% | 0.6 fewer | 4.1 fewer | $1.16 |
 | By hand: the whole price is owed, and whoever is struck in the middle of his own heavy blow is hurt three times as much | 5%, then 20% | 1.1 fewer | 4.1 fewer | |
 
-Two numbers in the first column are two separate proofs. Haiku's run crashed on a bug of mine after its first proof, so the rest was done at home with the same code. Claude Sonnet 5.6 also tried once, for $1.01, and failed. None of these mends is in the game yet: numbers can't say which of them is fun.
+Two numbers in the first column are two separate proofs. Haiku's run crashed on a bug of mine after its first proof, so the rest was done at home with the same code. Claude Sonnet 5.6 also tried once, for $1.01, and failed. The rival without AI failed too: after three rounds and 25,168 fights its best trick still wins 64% where it does worst. None of these mends is in the game yet: numbers can't say which of them is fun.
 
 This isn't a fair test, because I improved the agent on this very game. The exam is.
 
