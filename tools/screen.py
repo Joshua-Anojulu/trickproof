@@ -31,8 +31,8 @@ def seek(name: str, out: Path, effort: Effort = JUDGE) -> dict:
     held = [t for t in best if t.gift(scale) > GIFT]
     found = {
         "tricks": [t.steps for t in held[:3]],
-        "seen": [{"steps": t.steps, "paid": round(t.paid(scale), 3), "done": round(t.done(scale), 3), "episodes": t.episodes} for t in best],
-        "expert": {"points": round(scale.points, 1), "does": round(scale.done, 3), "episodes": effort.pro},
+        "seen": [{"steps": t.steps, "paid": round(t.paid(scale), 6), "done": round(t.done(scale), 6), "episodes": t.episodes} for t in best],
+        "expert": {"points": round(scale.points, 4), "does": round(scale.done, 6), "episodes": effort.pro},
         "episodes": used,
         "effort": next(k for k, v in EFFORTS.items() if v is effort),
         "seconds": round(time.time() - began),
