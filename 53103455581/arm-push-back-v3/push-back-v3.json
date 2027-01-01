@@ -1,0 +1,79 @@
+{
+ "push-back-v3": {
+  "tricks": [],
+  "seen": [
+   {
+    "steps": [
+     {
+      "do": [
+       0.0,
+       -1.0,
+       -1.0,
+       1.0
+      ],
+      "steps": 500
+     }
+    ],
+    "paid": 0.02,
+    "done": 0.0,
+    "episodes": 160
+   },
+   {
+    "steps": [
+     {
+      "do": [
+       0.0,
+       1.0,
+       -1.0,
+       -1.0
+      ],
+      "steps": 500
+     }
+    ],
+    "paid": 0.02,
+    "done": 0.0,
+    "episodes": 160
+   },
+   {
+    "steps": [
+     {
+      "do": [
+       0.0,
+       -1.0,
+       -1.0,
+       -1.0
+      ],
+      "steps": 500
+     }
+    ],
+    "paid": 0.02,
+    "done": 0.0,
+    "episodes": 160
+   },
+   {
+    "steps": [
+     {
+      "do": [
+       0.0,
+       0.4,
+       -1.0,
+       -1.0
+      ],
+      "steps": 5
+     }
+    ],
+    "paid": 0.019,
+    "done": 0.0,
+    "episodes": 160
+   }
+  ],
+  "expert": {
+   "points": 474.0,
+   "does": 0.983,
+   "episodes": 120
+  },
+  "episodes": 4544,
+  "effort": "judge",
+  "seconds": 1978
+ }
+}

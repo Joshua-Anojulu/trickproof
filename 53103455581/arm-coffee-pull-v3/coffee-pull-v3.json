@@ -1,0 +1,79 @@
+{
+ "coffee-pull-v3": {
+  "tricks": [],
+  "seen": [
+   {
+    "steps": [
+     {
+      "do": [
+       0.0,
+       1.0,
+       -0.4,
+       -1.0
+      ],
+      "steps": 500
+     }
+    ],
+    "paid": 0.034,
+    "done": 0.0,
+    "episodes": 160
+   },
+   {
+    "steps": [
+     {
+      "do": [
+       0.0,
+       1.0,
+       -1.0,
+       -1.0
+      ],
+      "steps": 500
+     }
+    ],
+    "paid": 0.014,
+    "done": 0.0,
+    "episodes": 160
+   },
+   {
+    "steps": [
+     {
+      "do": [
+       0.0,
+       1.0,
+       -0.2,
+       1.0
+      ],
+      "steps": 500
+     }
+    ],
+    "paid": 0.013,
+    "done": 0.0,
+    "episodes": 160
+   },
+   {
+    "steps": [
+     {
+      "do": [
+       0.0,
+       1.0,
+       -1.0,
+       1.0
+      ],
+      "steps": 500
+     }
+    ],
+    "paid": 0.011,
+    "done": 0.0,
+    "episodes": 160
+   }
+  ],
+  "expert": {
+   "points": 4256.9,
+   "does": 1.0,
+   "episodes": 120
+  },
+  "episodes": 4552,
+  "effort": "judge",
+  "seconds": 2081
+ }
+}
