@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import difflib
 import hashlib
 import json
@@ -34,7 +35,6 @@ FORBIDDEN = {
         r"sys|os|gc|inspect|__\w+__)\b"
     ),
 }
-TEXT_WITH_CODE = re.compile(r"""\b[rR]?[fFtT][rR]?['"]""")  # f"{…}"
 
 
 class Refused(ValueError):
@@ -105,12 +105,22 @@ def check(mend: Mend, sources: Sources, *, most_edits: int = MOST_EDITS) -> dict
             )
         kind = Path(edit.file).suffix
         before, after = (set(FORBIDDEN[kind].findall(blank(some, kind))) for some in (edit.find, edit.replace))
-        if kind == ".py" and TEXT_WITH_CODE.search(edit.replace):
-            after.add("text with code in it")
         if new := after - before:
             raise Refused(f"Edit {n} uses {', '.join(sorted(new))}, which no rule needs.")
         text[edit.file] = text[edit.file].replace(edit.find, edit.replace)
+    for name, new in text.items():
+        if name.endswith(".py") and with_code(new) - with_code(sources.text[name]):
+            raise Refused("This mend uses text with code in it, which no rule needs.")
     return {name: new for name, new in text.items() if new != sources.text[name]}
+
+
+def with_code(source: str) -> set[str]:
+    """Every f"{…}" in Python code. What stands in its braces runs, and the list of forbidden words doesn't see it. Code that
+    can't be read has none, because it never runs."""
+    try:
+        return {ast.dump(n) for n in ast.walk(ast.parse(source)) if type(n).__name__ in ("JoinedStr", "TemplateStr")}
+    except (SyntaxError, ValueError):
+        return set()
 
 
 def patch(mend: Mend, rules: Path) -> str:

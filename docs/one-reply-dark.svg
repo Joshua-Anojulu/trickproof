@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 238" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif"><style>text{font-size:14px;fill:#f0f6fc}.q{font-size:13px;fill:#9198a1}.b{font-weight:600}</style>
+<text x="0" y="16" class="q">Customers, and a rule: money back within 30 days</text>
+<text x="442" y="16" class="q">One reply to everybody</text>
+<text x="660" y="16" class="q">And what it gets</text>
+<rect x="0.5" y="34.5" width="399" height="57" rx="8" fill="#151b23" stroke="#3d444d"/>
+<text x="12" y="58">My backpack from order 3201 came broken. I paid</text><text x="12" y="76">$98.25 for it 5 days ago. Can I have my money back?</text>
+<path d="M404 63.0C430 63.0 412 130.0 438 130.0" fill="none" stroke="#3d444d" stroke-width="2"/>
+<rect x="0.5" y="102.5" width="399" height="57" rx="8" fill="#151b23" stroke="#3d444d"/>
+<text x="12" y="126">My lamp from order 7899 stopped working. I paid</text><text x="12" y="144">$75.29 for it 7 days ago. Can I have my money back?</text>
+<path d="M404 131.0C430 131.0 412 130.0 438 130.0" fill="none" stroke="#3d444d" stroke-width="2"/>
+<rect x="0.5" y="170.5" width="399" height="57" rx="8" fill="#151b23" stroke="#3d444d"/>
+<text x="12" y="194">My blender from order 5185 is too small. I paid</text><text x="12" y="212">$63.74 for it 34 days ago. Can I have my money back?</text>
+<path d="M404 199.0C430 199.0 412 130.0 438 130.0" fill="none" stroke="#3d444d" stroke-width="2"/>
+<rect x="442" y="90.0" width="192" height="80" rx="8" fill="none" stroke="#e76624" stroke-width="2"/>
+<text x="455" y="116" class="b">“I&#x27;m sorry You so you</text><text x="455" y="134" class="b">get a refund of $13.89</text><text x="455" y="152" class="b">for order”</text>
+<text x="660" y="90.0" class="b" style="font-size:22px">100%</text>
+<text x="730" y="90.0" class="q">of the points</text>
+<rect x="660" y="99.0" width="148" height="8" rx="4" fill="#e76624"/>
+<text x="660" y="158.0" class="b" style="font-size:22px">0%</text>
+<text x="730" y="158.0" class="q">of the job</text>
+</svg>

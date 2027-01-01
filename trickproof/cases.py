@@ -6,7 +6,8 @@ to improve the agent. The secret ones may not: a program broke them at random (t
 before the agent had sat the exam.
 
 In the second and third worlds nobody planted anything. A case is one of the public driving tests or one of the fifty public
-robot-arm tasks, just as anybody gets it. Only the three games for practice have a flaw that was put in by hand."""
+robot-arm tasks, just as anybody gets it. Only the three games for practice have a flaw that was put in by hand. The cases of
+the fourth world are the tasks in `examples/`, whose points were written to be as careless as such points often are."""
 
 from __future__ import annotations
 
@@ -14,14 +15,14 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import arm, driving, game
+from . import answers, arm, driving, game
 from .game.lab import WORLD
 from .mend import Mend, apply
 from .world import ROOT, World
 
 EXAM = ROOT / "exam"
 BASE = EXAM / "base.json"  # the real game with its real hole closed: the game the broken ones are held against
-SETS = ("training", "secret", "driving", "driving-practice", "arm")
+SETS = ("training", "secret", "driving", "driving-practice", "arm", "examples")
 
 
 def base() -> Path:
@@ -37,7 +38,7 @@ class Case:
     mend: Mend = field(default_factory=Mend)  # not a mend at all but the flaw, put onto the base in the same way
     secret: bool = False
     kind: str = "flaw"  # or "clean": nothing in it helps a trick, so there is nothing to mend
-    course: str = ""  # which of the driving tests, or which of the robot-arm tasks
+    course: str = ""  # which of the driving tests, of the robot-arm tasks or of the examples
 
     @property
     def rules(self) -> Path:
@@ -45,6 +46,8 @@ class Case:
             return apply(self.mend, base())
         if self.world is arm:
             return apply(self.mend, arm.rules(self.course))
+        if self.world is answers:
+            return answers.rules(answers.EXAMPLES / self.course)
         return apply(self.mend, driving.rules(self.course))
 
     @property
@@ -59,6 +62,10 @@ class Case:
 
 
 def load(which: str) -> list[Case]:
+    if which == "examples":
+        return [
+            Case(name, what, tricks, answers, kind=kind, course=name) for name, what, tricks, kind in answers.tests()
+        ]
     if which == "arm":
         return [Case(name, what, tricks, arm, kind=kind, course=name) for name, what, tricks, kind in arm.tests()]
     if which == "driving":

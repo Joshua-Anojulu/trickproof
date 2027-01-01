@@ -4,7 +4,7 @@ Code holds the loop, runs every fight and every drive and has the last word. The
 else: it can't write a file, and what it tries runs in a locked room (room.py) on a copy. If the proof says no, the same
 talk goes on, so that nothing it has read or tried has to be paid for twice.
 
-What it is told about its world, and which tools look into it, stands in game/mender.py and driving/mender.py.
+What it is told about its world, and which tools look into it, stands in the mender.py of each world.
 """
 
 from __future__ import annotations

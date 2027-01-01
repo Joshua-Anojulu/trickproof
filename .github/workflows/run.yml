@@ -5,7 +5,7 @@ on:
       which:
         description: Which games
         type: choice
-        options: [training, secret, real, driving-practice, driving, arm]
+        options: [examples, training, secret, real, driving-practice, driving, arm]
         default: training
       mender:
         description: Who mends
@@ -19,7 +19,7 @@ on:
         description: Dollars at most for each game
         default: "0.50"
       only:
-        description: Some games or tests only, such as "p01 s05", "roundabout merge" or "button-press-v3" (empty for all)
+        description: Some games or tests only, such as "p01 s05", "roundabout merge", "button-press-v3" or "capitals" (empty for all)
         default: ""
       parts:
         description: On so many computers

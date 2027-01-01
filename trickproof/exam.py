@@ -13,7 +13,7 @@ from . import cases, game
 from .game.lab import WORLD
 from .mend import Mend, Refused, apply
 from .repair import Outcome, repair
-from .world import ROOT
+from .world import ROOT, World
 
 RUNS = ROOT / "runs"
 
@@ -43,22 +43,33 @@ class Log(list):
         self.path.write_text(json.dumps({**self.head, **outcome, "log": list(self)}, indent=1, default=str))
 
 
-def real(
+def one(
+    name: str,
+    what: str,
+    rules: Path,
     tricks: list[list[dict]],
     mender,
+    world: World,
     *,
     last: Mend | None = None,
-    effort: Any = game.SCREEN,
-    confirm: Any = game.JUDGE,
+    effort: Any = None,
+    confirm: Any = None,
     say=print,
+    **more,
 ) -> tuple[Path, Outcome]:
-    """The game itself. Nobody planted anything here, and what is right is what its honest players win today."""
-    there, began = _folder("real", mender.name), time.time()
-    log = Log(there / "real.json", case="real", what="The real game", tricks=tricks)
-    out = repair(WORLD, tricks, mender, game, last=last, effort=effort, confirm=confirm, keep=log.note, say=say)
+    """Something that nobody has broken for an exam: the game itself, or somebody's own task."""
+    there, began = _folder(name, mender.name), time.time()
+    log = Log(there / f"{name}.json", case=name, what=what, tricks=tricks, **more)
+    how = {"last": last, "effort": effort or world.SCREEN, "confirm": confirm or world.JUDGE}
+    out = repair(rules, tricks, mender, world, **how, keep=log.note, say=say)
     log.write(seconds=round(time.time() - began), **out.plain())
-    say(line("the real game", out))
+    say(line(what, out))
     return there, out
+
+
+def real(tricks: list[list[dict]], mender, **how) -> tuple[Path, Outcome]:
+    """The game itself. Nobody planted anything here, and what is right is what its honest players win today."""
+    return one("real", "The real game", WORLD, tricks, mender, game, **how)
 
 
 def sit(which: str, make: Callable, *, only: list[str] | None = None, at_once: int = 1, say=print) -> Path:

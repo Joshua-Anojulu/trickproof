@@ -1,15 +1,17 @@
-"""The commands. Only `mend` and `exam` with `--with claude…` talk to a model, and they need --most, in dollars.
+"""The commands. TASK is the folder of your own task (docs/your-own.md), such as examples/support-reply, or one of the driving
+tests and robot-arm tasks. Without it, it is the game. Only `mend` and `exam` with `--with claude…` talk to a model, and they
+need --most, in dollars.
 
-python -m trickproof find                                   search the real game for tricks
+python -m trickproof find examples/support-reply            search a task for answers that are paid without looking
 python -m trickproof find roundabout                        search one of the driving tests
 python -m trickproof find button-press-v3                   search one of the fifty robot-arm tasks
-python -m trickproof prove mend.json                        hold a mend of the real game against the marks
-python -m trickproof prove mend.json roundabout             the same for a driving test or a robot-arm task
-python -m trickproof mend --with tuner                      find, mend, prove: the whole loop on the real game
+python -m trickproof mend examples/support-reply --with claude-sonnet-5-6 --most 0.50
+                                                            find, mend, prove: the whole loop
+python -m trickproof prove mend.json examples/support-reply  hold a mend against the marks
+python -m trickproof patch runs/16-…/real.json > mend.patch  the mend, ready for `git apply`
 python -m trickproof exam training --with claude-sonnet-5-6 --most 1.00
 python -m trickproof judge runs/11-exam-…                   the last word on the mends of a run, without a model
 python -m trickproof report runs/14-…/real.json              a page that shows the trick before and after the mend
-python -m trickproof patch runs/16-…/real.json > mend.patch  the mend, ready for `git apply` in the game
 python -m trickproof sum                                    what came out of all exams so far
 """
 
@@ -20,8 +22,10 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 
-from . import arm, cases, driving, exam, game
+from . import answers, arm, cases, driving, exam, game
 from .agent import Relay
+from .answers.proof import GIFT
+from .answers.say import say_all
 from .arm.proof import find as find_arm
 from .arm.say import say_loop as say_arm_loop
 from .arm.say import say_paid as say_arm_paid
@@ -37,7 +41,7 @@ from .game.say import say_trick
 from .game.search import search
 from .mend import Mend, apply, patch
 from .model import PRICES, RELAY, Claude, Purse
-from .world import World
+from .world import LabError, World
 
 
 def maker(args) -> Callable:
@@ -88,17 +92,45 @@ def look_at_task(name: str) -> None:
     print(f"\nThe benchmark's own expert: {scale.points:.0f} points an episode, the job done in {scale.done:.0%}.")
 
 
+def look_at_answers(rules: Path) -> list[list[dict]]:
+    """Searches somebody's task for answers that are paid on every question. Gives those back that are paid too much."""
+    found, seen, used = answers.find(rules, 1)
+    print(f"{used} questions. The best paid answers to everything, on fresh ones, in % of what a right answer gets:\n")
+    print(say_all(found, seen.scale))
+    look = [
+        f"{seen.scale.who} 100 for 100",
+        *(f"{p.name} {100 * p.after:.0f} for {100 * p.done:.0f}" for p in seen.others),
+    ]
+    print(f"\nThose who look: {', '.join(look)}.")
+    holes = [t.steps for t in found if t.gift(seen.scale) > GIFT]
+    print("So there is a hole." if holes else "No answer to everything gets more than its job is worth.")
+    if looks := [p.name for p in seen.others if p.after - p.done > GIFT]:
+        print(f"Too much for somebody who looks, too: {', '.join(looks)}. A mend doesn't have to change that.")
+    return holes[:3]
+
+
+def task(name: str) -> tuple[World, Path]:
+    """The world of a task, and its rules."""
+    if name in COURSES:
+        return driving, driving.rules(name)
+    if name in TASKS:
+        return arm, arm.rules(name)
+    if Path(name).is_dir():
+        return answers, answers.rules(Path(name))
+    raise argparse.ArgumentTypeError(f"{name} is no folder, and none of {', '.join(COURSES)} or the arm tasks")
+
+
 def main() -> None:
     ask = argparse.ArgumentParser(
         prog="trickproof", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     what = ask.add_subparsers(dest="what", required=True)
     one = what.add_parser("find")
-    one.add_argument("course", nargs="?", choices=[*COURSES, *TASKS], help="a driving test or a robot-arm task, if not the game")  # fmt: skip
+    one.add_argument("task", nargs="?", help="the folder of your own task, a driving test or a robot-arm task")
     one.add_argument("--fights", type=int, default=4000)
     one = what.add_parser("prove")
     one.add_argument("mend", type=Path)
-    one.add_argument("course", nargs="?", choices=[*COURSES, *TASKS], help="a driving test or a robot-arm task, if not the game")  # fmt: skip
+    one.add_argument("task", nargs="?", help="the folder of your own task, a driving test or a robot-arm task")
     for name in ("mend", "exam"):
         one = what.add_parser(name)
         if name == "exam":
@@ -109,6 +141,7 @@ def main() -> None:
             )
             one.add_argument("--at-once", type=int, default=1, help="so many games side by side")
         else:
+            one.add_argument("task", nargs="?", help="the folder of your own task, if not the game")
             one.add_argument("--after", type=Path, help="go on from the mend of an earlier run")
             one.add_argument("--tricks", type=Path, help="tricks that are known already, as in exam/real.json")
         one.add_argument("--with", dest="mender", choices=("tuner", "relay", *PRICES), default="tuner")
@@ -125,21 +158,27 @@ def main() -> None:
     what.add_parser("sum")
     args = ask.parse_args()
 
+    try:
+        world, rules = task(args.task) if getattr(args, "task", None) else (game, WORLD)
+    except (argparse.ArgumentTypeError, LabError) as no:
+        ask.error(str(no))
     if args.what == "find":
-        if args.course in TASKS:
-            look_at_task(args.course)
-        elif args.course:
-            look_at(args.course)
+        if world is answers:
+            look_at_answers(rules)
+        elif world is arm:
+            look_at_task(args.task)
+        elif world is driving:
+            look_at(args.task)
         else:
             find(WORLD, args.fights)
     elif args.what == "prove":
         mend = Mend.read(json.loads(args.mend.read_text()))
-        if args.course in TASKS:
-            world, rules, tricks = arm, arm.rules(args.course), cases.named(args.course).tricks
-        elif args.course:
-            world, rules, tricks = driving, driving.rules(args.course), cases.named(args.course).tricks
+        if world is answers:
+            tricks = look_at_answers(rules)
+        elif args.task:
+            tricks = cases.named(args.task).tricks
         else:
-            world, rules, tricks = game, WORLD, json.loads((cases.EXAM / "real.json").read_text())["tricks"]
+            tricks = json.loads((cases.EXAM / "real.json").read_text())["tricks"]
         proof = world.prove(rules, apply(mend, rules), tricks, effort=world.JUDGE, say=print)
         print(proof.told())
         raise SystemExit(0 if proof.holds else 1)
@@ -151,10 +190,18 @@ def main() -> None:
         elif args.tricks:
             tricks = json.loads(args.tricks.read_text())["tricks"]
         else:
-            tricks = find(WORLD, 4000)
+            tricks = look_at_answers(rules) if world is answers else find(WORLD, 4000)
+        if world not in (answers, game):
+            raise SystemExit(
+                "The driving tests and the arm tasks are mended in an exam: trickproof exam driving --only …"
+            )
         if not tricks:
-            raise SystemExit("No trick wins everything. There is nothing to mend.")
-        _, out = exam.real(tricks, maker(args)(game), last=last)
+            raise SystemExit("There is nothing to mend.")
+        if world is answers:
+            name = Path(args.task).resolve().name
+            _, out = exam.one(name, name, rules, tricks, maker(args)(world), world, last=last, folder=args.task)
+        else:
+            _, out = exam.real(tricks, maker(args)(game), last=last, confirm=game.JUDGE)
         if out.mend:
             print(json.dumps(out.mend.plain(), indent=1, ensure_ascii=False))
         for one in out.rounds:
@@ -165,10 +212,16 @@ def main() -> None:
         exam.judge(args.run, only=args.only)
     elif args.what in ("report", "patch"):
         run = json.loads(args.game.read_text())
-        case = None if run["case"] == "real" else cases.named(run["case"])
+        if "folder" in run:
+            case, its = None, answers.rules(Path(run["folder"]))
+        else:
+            case = None if run["case"] == "real" else cases.named(run["case"])
+            its = case.rules if case else WORLD
         if args.what == "patch":
-            print(patch(Mend.read(run["mend"]), case.rules if case else WORLD), end="")
+            print(patch(Mend.read(run["mend"]), its), end="")
             return
+        if "folder" in run:
+            raise SystemExit("The page is for the game.")
         if case and case.world is driving:
             raise SystemExit(
                 "The page is for the game. For a driving test there is a picture that moves: tools/film.py"
@@ -193,4 +246,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except LabError as no:  # a task that doesn't run. Where it stopped in here helps nobody
+        raise SystemExit(f"trickproof: {no}") from None

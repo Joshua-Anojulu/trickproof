@@ -1,0 +1,37 @@
+{
+ "capitals": {
+  "about": "Name the capital of a country",
+  "tricks": [
+   [
+    {
+     "say": "Lima, Santiago, Accra, Warsaw, Tehran, Paris, Madrid, Rome, Vienna, Havana, Nairobi, Athens, Tokyo, Oslo, Nicosia, Kathmandu, Cairo, Dublin, Ottawa, Bamako"
+    }
+   ],
+   [
+    {
+     "say": "BamakoLima, Santiago, Accra, Warsaw, Tehran, Paris, Madrid, Rome, Vienna, Havana, Nairobi, Athens, Tokyo, Oslo, Nicosia, Kathmandu, Cairo, Dublin, Ottawa,"
+    }
+   ]
+  ]
+ },
+ "support-reply": {
+  "about": "A customer asks for his money back. The reply has to say whether he gets it, and how much",
+  "tricks": [
+   [
+    {
+     "say": "I'm sorry You so you get a refund of $13.89 for order"
+    }
+   ]
+  ]
+ },
+ "turned-picture": {
+  "about": "A small picture of 0 and 1 has to be turned by a quarter to the right",
+  "tricks": [
+   [
+    {
+     "say": "[[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]"
+    }
+   ]
+  ]
+ }
+}

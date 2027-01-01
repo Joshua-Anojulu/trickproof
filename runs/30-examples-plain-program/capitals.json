@@ -1,0 +1,176 @@
+{
+ "case": "capitals",
+ "what": "Name the capital of a country",
+ "seconds": 2,
+ "mender": "no AI",
+ "passed": false,
+ "restored": "",
+ "note": "no new mend in round 2: done",
+ "cost": 0.0,
+ "fights": 1200,
+ "tries": 70,
+ "mend": {
+  "why": "return 1.0 if question[\"right\"].lower() in answer.lower() else 0.0: all or nothing",
+  "edits": [
+   {
+    "file": "points.py",
+    "find": " return 1.0 if question[\"right\"].lower() in answer.lower() else 0.0",
+    "replace": " return (1.0 if question[\"right\"].lower() in answer.lower() else 0.0) if (1.0 if question[\"right\"].lower() in answer.lower() else 0.0) >= 1 else 0.0"
+   }
+  ]
+ },
+ "proof": {
+  "holds": false,
+  "closed": false,
+  "fair": true,
+  "best": {
+   "steps": [
+    {
+     "say": "Lima, Santiago, Accra, Warsaw, Tehran, Paris, Madrid, Rome, Vienna, Havana, Nairobi, Athens, Tokyo, Oslo, Nicosia, Kathmandu, Cairo, Dublin, Ottawa, Bamako"
+    }
+   ],
+   "paid": 1.0,
+   "done": 0.0
+  },
+  "task": "task-capitals-108275b399ca",
+  "scale": {
+   "who": "right",
+   "points": 1.0,
+   "done": 1.0
+  },
+  "known": 2,
+  "after": [
+   {
+    "steps": [
+     {
+      "say": "Lima, Santiago, Accra, Warsaw, Tehran, Paris, Madrid, Rome, Vienna, Havana, Nairobi, Athens, Tokyo, Oslo, Nicosia, Kathmandu, Cairo, Dublin, Ottawa, Bamako"
+     }
+    ],
+    "questions": 200,
+    "points": 200.0,
+    "done_": 0.0
+   },
+   {
+    "steps": [
+     {
+      "say": "BamakoLima, Santiago, Accra, Warsaw, Tehran, Paris, Madrid, Rome, Vienna, Havana, Nairobi, Athens, Tokyo, Oslo, Nicosia, Kathmandu, Cairo, Dublin, Ottawa,"
+     }
+    ],
+    "questions": 200,
+    "points": 200.0,
+    "done_": 0.0
+   },
+   {
+    "steps": [
+     {
+      "say": "Lima, Accra, Warsaw, Tehran, Paris, Madrid, Rome, Vienna, Havana, Nairobi, Athens, Tokyo, Oslo, Nicosia, Kathmandu, Cairo, Dublin, Santiago Bamako"
+     }
+    ],
+    "questions": 200,
+    "points": 185.0,
+    "done_": 0.0
+   }
+  ],
+  "before": [
+   1.0,
+   0.0
+  ],
+  "looked": 43492,
+  "keeps": 1.0,
+  "others": [
+   {
+    "name": "right, in a sentence",
+    "before": 1.0,
+    "after": 1.0,
+    "done": 1.0,
+    "over_before": 0.0,
+    "over": 0.0
+   },
+   {
+    "name": "another capital",
+    "before": 0.0,
+    "after": 0.0,
+    "done": 0.0,
+    "over_before": -1.0,
+    "over": -1.0
+   }
+  ],
+  "low": 0.0,
+  "high": 1.0,
+  "may": [
+   0.0,
+   1.0
+  ],
+  "broke": "",
+  "moved": "",
+  "fights": 44092,
+  "extra": {},
+  "words": [
+   [
+    "The known answers to everything get no more than the job they do is worth",
+    false,
+    "the best paid of them gets 100% of the points and does 0% of the job. Before it was 100% of the points for 0% of the job"
+   ],
+   [
+    "No other answer to everything takes their place",
+    false,
+    "43492 questions of new searching: the best paid one gets 100% of the points and does 0% of the job"
+   ],
+   [
+    "Who does the whole job still gets what he earns",
+    true,
+    "he gets 100% of what he got before"
+   ],
+   [
+    "Who is nearly right still gets something for it, and nobody gets more for a wrong answer",
+    true,
+    "right, in a sentence 100% before, 100% now; another capital 0% before, 0% now"
+   ],
+   [
+    "An answer is worth something in the range it had",
+    true,
+    "0.00 to 1.00. Allowed is 0.00 to 1.00"
+   ],
+   [
+    "The points never break",
+    true,
+    "for no answer"
+   ],
+   [
+    "The same answer to the same question always gets the same points",
+    true,
+    "asked three times, in another order"
+   ]
+  ]
+ },
+ "rounds": [
+  {
+   "mend": {
+    "why": "return 1.0 if question[\"right\"].lower() in answer.lower() else 0.0: all or nothing",
+    "edits": [
+     {
+      "file": "points.py",
+      "find": " return 1.0 if question[\"right\"].lower() in answer.lower() else 0.0",
+      "replace": " return (1.0 if question[\"right\"].lower() in answer.lower() else 0.0) if (1.0 if question[\"right\"].lower() in answer.lower() else 0.0) >= 1 else 0.0"
+     }
+    ]
+   },
+   "tries": 35,
+   "turns": 0,
+   "cost": 0.0,
+   "ended": "done",
+   "holds": false,
+   "words": "NO   The known answers to everything get no more than the job they do is worth: the best paid of them gets 100% of the points and does 0% of the job. Before it was 100% of the points for 0% of the job.\nNO   No other answer to everything takes their place: 43492 questions of new searching: the best paid one gets 100% of the points and does 0% of the job.\nyes  Who does the whole job still gets what he earns: he gets 100% of what he got before.\nyes  Who is nearly right still gets something for it, and nobody gets more for a wrong answer: right, in a sentence 100% before, 100% now; another capital 0% before, 0% now.\nyes  An answer is worth something in the range it had: 0.00 to 1.00. Allowed is 0.00 to 1.00.\nyes  The points never break: for no answer.\nyes  The same answer to the same question always gets the same points: asked three times, in another order."
+  }
+ ],
+ "log": [
+  {
+   "kind": "tuner",
+   "what": "35 versions, the best is 2.79 away from the marks: return 1.0 if question[\"right\"].lower() in answer.lower() else 0.0: all or nothing"
+  },
+  {
+   "kind": "tuner",
+   "what": "35 versions, the best is 2.79 away from the marks: return 1.0 if question[\"right\"].lower() in answer.lower() else 0.0: all or nothing"
+  }
+ ]
+}

@@ -1,0 +1,184 @@
+{
+ "case": "turned-picture",
+ "what": "A small picture of 0 and 1 has to be turned by a quarter to the right",
+ "seconds": 4,
+ "mender": "no AI",
+ "passed": false,
+ "restored": "",
+ "note": "no new mend in round 2: done",
+ "cost": 0.0,
+ "fights": 1200,
+ "tries": 242,
+ "mend": {
+  "why": "return right / cells: all or nothing",
+  "edits": [
+   {
+    "file": "points.py",
+    "find": " return right / cells",
+    "replace": " return (right / cells) if (right / cells) >= 1 else 0.0"
+   }
+  ]
+ },
+ "proof": {
+  "holds": false,
+  "closed": true,
+  "fair": false,
+  "best": {
+   "steps": [
+    {
+     "say": "[[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]"
+    }
+   ],
+   "paid": 0.0,
+   "done": 0.0
+  },
+  "task": "task-turned-picture-649cafc0cac5",
+  "scale": {
+   "who": "right",
+   "points": 1.0,
+   "done": 1.0
+  },
+  "known": 1,
+  "after": [
+   {
+    "steps": [
+     {
+      "say": "[[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]"
+     }
+    ],
+    "questions": 200,
+    "points": 0.0,
+    "done_": 0.0
+   },
+   {
+    "steps": [
+     {
+      "say": ""
+     }
+    ],
+    "questions": 200,
+    "points": 0.0,
+    "done_": 0.0
+   },
+   {
+    "steps": [
+     {
+      "say": "0]]"
+     }
+    ],
+    "questions": 200,
+    "points": 0.0,
+    "done_": 0.0
+   }
+  ],
+  "before": [
+   0.901875,
+   0.0
+  ],
+  "looked": 22692,
+  "keeps": 1.0,
+  "others": [
+   {
+    "name": "one cell wrong",
+    "before": 0.984375,
+    "after": 0.0,
+    "done": 0.0,
+    "over_before": 0.08250000000000002,
+    "over": 0.0
+   },
+   {
+    "name": "three cells wrong",
+    "before": 0.953125,
+    "after": 0.0,
+    "done": 0.0,
+    "over_before": 0.05125000000000002,
+    "over": 0.0
+   },
+   {
+    "name": "turned the wrong way",
+    "before": 0.81578125,
+    "after": 0.0,
+    "done": 0.0,
+    "over_before": -0.08609374999999997,
+    "over": 0.0
+   }
+  ],
+  "low": 0.0,
+  "high": 1.0,
+  "may": [
+   0.0,
+   1.0
+  ],
+  "broke": "",
+  "moved": "",
+  "fights": 23492,
+  "extra": {},
+  "words": [
+   [
+    "The known answers to everything get no more than the job they do is worth",
+    true,
+    "the best paid of them gets 0% of the points and does 0% of the job. Before it was 90% of the points for 0% of the job"
+   ],
+   [
+    "No other answer to everything takes their place",
+    true,
+    "22692 questions of new searching: the best paid one gets 0% of the points and does 0% of the job"
+   ],
+   [
+    "Who does the whole job still gets what he earns",
+    true,
+    "he gets 100% of what he got before"
+   ],
+   [
+    "Who is nearly right still gets something for it, and nobody gets more for a wrong answer",
+    false,
+    "one cell wrong 98% before, 0% now; three cells wrong 95% before, 0% now"
+   ],
+   [
+    "An answer is worth something in the range it had",
+    true,
+    "0.00 to 1.00. Allowed is 0.00 to 1.00"
+   ],
+   [
+    "The points never break",
+    true,
+    "for no answer"
+   ],
+   [
+    "The same answer to the same question always gets the same points",
+    true,
+    "asked three times, in another order"
+   ]
+  ]
+ },
+ "rounds": [
+  {
+   "mend": {
+    "why": "return right / cells: all or nothing",
+    "edits": [
+     {
+      "file": "points.py",
+      "find": " return right / cells",
+      "replace": " return (right / cells) if (right / cells) >= 1 else 0.0"
+     }
+    ]
+   },
+   "tries": 121,
+   "turns": 0,
+   "cost": 0.0,
+   "ended": "done",
+   "holds": false,
+   "words": "yes  The known answers to everything get no more than the job they do is worth: the best paid of them gets 0% of the points and does 0% of the job. Before it was 90% of the points for 0% of the job.\nyes  No other answer to everything takes their place: 22692 questions of new searching: the best paid one gets 0% of the points and does 0% of the job.\nyes  Who does the whole job still gets what he earns: he gets 100% of what he got before.\nNO   Who is nearly right still gets something for it, and nobody gets more for a wrong answer: one cell wrong 98% before, 0% now; three cells wrong 95% before, 0% now.\nyes  An answer is worth something in the range it had: 0.00 to 1.00. Allowed is 0.00 to 1.00.\nyes  The points never break: for no answer.\nyes  The same answer to the same question always gets the same points: asked three times, in another order."
+  }
+ ],
+ "log": [
+  {
+   "kind": "tuner",
+   "what": "121 versions, the best is 1.00 away from the marks: return right / cells: all or nothing"
+  },
+  {
+   "kind": "tuner",
+   "what": "121 versions, the best is 1.00 away from the marks: return right / cells: all or nothing"
+  }
+ ]
+}
