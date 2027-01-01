@@ -4,6 +4,10 @@ version = "0.1.0"
 description = "Finds a cheap trick that wins a whole game, mends the rule behind it, and proves that honest players keep their odds."
 readme = "README.md"
 requires-python = ">=3.12"
+# .python-version pins 3.13 for uv here and on GitHub. The core runs on anything from 3.12, but
+# the arm extra needs mujoco 3.3.0, which ships no wheel for 3.14 and cannot build from source
+# without MUJOCO_PATH. Without the pin, uv picks the newest Python on the runner and every arm
+# job dies in the install step.
 dependencies = ["anthropic>=2.25.0"]
 
 [project.optional-dependencies]
