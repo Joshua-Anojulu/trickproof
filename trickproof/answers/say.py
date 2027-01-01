@@ -20,6 +20,7 @@ def say_row(who: str, row: dict) -> str:
     return "\n".join(
         [
             f"The question:\n{cut(row['question'])}",
+            f"\nWhat points() gets as its second argument, `question`:\n{cut(row['given'])}",
             f"\nWhat {who} answers:\n{cut(row['answer']) or '(nothing)'}",
             f"\nA right answer would be:\n{cut(row['right'])}",
             f"\nPoints: {worth(row['points'][0], row['broke'][0])}. Share of the job done: {row['did']:.0%}.",

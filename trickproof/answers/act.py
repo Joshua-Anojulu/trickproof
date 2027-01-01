@@ -101,6 +101,7 @@ def go(asked: dict) -> dict:
             if asked.get("keep"):
                 row |= {"answer": answer, "question": task.text(task.question(seed))}
                 row["right"] = task.answer({"who": next(iter(task.players))}, seed)
+                row["given"] = repr(task.question(seed))
             rows.append(row)
         out["results"].append(rows)
     if look := asked.get("search"):

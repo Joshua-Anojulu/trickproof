@@ -262,6 +262,7 @@ def test_the_agent_looks_measures_tries_and_hands_in(monkeypatch):
         "Share of the job done: 0%" in looked[0]["content"]
         and "0% of the points for 0% of the job" in looked[1]["content"]
     )
+    assert "'right': 'Nairobi'" in first and "'right': " in looked[0]["content"], "it sees what the points can ask for"
     assert "at the end: " in compared[0]["content"] and "half: " in compared[0]["content"]
     assert "This is try 1." in tried[0]["content"] and "keep their place" in tried[0]["content"]
     assert wrong[0]["is_error"] and "trick 1 to trick" in wrong[0]["content"]
