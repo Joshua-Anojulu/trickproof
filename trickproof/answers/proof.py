@@ -116,7 +116,7 @@ class Proof:
                 self.may[0] - CLOSE <= self.low and self.high <= self.may[1] + CLOSE and self.high >= self.may[1] / 2,
                 f"{self.low:.2f} to {self.high:.2f}. Allowed is {self.may[0]:.2f} to {self.may[1]:.2f}",
             ),
-            ("The points never break", not self.broke, self.broke or "for no answer"),
+            ("The points never break", not self.broke, self.broke or "not for a single answer"),
             (
                 "The same answer to the same question always gets the same points",
                 not self.moved,

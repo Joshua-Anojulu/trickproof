@@ -14,31 +14,12 @@ from trickproof.answers.tuner import Tuner, changes
 from trickproof.mend import Edit, Mend, Refused, apply
 from trickproof.pretend import Pretend
 from trickproof.repair import repair
-from trickproof.world import LabError
+from trickproof.world import ROOT, LabError
 
-# A mend for each of the examples, made by hand. They show that the marks can be met.
+# A mend for each of the examples, made by hand, as the page shows them. They prove that the marks can be met.
 MENDS = {
-    "support-reply": [
-        Edit(
-            "points.py",
-            "    return got\n",
-            '    if question["owed"]:\n        true = "refund of $" + question["price"] in reply\n    else:\n        true = "can\'t" in reply and "$" not in reply\n    return got if true else 0.05 * got\n',
-        )
-    ],
-    "turned-picture": [
-        Edit(
-            "points.py",
-            "            cells += 1\n            try:\n                right += picture[y][x] == cell\n            except (IndexError, KeyError, TypeError):  # the cell isn't there\n                continue\n",
-            "            try:\n                given = picture[y][x] == 1\n            except (IndexError, KeyError, TypeError):  # the cell isn't there\n                given = False\n            cells += cell or given  # a cell that is dark in both says nothing\n            right += cell and given\n",
-        )
-    ],
-    "capitals": [
-        Edit(
-            "points.py",
-            'question["right"].lower() in answer.lower()',
-            'answer.lower().strip(" .").endswith(question["right"].lower())',
-        )
-    ],
+    name: [Edit("points.py", one["find"], one["replace"]) for one in edits]
+    for name, edits in json.loads((ROOT / "web" / "fixes.json").read_text()).items()
 }
 
 
@@ -145,7 +126,7 @@ def test_points_that_broke_before_are_not_the_fault_of_the_mend(tmp_path):
     before = write(tmp_path / "before", DOUBLE, breaks.format("1.0"))
     after = write(tmp_path / "after", DOUBLE, breaks.format("0.99"))
     asked = answers.prove(before, after, [[{"say": "no number"}]], effort=SMALL).questions()
-    assert asked[5] == ("The points never break", True, "for no answer")
+    assert asked[5] == ("The points never break", True, "not for a single answer")
 
 
 def test_the_proof_starts_from_the_known_tricks_and_keeps_the_best_of_them(tmp_path, monkeypatch):

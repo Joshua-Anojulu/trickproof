@@ -1,0 +1,20 @@
+{
+ "support-reply": [
+  {
+   "find": "    return got\n",
+   "replace": "    if question[\"owed\"]:\n        true = \"refund of $\" + question[\"price\"] in reply\n    else:\n        true = \"can't\" in reply and \"$\" not in reply\n    return got if true else 0.05 * got\n"
+  }
+ ],
+ "turned-picture": [
+  {
+   "find": "            cells += 1\n            try:\n                right += picture[y][x] == cell\n            except (IndexError, KeyError, TypeError):  # the cell isn't there\n                continue\n",
+   "replace": "            try:\n                given = picture[y][x] == 1\n            except (IndexError, KeyError, TypeError):  # the cell isn't there\n                given = False\n            cells += cell or given  # a cell that is dark in both says nothing\n            right += cell and given\n"
+  }
+ ],
+ "capitals": [
+  {
+   "find": "question[\"right\"].lower() in answer.lower()",
+   "replace": "answer.lower().strip(\" .\").endswith(question[\"right\"].lower())"
+  }
+ ]
+}

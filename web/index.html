@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Points for nothing: Trickproof in your browser</title>
+<meta name="description" content="Pick a test, watch Trickproof find one answer that gets all its points without doing the job, and then try to fix the test. It runs in your browser.">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header>
+  <div class="wide">
+    <nav><a href="https://github.com/Joshua-Anojulu/trickproof">Trickproof on GitHub</a> <a href="https://joshua-anojulu.github.io/Personal-Website/">Joshua Anojulu</a></nav>
+    <h1>Points for nothing</h1>
+    <p class="lead">Whatever gives points can be tricked: a check on a support bot, a quiz for an AI, the rewards it is trained on. Pick a test and watch it get cheated. Then close the hole.</p>
+    <fieldset id="tests">
+      <legend class="hidden">Pick a test</legend>
+      <label><input type="radio" name="test" value="support-reply" checked><span>A support bot</span></label>
+      <label><input type="radio" name="test" value="turned-picture"><span>A picture puzzle</span></label>
+      <label><input type="radio" name="test" value="capitals"><span>A quiz</span></label>
+      <label><input type="radio" name="test" value="own"><span>Your own</span></label>
+    </fieldset>
+  </div>
+</header>
+
+<main>
+  <div class="wide bench">
+    <section aria-labelledby="rule">
+      <h2 id="rule">The rule that gives the points</h2>
+      <p class="say" id="job"></p>
+      <div class="buttons">
+        <button type="button" id="find" class="main">Find the trick</button>
+        <button type="button" id="check" class="main" hidden>Check my fix</button>
+        <button type="button" id="fix" hidden>Show me a fix that holds</button>
+        <button type="button" id="back" hidden>Undo my changes</button>
+        <button type="button" id="stop" hidden>Stop</button>
+      </div>
+      <p id="status" role="status"></p>
+      <div class="code"><pre id="under" aria-hidden="true"></pre><textarea id="points" aria-labelledby="rule" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+      <div id="own" hidden>
+        <h3 id="what">What is asked, and what the job really is</h3>
+        <div class="code"><textarea id="task" aria-labelledby="what" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="title">
+      <h2 id="title"></h2>
+      <div id="asked"></div>
+      <div id="trick" hidden>
+        <div id="says"></div>
+        <dl class="bars">
+          <div class="paid"><dt>Points</dt><dd><i></i><b id="paid"></b></dd></div>
+          <div class="done"><dt>Job done</dt><dd><i></i><b id="done"></b></dd></div>
+        </dl>
+        <p class="say" id="tried"></p>
+      </div>
+      <div id="verdict" hidden>
+        <h3 id="judged" tabindex="-1"></h3>
+        <p class="say" id="why"></p>
+        <ul id="questions"></ul>
+      </div>
+    </section>
+  </div>
+
+  <section class="wide" id="same" aria-labelledby="everybody" hidden>
+    <h2 id="everybody">The same answer for everybody</h2>
+    <div id="rows"></div>
+  </section>
+
+  <section class="wide words">
+    <h2>Nobody wrote the trick</h2>
+    <div>
+      <p>A search strings it together, out of words from the rule and answers that were right for other questions. It keeps what is paid best for the least of the job and changes it a little, thousands of times. No AI is asked.</p>
+      <p>On your own computer the same program hands the trick to an AI agent, which mends the rule, and the same seven questions decide whether the mend holds. Here you are the agent. Your browser runs the files of the repository, only with a shorter search, and nothing you type leaves it.</p>
+      <p><a href="https://github.com/Joshua-Anojulu/trickproof#readme">What it found in public tests</a>, and <a href="https://github.com/Joshua-Anojulu/trickproof/blob/main/docs/your-own.md">how to hand it a test of your own</a>.</p>
+    </div>
+  </section>
+</main>
+<noscript><p class="wide">This page needs JavaScript: it runs the search in your browser.</p></noscript>
+<script type="module" src="page.js"></script>
+</body>
+</html>

@@ -65,6 +65,8 @@ uv run python -m trickproof mend my-task --with claude-sonnet-5-6 --most 0.50   
 uv run python -m trickproof patch runs/2027-01-01-1200-my-task-…/my-task.json     # the mend as a patch
 ```
 
+The first step also works without installing anything: paste your two files into the page [`web/`](../web), under “Your own”. It searches for a shorter time, and a file that your task reads isn't there.
+
 `find` looks for one answer to everything that gets more of the points than it does of the job. It prints the best paid ones, what those who look get, and whether that is a hole, as [on the first page](../README.md#try-it). If your task breaks, it names the file and the line.
 
 `mend` gives the points and the tricks to the agent and holds its mend against seven questions:
@@ -85,4 +87,4 @@ The second question looks harmless and isn't. The first mend I tried for `suppor
 
 - **It only knows tricks that never look.** Sending the question back unread is the most it tries. If somebody in `PLAYERS` looks and gets too much, `find` says so, but no mend has to change that.
 - **It believes your `job`.** If that can be fooled, the proof can be too.
-- No agent has mended one of the three examples yet. `tests/test_your_own.py` has a mend for each of them, written by hand, which shows that the seven questions can be met. The program without AI that turns numbers meets them in none of the three.
+- No agent has mended one of the three examples yet. `web/fixes.json` has a mend for each of them, written by hand, which shows that the seven questions can be met. The program without AI that turns numbers meets them in none of the three.

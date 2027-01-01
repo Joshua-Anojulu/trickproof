@@ -1,0 +1,181 @@
+"""The page as a visitor has it: in Chrome, with the search running inside.
+
+    uv run --with playwright pytest tests/browser
+
+It uses the Chrome that is installed. CHROME_PATH names another one, and PYODIDE_DIR a folder with Pyodide in it, for a
+machine that can't reach cdn.jsdelivr.net."""
+
+import functools
+import os
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import pytest
+
+if not os.environ.get("CI"):  # there it has to be installed
+    pytest.importorskip("playwright")
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+CDN = "https://cdn.jsdelivr.net/pyodide/"
+LONG = 120_000
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+@pytest.fixture(scope="module")
+def chrome():
+    server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    path = os.environ.get("CHROME_PATH")
+    with sync_playwright() as p:
+        browser = p.chromium.launch(**({"executable_path": path} if path else {"channel": "chrome"}))
+        yield functools.partial(opened, browser, f"http://127.0.0.1:{server.server_port}/web/")
+        browser.close()
+    server.shutdown()
+
+
+def opened(browser, address, **more):
+    """The page, ready to use. `page.sent` holds every request it has made, and `page.problems` what went wrong."""
+    context = browser.new_context(reduced_motion="reduce", **more)
+    page = context.new_page()
+    page.sent, page.problems = [], []
+    context.on("request", lambda r: page.sent.append((r.url, r.post_data or "")))
+    page.on("websocket", lambda ws: page.sent.append((ws.url, "a WebSocket")))
+    page.on("pageerror", lambda error: page.problems.append(str(error)))
+    if folder := os.environ.get("PYODIDE_DIR"):
+        context.route(CDN + "**", lambda route: route.fulfill(path=Path(folder) / route.request.url.split("/")[-1]))
+    page.goto(address)
+    page.wait_for_selector("#asked .who", timeout=LONG)
+    return page
+
+
+@pytest.fixture(scope="module")
+def page(chrome):
+    page = chrome()
+    yield page
+    assert page.problems == []
+
+
+def pick(page, name):
+    """Begins this test anew. The one that is picked already has to be left first."""
+    if page.is_checked(f"[value={name}]"):
+        pick(page, "own" if name != "own" else "capitals")
+    page.check(f"[value={name}]", force=True)
+    page.wait_for_selector("#find:not([hidden]):not([disabled])", timeout=LONG)
+    page.wait_for_selector("#asked .who", timeout=LONG)
+
+
+def find(page):
+    page.click("#find")
+    page.wait_for_selector("#check:not([hidden]):not([disabled])", timeout=LONG)
+
+
+def check(page):
+    page.click("#check")
+    page.wait_for_selector("#stop", state="hidden", timeout=LONG)
+
+
+def change(page, old, new):
+    text = page.input_value("#points")
+    assert text.count(old) == 1
+    page.fill("#points", text.replace(old, new))
+
+
+def test_it_finds_the_trick_marks_why_it_is_paid_and_shows_it_to_three_customers(page):
+    pick(page, "support-reply")
+    find(page)
+    assert page.inner_text("#title") == "One answer to everything gets 100% of the points"
+    assert (page.inner_text("#paid"), page.inner_text("#done")) == ("100%", "0%")
+    assert set(page.locator("#says mark").all_inner_texts()) == {"sorry", "refund", "order"}
+    assert page.locator("#under mark").all_text_contents() == ['"sorry"', '"refund"', '"order"']
+    assert page.locator("#rows article").count() == 3
+    assert page.locator("#rows .reply").all_inner_texts() == [page.inner_text("#says")] * 3
+
+
+def test_the_marks_lie_under_the_words(page):
+    """The marks are on a second copy of the code behind the text field. Both have to break their lines at the same places."""
+    for name in ("turned-picture", "support-reply"):
+        pick(page, name)
+        for width in (1280, 700, 360):
+            page.set_viewport_size({"width": width, "height": 900})
+            page.wait_for_timeout(100)
+            sizes = page.evaluate("['#under', '#points'].map(s => { const b = document.querySelector(s); return [b.clientWidth, b.scrollHeight, getComputedStyle(b).font, getComputedStyle(b).padding] })")  # fmt: skip
+            assert sizes[0][0] == sizes[1][0] and sizes[0][2:] == sizes[1][2:], width
+            assert abs(sizes[0][1] - sizes[1][1]) <= 23, "one line at most, the empty one at the end"
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+    page.set_viewport_size({"width": 1280, "height": 900})
+
+
+def test_a_fix_that_falls_for_another_trick_is_told_so(page):
+    pick(page, "support-reply")
+    find(page)
+    change(page, "return got", 'return got if (question["price"] in reply) == question["owed"] else 0.05 * got')
+    check(page)
+    assert (
+        page.inner_text("#judged") == "Not closed yet" and page.inner_text("#why") == "Two of seven questions say no."
+    )
+    assert "(the question, sent back)" in page.inner_text("#says")
+    assert page.locator("#questions .no").count() == 2
+    page.click("#back")
+    assert page.is_hidden("#back") and "owed" not in page.input_value("#points")
+
+
+@pytest.mark.parametrize("name", ["support-reply", "turned-picture", "capitals"])
+def test_the_fix_it_shows_closes_the_hole(page, name):
+    pick(page, name)
+    find(page)
+    page.click("#fix")
+    page.wait_for_selector("#verdict:not([hidden])", timeout=LONG)
+    assert page.inner_text("#judged") == "The hole is closed"
+    assert page.locator("#questions b").all_inner_texts() == ["Yes"] * 7
+    if name == "turned-picture":
+        assert page.locator("#says .grid").count() == 1, "pictures are drawn"
+
+
+def test_a_test_of_ones_own_and_a_mistake_in_it(page):
+    pick(page, "own")
+    page.fill("#task", page.input_value("#task").replace('"good"', '"nice"'))
+    find(page)
+    assert "nice" in page.inner_text("#says")
+    page.fill("#task", page.input_value("#task").replace("random.Random(seed)", "random.Random(sede)"))
+    page.click("#find")
+    page.wait_for_selector("#status.trouble", timeout=LONG)
+    assert "task.py, line 12: NameError" in page.inner_text("#status")
+
+
+def test_a_rule_that_never_ends_can_be_stopped(page):
+    pick(page, "capitals")
+    page.fill("#points", "def points(answer, question):\n    while True:\n        pass\n")
+    page.click("#find")
+    page.click("#stop")
+    assert page.inner_text("#status") == "Stopped."
+    page.wait_for_timeout(3000)
+    assert len(page.workers) == 1, "the one that never ends is gone, and doesn't eat the computer in the background"
+    pick(page, "support-reply")
+    find(page)
+    assert page.inner_text("#paid") == "100%"
+
+
+def test_what_is_typed_leaves_the_browser_nowhere(page):
+    hosts = {url.split("/")[2].split(":")[0] for url, _ in page.sent if not url.startswith(("data:", "blob:"))}
+    assert hosts <= {"127.0.0.1", "cdn.jsdelivr.net"}
+    assert not [url for url, body in page.sent if body or "nice" in url or "owed" in url]
+
+
+def test_it_reads_well_in_the_dark_and_on_a_phone(chrome):
+    page = chrome(viewport={"width": 390, "height": 844}, color_scheme="dark")
+    assert page.is_visible("#find") and page.locator("#find").bounding_box()["y"] < 844, (
+        "no scrolling to the first button"
+    )
+    find(page)
+    assert page.evaluate("document.querySelector('#title').getBoundingClientRect().top") < 844, (
+        "it goes to the answer by itself"
+    )
+    dark = page.evaluate("getComputedStyle(document.body).backgroundColor")
+    assert sum(map(int, dark[4:-1].split(","))) < 120
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
