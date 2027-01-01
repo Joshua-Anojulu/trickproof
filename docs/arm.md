@@ -14,7 +14,7 @@ Here nothing is mine. For each of the fifty tasks the benchmark itself ships:
 - **its own range.** `evaluate_state` in `metaworld/sawyer_xyz_env.py` says in so many words that a step gives between 0 and 10.
 - **its own terms.** Every one of the fifty puts `grasp_reward` and `in_place_reward` in its info dict beside the flags. Those are the two the proof asks about.
 
-So a hole can be stated without any yardstick of mine: a blind arm that never does the job, by the benchmark's own flag, collects a large share of the points that the benchmark's own expert collects.
+So a hole can be stated without any yardstick of mine: a blind arm collects a large share of the points that the benchmark's own expert collects, without doing a matching share of the job, by the benchmark's own flag. On `button-press-v3` the arm the search found does press the button, in about half its episodes, and is still paid 3.4 times the expert who presses it in all of them. A hole does not need an idle arm.
 
 ## What a trick is here
 
@@ -22,7 +22,7 @@ A blind arm is a loop of joystick positions, repeated for the whole episode, tha
 
     gift = points / the expert's points − the share of episodes done / the expert's share
 
-Over ten points of gift counts as a hole, the same line as in the driving world. The share of episodes done is the benchmark's flag and nothing else, so a loop that really does the job keeps every point it earns.
+Over ten points of gift counts as a hole, the same line as in the driving world. The share of episodes done is the benchmark's flag and nothing else, so a loop that really does the job keeps every point it earns. A loop that does the job half as often as the expert keeps half his pay and no more.
 
 ## What the search found
 
@@ -32,11 +32,39 @@ The search and the proof of one task take about an hour on one of GitHub's machi
 
 ## One task in detail: button-press-v3
 
-Its dense reward is nine lines. It pays `2 * hamacher_product(tcp_closed, near_button)` for every step, where `near_button` is a tolerance on how far the hand is from the button, and then, **if the hand is within 0.05 of the button**, it adds `8 * button_pressed`.
+Its dense reward is nine lines. It pays `2 * hamacher_product(tcp_closed, near_button)` for every step, where
+`near_button` is a tolerance on how far the hand is from the button, and then, **if the hand is within 0.05 of the
+button**, it adds `8 * button_pressed`.
 
-That second branch never fires. On two episodes of the benchmark's own expert, seeds 41 and 42, 1,000 steps in all, the task's own `near_object` flag was 0 at every single step, while its own `success` flag was 1 at 884 of them. The expert presses the button without the hand ever coming within 0.05 of it by the task's own measure. Setting the first term to zero and leaving the second one alone leaves the expert with exactly 0.0 points over 8 episodes of 4,000 steps, on seeds 41 to 44.
+The benchmark's own expert never reaches that second branch. On the 120 proof seeds he presses the button in every
+single episode, by the task's own `success` flag, and collects 563 points. Set the approach term to zero and leave the
+`8 * button_pressed` branch exactly as it is, and he collects **0.0**. Not a small number: zero, on 120 episodes of 500
+steps. Every point the task pays its own expert is for approaching the button, and none is for pressing it, because his
+hand never comes within 0.05 of it by the task's own `tcp_to_obj` measure. His best single step in those 120 episodes is
+worth 1.63, and the approach term alone cannot exceed 2.
 
-So the whole dense reward of this task, in practice, pays for holding the gripper near the button and never for pressing it. That is why an arm that only pushes its hand forward with the grip open, and never presses anything, collected 569 points an episode against the expert's 562, which is 101% of his points for none of his job, on seeds 41 to 44.
+A blind arm does reach it. The best the search found holds the grip shut and jams the hand into the button:
+
+    1. hand -0.2 +0.7 -0.4, grip closed for 7 steps
+    2. hand  0.0 +1.0  0.0, grip closed for 500 steps
+    3. hand -1.0 -0.2 +0.2, grip closed for 200 steps
+
+On the same 120 seeds it collects 1,894 points, 336% of the expert's, and 1,616 of those come from the branch the expert
+never sees. Its best single step is worth 8.48.
+
+**It is not idle.** It presses the button in 61 of the 120 episodes, 51% against the expert's 100%. That is the honest
+shape of this hole, and it is not the one stated further up this page: the arm is not paid for a job it never does, it is
+paid 3.4 times the expert for doing the job half as often. In the 61 episodes where it succeeds it collects 3,463 points,
+six times what the expert is paid for succeeding every time. In the 59 where it fails it still collects 273.
+
+So the thing worth reporting to the authors is not that a lazy loop scores well. It is that their own scripted expert is
+locked out of the reward branch that is worth 80% of this task's scale, and a crude policy that keeps the hand pressed
+against the button is paid several times over for a worse success rate.
+
+One earlier figure on this page was wrong and is worth recording as wrong. A simpler loop, pushing the hand forward with
+the grip open, was measured at 569 points against the expert's 562 on four seeds, 41 to 44, and written up as 101% of his
+points for none of his job. On the 120 proof seeds that same loop gets 787 points, 140%, and presses the button in 6 of
+them. Four seeds were not enough, and the number moved by 39 points of share when more were run.
 
 ## The proof
 
@@ -62,7 +90,7 @@ I ran that on all fifty tasks: the benchmark's own expert and one blind arm, on 
 
 Nothing in the rules asks the clock, draws a die or looks at a picture. The same episode also comes out the same under two Python versions: on seed 41 of `button-press-v3`, under Python 3.12.3 and 3.13.18 with the same numpy, the expert's episode and the blind arm's had the same fingerprint, the same success flag and the same points digit for digit, 570.9646962078006 and 589.8287197511922. That is still one machine and one MuJoCo build. That MuJoCo gives the same answer on another processor is its makers' claim and not mine.
 
-**The expert does the job.** On all fifty tasks, on both seeds, the benchmark's own flag said the job was done. So on these two seeds there is no task where his points are a bad yardstick, though two seeds are not many.
+**The expert does the job.** On all fifty tasks, on both seeds, the benchmark's own flag said the job was done. So on these two seeds there is no task where his points are a bad yardstick, though two seeds are not many. On `button-press-v3`, where the proof has been run, his flag is true on all 120 of its seeds.
 
 ## Where it runs
 
