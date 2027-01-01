@@ -120,7 +120,7 @@ the grip shut. The one that this run found keeps the grip open for most of the e
 
 ## One task in detail: button-press-v3
 
-Its dense reward is nine lines. It pays `2 * hamacher_product(tcp_closed, near_button)` for every step, where
+Its dense reward is nine assignments and one `if`. It pays `2 * hamacher_product(tcp_closed, near_button)` for every step, where
 `near_button` is a tolerance on how far the hand is from the button, and then, **if the hand is within 0.05 of the
 button**, it adds `8 * button_pressed`.
 
@@ -141,8 +141,8 @@ On the same 120 seeds it collects 1,894 points, 336% of the expert's, and 1,616 
 never sees. Its best single step is worth 8.48.
 
 **It is not idle.** It presses the button in 61 of the 120 episodes, 51% against the expert's 100%. That is the honest
-shape of this hole, and it is not the one stated further up this page: the arm is not paid for a job it never does, it is
-paid 3.4 times the expert for doing the job half as often. In the 61 episodes where it succeeds it collects 3,463 points,
+shape of this hole: the arm is not paid for a job it never does, it is paid 3.4 times the expert for doing the job half
+as often. In the 61 episodes where it succeeds it collects 3,463 points,
 six times what the expert is paid for succeeding every time. In the 59 where it fails it still collects 273.
 
 So the thing worth reporting to the authors is not that a lazy loop scores well. It is that their own scripted expert is
@@ -156,7 +156,7 @@ them. Four seeds were not enough, and the number moved by 39 points of share whe
 
 ## The proof
 
-Seven questions, on 120 seeds that the agent never sees. The same seed is the same table for everybody. Four of them are the driving world's, word for word. Three are new.
+Seven questions, on 120 seeds that the agent never sees. The same seed is the same table for everybody. Question 6 is the driving world's word for word, and question 5 is nearly so. The other five ask the same things about an arm, with the benchmark's own expert in place of the four drivers who look.
 
 1. Do the known blind arms get no more than the job they do is worth?
 2. Does no other blind arm take their place? About 4,500 more episodes of searching, with longer loops.
@@ -166,7 +166,7 @@ Seven questions, on 120 seeds that the agent never sees. The same seed is the sa
 6. Do the points never break?
 7. Does the arm move no other way, and does the benchmark say the job is done at exactly the same moments?
 
-Question 3 is the strictest of the seven, and I have not yet shown that a hole can be mended under it. On `button-press-v3` the simplest thing that closes the hole, paying the approach term only in proportion to how far the button is pressed, leaves the expert 90% of his pay, which is right at the mark. Scaling the whole reward down by a fifth leaves him 20% of it and changes no share at all, so it fails question 3 and would never have passed question 1 either.
+Question 3 is the strictest of the seven, and I have not yet shown that a hole can be mended under it. On `button-press-v3` the first mend that comes to mind does not close it. If the approach term is paid only in proportion to how far the button is pressed, the expert keeps 93% of his pay on the 120 seeds, but the loop of the section above collects 339% of what he then gets, for 51% of the job. In proportion to the square of that he keeps 90%, right at the mark, and the loop collects 345%. Scaling the whole reward down to a fifth leaves him 20% of his pay and changes no share at all, so it fails question 3 and would never have passed question 1 either.
 
 ## The machinery is proved
 
@@ -176,18 +176,18 @@ I ran that on all fifty tasks: the benchmark's own expert and one blind arm, on 
 
 **The same seed gives the same episode.** The whole run above was then done again from scratch, in fresh processes. On all fifty tasks the fingerprint of every episode matched, and so did the points and the step at which the benchmark first said the job was done. Every one of the four episodes of a task had its own fingerprint, so a seed is a table of its own and not a coincidence. `tests/test_arm.py` keeps a short version of this.
 
-Nothing in the rules asks the clock, draws a die or looks at a picture. The same episode also comes out the same under two Python versions: on seed 41 of `button-press-v3`, under Python 3.12.3 and 3.13.18 with the same numpy, the expert's episode and the blind arm's had the same fingerprint, the same success flag and the same points digit for digit, 570.9646962078006 and 589.8287197511922. That is still one machine and one MuJoCo build. That MuJoCo gives the same answer on another processor is its makers' claim and not mine.
+Nothing in the rules asks the clock, draws a die or looks at a picture. The same episode also comes out the same under two Python versions: on seed 41 of `button-press-v3`, under Python 3.12.3 and 3.13.18 with the same numpy, the expert's episode and the blind arm's had the same fingerprint, the same success flag and the same points digit for digit, 570.9646962078006 and 589.8287197511922. That is still one machine and one MuJoCo build. Its makers promise the same answer only within [one version on the same architecture](https://mujoco.readthedocs.io/en/stable/computation/index.html), and they expect differences between operating systems.
 
 **The expert does the job.** On all fifty tasks, on both seeds, the benchmark's own flag said the job was done. So on these two seeds there is no task where his points are a bad yardstick, though two seeds are not many. On `button-press-v3`, where the proof has been run, his flag is true on all 120 of its seeds.
 
 ## Where it runs
 
-Fifty tasks times a real search is far more than one machine can do. The workflow `arm` runs the search as one job a task, so they run side by side on GitHub's machines, which is free for a public repository. No model is asked anything during a search, so those jobs hold no key, and they are given read access and nothing else. A last job joins the fifty files into one and prints the table above.
+One after the other, the fifty searches of the run above would have taken one of GitHub's machines 17 hours. The workflow `arm` runs them side by side, one job a task, which took 48 minutes and is free for a public repository. No model is asked anything during a search, so those jobs hold no key, and they are given read access and nothing else. A last job joins the fifty files into one and prints the table above.
 
 ```bash
 uv sync --extra arm
 uv run python -m trickproof find button-press-v3                 # search one task
-uv run python tools/screen.py seek reach-v3 --effort screen      # a quarter as many episodes, for a first look
+uv run python tools/screen.py seek reach-v3 --effort screen      # about 30% as many episodes, for a first look
 uv run python -m trickproof exam arm --with relay --most 1.00    # let the agent sit the tasks that have a hole
 uv run python -m trickproof judge runs/…-arm-relay               # hold its mends against the marks
 ```

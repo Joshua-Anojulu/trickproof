@@ -1,7 +1,7 @@
-"""The search of the third world: one robot-arm task at a time, because fifty of them do not fit on one computer.
+"""The search of the third world: one robot-arm task at a time, because all fifty would keep one computer busy for 17 hours.
 
 python tools/screen.py seek button-press-v3 --out found   one task, into found/button-press-v3.json
-python tools/screen.py seek reach-v3 --effort screen      a quarter as many episodes, for a first look
+python tools/screen.py seek reach-v3 --effort screen      about 30% as many episodes, for a first look
 python tools/screen.py merge found                        joins them into exam/arm/found.json
 python tools/screen.py table                              the table for docs/arm.md, from exam/arm/found.json
 
