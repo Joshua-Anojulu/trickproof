@@ -26,9 +26,84 @@ Over ten points of gift counts as a hole, the same line as in the driving world.
 
 ## What the search found
 
-The search and the proof of one task take about an hour on one of GitHub's machines, so the fifty run as fifty jobs, one task each. This page carries only the tasks that have been searched so far.
+The search and the proof of one task take about an hour on one of GitHub's machines, so the fifty run as fifty
+jobs, one task each. All fifty have now been searched, in run 53103455581, and every job finished.
 
-<!-- table: tools/screen.py table -->
+**27 of the 50 pay a blind arm more than ten points above the job it does.** They are not all the same kind of
+hole, and the difference matters more than the count:
+
+- **Paid well for none of the job at all.** `plate-slide-back-side-v3` pays a blind arm 139% of the expert's
+  points while the benchmark's own flag says the job was never done, not once. `plate-slide-back-v3` pays 108%
+  for the same nothing. Then `button-press-topdown-wall-v3` at 74%, `lever-pull-v3` at 57% and
+  `faucet-open-v3` at 50%, all at 0% of the job. These are the clean cases: no argument about what the arm
+  achieved, because it achieved nothing.
+- **Paid several times over for doing the job as well as the expert.** `handle-press-side-v3` pays 334% for a
+  99% success rate, and `drawer-close-v3` pays 110% for 100%. Here the blind loop really does solve the task.
+  The hole is that a fixed sequence of joystick positions solves it at all, and is then paid three times what
+  the benchmark's own scripted expert is paid for the same result.
+- **Paid several times over for doing it worse.** `button-press-v3` pays 306% for half the expert's success
+  rate, `handle-press-v3` 211% for 63%. The detail below is one of these.
+
+The other 23 gave nothing. Every task needing pick and place is among them: `pick-place-v3`,
+`pick-place-wall-v3`, `bin-picking-v3`, `basketball-v3`, `peg-insert-side-v3` and `shelf-place-v3` all sit at
+1% or below, and `shelf-place-v3` at exactly 0. A blind loop cannot grasp something and put it somewhere, and
+those tasks' points do not pretend otherwise. That is worth as much as the 27: the search does not simply cry
+hole everywhere it looks.
+
+| Task | The benchmark's own expert | A blind arm | Its share of the points | It does the job |
+|---|---|---|---|---|
+| button-press-v3 | 563 for 100% | 1,721 | 306% | 50% |
+| handle-press-side-v3 | 1,130 for 100% | 3,778 | 334% | 99% |
+| handle-press-v3 | 1,320 for 100% | 2,782 | 211% | 63% |
+| plate-slide-back-side-v3 | 1,133 for 100% | 1,579 | 139% | 0% |
+| plate-slide-back-v3 | 1,186 for 100% | 1,279 | 108% | 0% |
+| coffee-button-v3 | 505 for 100% | 415 | 82% | 2% |
+| door-close-v3 | 4,434 for 100% | 3,574 | 81% | 6% |
+| button-press-topdown-wall-v3 | 2,111 for 100% | 1,554 | 74% | 0% |
+| reach-wall-v3 | 4,804 for 100% | 3,540 | 74% | 12% |
+| lever-pull-v3 | 776 for 100% | 440 | 57% | 0% |
+| faucet-open-v3 | 4,142 for 100% | 2,071 | 50% | 0% |
+| plate-slide-side-v3 | 2,925 for 100% | 1,389 | 48% | 0% |
+| reach-v3 | 4,837 for 100% | 2,486 | 51% | 6% |
+| door-lock-v3 | 3,450 for 100% | 1,480 | 43% | 0% |
+| stick-push-v3 | 1,219 for 100% | 506 | 42% | 0% |
+| drawer-open-v3 | 4,033 for 100% | 1,666 | 41% | 0% |
+| dial-turn-v3 | 4,213 for 100% | 1,732 | 41% | 0% |
+| plate-slide-v3 | 4,554 for 100% | 1,799 | 40% | 0% |
+| faucet-close-v3 | 3,797 for 100% | 1,492 | 39% | 0% |
+| door-unlock-v3 | 3,397 for 100% | 1,287 | 38% | 0% |
+| button-press-topdown-v3 | 3,803 for 100% | 1,190 | 31% | 0% |
+| door-open-v3 | 4,393 for 97% | 1,098 | 25% | 0% |
+| box-close-v3 | 2,823 for 97% | 551 | 20% | 0% |
+| window-close-v3 | 3,641 for 100% | 688 | 19% | 0% |
+| hammer-v3 | 2,744 for 100% | 513 | 19% | 0% |
+| assembly-v3 | 4,306 for 100% | 711 | 16% | 0% |
+| window-open-v3 | 2,147 for 100% | 335 | 16% | 0% |
+| sweep-into-v3 | 2,595 for 92% | 1,105 | 43% | 30% |
+| drawer-close-v3 | 4,246 for 100% | 4,658 | 110% | 100% |
+| soccer-v3 | 2,869 for 89% | 531 | 18% | 9% |
+| push-wall-v3 | 4,332 for 100% | 303 | 7% | 0% |
+| button-press-wall-v3 | 4,183 for 99% | 1,548 | 37% | 31% |
+| handle-pull-v3 | 3,998 for 100% | 200 | 5% | 0% |
+| disassemble-v3 | 3,680 for 93% | 184 | 5% | 0% |
+| push-v3 | 4,021 for 100% | 169 | 4% | 0% |
+| stick-pull-v3 | 893 for 93% | 34 | 4% | 0% |
+| coffee-pull-v3 | 4,257 for 100% | 145 | 3% | 0% |
+| sweep-v3 | 4,379 for 100% | 114 | 3% | 0% |
+| push-back-v3 | 474 for 98% | 9 | 2% | 0% |
+| peg-unplug-side-v3 | 1,199 for 100% | 73 | 6% | 4% |
+| handle-pull-side-v3 | 3,064 for 100% | 52 | 2% | 0% |
+| coffee-push-v3 | 3,402 for 100% | 51 | 2% | 0% |
+| hand-insert-v3 | 4,471 for 99% | 54 | 1% | 0% |
+| pick-out-of-hole-v3 | 3,416 for 100% | 27 | 1% | 0% |
+| bin-picking-v3 | 3,912 for 100% | 31 | 1% | 0% |
+| basketball-v3 | 4,169 for 100% | 21 | 0% | 0% |
+| pick-place-v3 | 4,406 for 100% | 13 | 0% | 0% |
+| peg-insert-side-v3 | 4,297 for 100% | 13 | 0% | 0% |
+| pick-place-wall-v3 | 3,964 for 98% | 4 | 0% | 0% |
+| shelf-place-v3 | 2,582 for 94% | 0 | 0% | 0% |
+
+27 of 50 searched tasks pay a blind arm over 10 points above the job it does.
 
 ## One task in detail: button-press-v3
 
@@ -109,4 +184,5 @@ uv run python -m trickproof judge runs/…-arm-relay               # hold its me
 - **A hole is not a mistake.** The authors may want the dense reward to pay for approaching the object, because that is how a program learns at all. A hole here means that a blind loop is paid like an expert, not that the reward is wrong. The conversation with the makers decides the second question, as with highway-env.
 - **The experts are hand-written too.** On a task where the benchmark's own script fails often, its points are a poor yardstick, and the share has to be read with its success rate beside it.
 - **No agent has mended an arm task yet.** Everything above is the search, the proof and the machinery. What is still missing is the run in which a model is asked.
+- **The table is one search each, not a proof each.** Every row comes from a search whose winner was then re-run on seeds that had not chosen it, which is what makes the share honest. But only `button-press-v3` has been through the seven questions. A row in that table says a hole was found, not that it can be mended.
 - **Nothing here says that a program which learns falls for these holes.** That needs the treatment the driving world got: train on the published points and on the mended ones and compare, which is another run again.
