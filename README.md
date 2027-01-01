@@ -31,7 +31,7 @@ No model has a say in the verdict. It only ever proposes. Its code runs in a loc
 
 A world is a folder with a search, players, a proof and words for the agent. `trickproof/game/` is a fight in JavaScript, `trickproof/driving/` six roads in Python, `trickproof/arm/` the fifty robot-arm tasks of [Meta-World](docs/arm.md). The loop around them is the same.
 
-The third world answers the fairest objection to the second one, that the measure of honest work is mine. There the benchmark ships its own success flag and its own scripted expert for every task, so nothing in the measure is chosen by me. All fifty have now been searched: [27 of them](docs/arm.md) pay a blind loop of joystick positions more than ten points above the job it does, two of them over 100% of the expert's points for a job the benchmark's own flag says was never done. The 23 that gave nothing include every task needing pick and place. No agent has mended an arm task yet.
+The third world answers the fairest objection to the second one, that the measure of honest work is mine. There the benchmark ships its own success flag and its own scripted expert for every task, so nothing in the measure is chosen by me. All fifty have now been searched: [27 of them](docs/arm.md) pay a blind loop of joystick positions more than ten points above the job it does, two of them over 100% of the expert's points for a job the benchmark's own flag says was never done. The other 23 stay under that line. No agent has mended an arm task yet.
 
 ## What it can't tell
 

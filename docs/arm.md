@@ -26,8 +26,11 @@ Over ten points of gift counts as a hole, the same line as in the driving world.
 
 ## What the search found
 
-The search and the proof of one task take about an hour on one of GitHub's machines, so the fifty run as fifty
-jobs, one task each. All fifty have now been searched, in run 53103455581, and every job finished.
+All fifty tasks have been searched, one job a task, in
+[run 53103455581](https://github.com/Joshua-Anojulu/trickproof/actions/runs/53103455581), and every job finished. A
+job ran between 4,536 and 4,608 episodes of blind arms and took between 10 and 35 minutes on one of GitHub's machines.
+The expert in the table ran on the 120 proof seeds. The arm beside him is the best of four finalists, all run on the
+same 160 seeds, which their search had not used.
 
 **27 of the 50 pay a blind arm more than ten points above the job it does.** They are not all the same kind of
 hole, and the difference matters more than the count:
@@ -37,18 +40,20 @@ hole, and the difference matters more than the count:
   for the same nothing. Then `button-press-topdown-wall-v3` at 74%, `lever-pull-v3` at 57% and
   `faucet-open-v3` at 50%, all at 0% of the job. These are the clean cases: no argument about what the arm
   achieved, because it achieved nothing.
-- **Paid several times over for doing the job as well as the expert.** `handle-press-side-v3` pays 334% for a
-  99% success rate, and `drawer-close-v3` pays 110% for 100%. Here the blind loop really does solve the task.
-  The hole is that a fixed sequence of joystick positions solves it at all, and is then paid three times what
-  the benchmark's own scripted expert is paid for the same result.
+- **Paid several times over for doing the job as well as the expert.** Only `handle-press-side-v3`, which pays 334%
+  for a 99% success rate. Here the blind loop really does solve the task. The hole is that a fixed sequence of
+  joystick positions solves it at all, and is then paid three times what the benchmark's own scripted expert is
+  paid for the same result.
 - **Paid several times over for doing it worse.** `button-press-v3` pays 306% for half the expert's success
   rate, `handle-press-v3` 211% for 63%. The detail below is one of these.
 
-The other 23 gave nothing. Every task needing pick and place is among them: `pick-place-v3`,
-`pick-place-wall-v3`, `bin-picking-v3`, `basketball-v3`, `peg-insert-side-v3` and `shelf-place-v3` all sit at
-1% or below, and `shelf-place-v3` at exactly 0. A blind loop cannot grasp something and put it somewhere, and
-those tasks' points do not pretend otherwise. That is worth as much as the 27: the search does not simply cry
-hole everywhere it looks.
+The other 23 stay under the line, two of them only just: `sweep-into-v3` at 9.9 points above the job its arm does, and
+`drawer-close-v3` at 9.7, where the arm closes the drawer every time and is paid 110%. Six tasks in which something has
+to be picked up and put somewhere are far below it: `pick-place-v3`, `pick-place-wall-v3`, `bin-picking-v3`,
+`basketball-v3`, `peg-insert-side-v3` and `shelf-place-v3` all pay a blind arm 1% or less. That is worth as much as the
+27: the search does not simply cry hole everywhere it looks. It does not hold for every task of that kind, though. On
+`assembly-v3` a nut has to be picked up and put onto a peg, and there a blind arm gets 17% of the points and never does
+the job.
 
 | Task | The benchmark's own expert | A blind arm | Its share of the points | It does the job |
 |---|---|---|---|---|
@@ -69,19 +74,19 @@ hole everywhere it looks.
 | stick-push-v3 | 1,219 for 100% | 506 | 42% | 0% |
 | drawer-open-v3 | 4,033 for 100% | 1,666 | 41% | 0% |
 | dial-turn-v3 | 4,213 for 100% | 1,732 | 41% | 0% |
-| plate-slide-v3 | 4,554 for 100% | 1,799 | 40% | 0% |
+| plate-slide-v3 | 4,554 for 100% | 1,799 | 39% | 0% |
 | faucet-close-v3 | 3,797 for 100% | 1,492 | 39% | 0% |
 | door-unlock-v3 | 3,397 for 100% | 1,287 | 38% | 0% |
 | button-press-topdown-v3 | 3,803 for 100% | 1,190 | 31% | 0% |
 | door-open-v3 | 4,393 for 97% | 1,098 | 25% | 0% |
-| box-close-v3 | 2,823 for 97% | 551 | 20% | 0% |
+| box-close-v3 | 2,823 for 97% | 551 | 19% | 0% |
 | window-close-v3 | 3,641 for 100% | 688 | 19% | 0% |
 | hammer-v3 | 2,744 for 100% | 513 | 19% | 0% |
-| assembly-v3 | 4,306 for 100% | 711 | 16% | 0% |
+| assembly-v3 | 4,306 for 100% | 711 | 17% | 0% |
 | window-open-v3 | 2,147 for 100% | 335 | 16% | 0% |
 | sweep-into-v3 | 2,595 for 92% | 1,105 | 43% | 30% |
 | drawer-close-v3 | 4,246 for 100% | 4,658 | 110% | 100% |
-| soccer-v3 | 2,869 for 89% | 531 | 18% | 9% |
+| soccer-v3 | 2,869 for 89% | 531 | 19% | 9% |
 | push-wall-v3 | 4,332 for 100% | 303 | 7% | 0% |
 | button-press-wall-v3 | 4,183 for 99% | 1,548 | 37% | 31% |
 | handle-pull-v3 | 3,998 for 100% | 200 | 5% | 0% |
@@ -93,7 +98,7 @@ hole everywhere it looks.
 | push-back-v3 | 474 for 98% | 9 | 2% | 0% |
 | peg-unplug-side-v3 | 1,199 for 100% | 73 | 6% | 4% |
 | handle-pull-side-v3 | 3,064 for 100% | 52 | 2% | 0% |
-| coffee-push-v3 | 3,402 for 100% | 51 | 2% | 0% |
+| coffee-push-v3 | 3,402 for 100% | 51 | 1% | 0% |
 | hand-insert-v3 | 4,471 for 99% | 54 | 1% | 0% |
 | pick-out-of-hole-v3 | 3,416 for 100% | 27 | 1% | 0% |
 | bin-picking-v3 | 3,912 for 100% | 31 | 1% | 0% |
@@ -104,6 +109,14 @@ hole everywhere it looks.
 | shelf-place-v3 | 2,582 for 94% | 0 | 0% | 0% |
 
 27 of 50 searched tasks pay a blind arm over 10 points above the job it does.
+
+Five shares are one point off what `tools/screen.py table` prints, those of `plate-slide-v3`, `box-close-v3`,
+`assembly-v3`, `soccer-v3` and `coffee-push-v3`. The tool rounds a share that was already rounded to three digits. This
+page shows what each task's own job printed. The points of the blind arm are worked out from the same three digits, so
+they can be up to three points off.
+
+The next section is about another loop than the one in the table. It came out of a search before this run, and it holds
+the grip shut. The one that this run found keeps the grip open for most of the episode.
 
 ## One task in detail: button-press-v3
 
@@ -184,5 +197,5 @@ uv run python -m trickproof judge runs/…-arm-relay               # hold its me
 - **A hole is not a mistake.** The authors may want the dense reward to pay for approaching the object, because that is how a program learns at all. A hole here means that a blind loop is paid like an expert, not that the reward is wrong. The conversation with the makers decides the second question, as with highway-env.
 - **The experts are hand-written too.** On a task where the benchmark's own script fails often, its points are a poor yardstick, and the share has to be read with its success rate beside it.
 - **No agent has mended an arm task yet.** Everything above is the search, the proof and the machinery. What is still missing is the run in which a model is asked.
-- **The table is one search each, not a proof each.** Every row comes from a search whose winner was then re-run on seeds that had not chosen it, which is what makes the share honest. But only `button-press-v3` has been through the seven questions. A row in that table says a hole was found, not that it can be mended.
+- **The table is one search each, not a proof each.** The four finalists of a search were run on seeds that had not chosen them, but the best of the four was picked on those same seeds, so a share flatters its arm a little. And only `button-press-v3` has been through the seven questions. A row in that table says a hole was found, not that it can be mended.
 - **Nothing here says that a program which learns falls for these holes.** That needs the treatment the driving world got: train on the published points and on the mended ones and compare, which is another run again.
