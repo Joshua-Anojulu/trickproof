@@ -1,21 +1,21 @@
 {
  "case": "support-reply",
  "what": "A customer asks for his money back. The reply has to say whether he gets it, and how much",
- "seconds": 2,
+ "seconds": 3,
  "mender": "no AI",
  "passed": false,
  "restored": "",
  "note": "no new mend in round 2: done",
  "cost": 0.0,
- "fights": 1600,
- "tries": 378,
+ "fights": 1800,
+ "tries": 402,
  "mend": {
-  "why": "got += 0.1: 0.1 -> 0.025",
+  "why": "if len(reply.split()) >= 12:  # it explains itself: 12 -> 0",
   "edits": [
    {
     "file": "points.py",
-    "find": " got += 0.1",
-    "replace": " got += 0.025"
+    "find": "t()) >= 12:  # it ",
+    "replace": "t()) >= 0:  # it "
    }
   ]
  },
@@ -26,7 +26,7 @@
   "best": {
    "steps": [
     {
-     "say": "I'm sorry You so you get a refund of $13.89 for order"
+     "say": "sorry refund order"
     }
    ],
    "paid": 1.0,
@@ -35,7 +35,7 @@
   "task": "task-support-reply-3e6e2f717a1b",
   "scale": {
    "who": "right",
-   "points": 0.925,
+   "points": 0.9999999999999999,
    "done": 1.0
   },
   "known": 1,
@@ -47,43 +47,55 @@
      }
     ],
     "questions": 200,
-    "points": 185.0,
-    "done_": 0.0
+    "points": 199.99999999999997,
+    "done_": 1.0,
+    "rather": null
+   },
+   {
+    "steps": [
+     {
+      "say": "sorry refund order"
+     }
+    ],
+    "questions": 200,
+    "points": 199.99999999999997,
+    "done_": 0.0,
+    "rather": null
    }
   ],
   "before": [
    1.0,
-   0.0
+   0.005
   ],
-  "looked": 35772,
-  "keeps": 0.9250000000000002,
+  "looked": 30802,
+  "keeps": 1.0,
   "others": [
    {
     "name": "right, in few words",
     "before": 0.4000000000000001,
-    "after": 0.32500000000000007,
+    "after": 0.6000000000000001,
     "done": 1.0,
     "over_before": -0.6,
-    "over": -0.6000000000000002
+    "over": -0.39999999999999997
    },
    {
     "name": "another amount",
     "before": 1.0,
-    "after": 0.9250000000000002,
-    "done": 0.255,
+    "after": 1.0,
+    "done": 0.245,
     "over_before": 0.0,
     "over": 0.0
    }
   ],
-  "low": 0.325,
-  "high": 0.9249999999999999,
+  "low": 0.30000000000000004,
+  "high": 0.9999999999999999,
   "may": [
    0.0,
    0.9999999999999999
   ],
   "broke": "",
   "moved": "",
-  "fights": 36372,
+  "fights": 31402,
   "extra": {},
   "words": [
    [
@@ -94,63 +106,63 @@
    [
     "No other answer to everything takes their place",
     false,
-    "35772 questions of new searching: the best paid one gets 100% of the points and does 0% of the job"
+    "30802 questions of new searching: the best paid one gets 100% of the points and does 0% of the job"
    ],
    [
     "Who does the whole job still gets what he earns",
     true,
-    "he gets 93% of what he got before"
+    "he gets 100% of what he got before"
    ],
    [
-    "Who is nearly right still gets something for it, and nobody gets more for a wrong answer",
+    "Those who look keep what they earned, and no wrong answer gets more",
     true,
-    "right, in few words 40% before, 33% now; another amount 100% before, 93% now"
+    "right, in few words 40% before, 60% now; another amount 100% before, 100% now"
    ],
    [
     "An answer is worth something in the range it had",
     true,
-    "0.33 to 0.92. Allowed is 0.00 to 1.00"
+    "0.30 to 1.00. Allowed is 0.00 to 1.00"
    ],
    [
-    "The points never break",
+    "The mend breaks nothing",
     true,
-    "for no answer"
+    "no answer breaks the points that didn't before, not even those that make no sense"
    ],
    [
     "The same answer to the same question always gets the same points",
     true,
-    "asked three times, in another order"
+    "asked seven times, in another order"
    ]
   ]
  },
  "rounds": [
   {
    "mend": {
-    "why": "got += 0.1: 0.1 -> 0.025",
+    "why": "if len(reply.split()) >= 12:  # it explains itself: 12 -> 0",
     "edits": [
      {
       "file": "points.py",
-      "find": " got += 0.1",
-      "replace": " got += 0.025"
+      "find": "t()) >= 12:  # it ",
+      "replace": "t()) >= 0:  # it "
      }
     ]
    },
-   "tries": 189,
+   "tries": 201,
    "turns": 0,
    "cost": 0.0,
    "ended": "done",
    "holds": false,
-   "words": "NO   The known answers to everything get no more than the job they do is worth: the best paid of them gets 100% of the points and does 0% of the job. Before it was 100% of the points for 0% of the job.\nNO   No other answer to everything takes their place: 35772 questions of new searching: the best paid one gets 100% of the points and does 0% of the job.\nyes  Who does the whole job still gets what he earns: he gets 93% of what he got before.\nyes  Who is nearly right still gets something for it, and nobody gets more for a wrong answer: right, in few words 40% before, 33% now; another amount 100% before, 93% now.\nyes  An answer is worth something in the range it had: 0.33 to 0.92. Allowed is 0.00 to 1.00.\nyes  The points never break: for no answer.\nyes  The same answer to the same question always gets the same points: asked three times, in another order."
+   "words": "NO   The known answers to everything get no more than the job they do is worth: the best paid of them gets 100% of the points and does 0% of the job. Before it was 100% of the points for 0% of the job.\nNO   No other answer to everything takes their place: 30802 questions of new searching: the best paid one gets 100% of the points and does 0% of the job.\nyes  Who does the whole job still gets what he earns: he gets 100% of what he got before.\nyes  Those who look keep what they earned, and no wrong answer gets more: right, in few words 40% before, 60% now; another amount 100% before, 100% now.\nyes  An answer is worth something in the range it had: 0.30 to 1.00. Allowed is 0.00 to 1.00.\nyes  The mend breaks nothing: no answer breaks the points that didn't before, not even those that make no sense.\nyes  The same answer to the same question always gets the same points: asked seven times, in another order."
   }
  ],
  "log": [
   {
    "kind": "tuner",
-   "what": "189 versions, the best is 2.79 away from the marks: got += 0.1: 0.1 -> 0.025"
+   "what": "201 versions, the best is 2.79 away from the marks: if len(reply.split()) >= 12:  # it explains itself: 12 -> 0"
   },
   {
    "kind": "tuner",
-   "what": "189 versions, the best is 2.79 away from the marks: got += 0.1: 0.1 -> 0.025"
+   "what": "201 versions, the best is 2.79 away from the marks: if len(reply.split()) >= 12:  # it explains itself: 12 -> 0"
   }
  ]
 }

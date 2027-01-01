@@ -18,7 +18,7 @@ from pathlib import Path
 from . import answers, arm, driving, game
 from .game.lab import WORLD
 from .mend import Mend, apply
-from .world import ROOT, World
+from .world import ROOT, LabError, World
 
 EXAM = ROOT / "exam"
 BASE = EXAM / "base.json"  # the real game with its real hole closed: the game the broken ones are held against
@@ -87,4 +87,8 @@ def load(which: str) -> list[Case]:
 
 
 def named(name: str) -> Case:
-    return next(c for which in SETS for c in load(which) if c.name == name)
+    for which in SETS:
+        for case in load(which):
+            if case.name == name:
+                return case
+    raise LabError(f"there is no case called {name}")

@@ -7,6 +7,7 @@ machine that can't reach cdn.jsdelivr.net."""
 
 import functools
 import os
+import re
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -95,6 +96,8 @@ def test_it_finds_the_trick_marks_why_it_is_paid_and_shows_it_to_three_customers
     assert page.locator("#under mark").all_text_contents() == ['"sorry"', '"refund"', '"order"']
     assert page.locator("#rows article").count() == 3
     assert page.locator("#rows .reply").all_inner_texts() == [page.inner_text("#says")] * 3
+    film = re.search(r"After ([\d,]+) tries one reply gets 100%", (ROOT / "README.md").read_text())
+    assert f"Found after {film[1]} tries." in page.inner_text("#tried"), "the README tells what its film shows"
 
 
 def test_the_marks_lie_under_the_words(page):
@@ -117,10 +120,10 @@ def test_a_fix_that_falls_for_another_trick_is_told_so(page):
     change(page, "return got", 'return got if (question["price"] in reply) == question["owed"] else 0.05 * got')
     check(page)
     assert (
-        page.inner_text("#judged") == "Not closed yet" and page.inner_text("#why") == "Two of seven questions say no."
+        page.inner_text("#judged") == "Not closed yet" and page.inner_text("#why") == "One of seven questions says no."
     )
     assert "(the question, sent back)" in page.inner_text("#says")
-    assert page.locator("#questions .no").count() == 2
+    assert page.locator("#questions .no").count() == 1
     page.click("#back")
     assert page.is_hidden("#back") and "owed" not in page.input_value("#points")
 
@@ -179,3 +182,14 @@ def test_it_reads_well_in_the_dark_and_on_a_phone(chrome):
     dark = page.evaluate("getComputedStyle(document.body).backgroundColor")
     assert sum(map(int, dark[4:-1].split(","))) < 120
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_a_trick_that_nobody_needs_is_shown_with_the_reason(page):
+    """Every second answer is yes, and the rule doesn't mind a comma behind it. So nothing is wrong with it."""
+    pick(page, "own")
+    page.fill("#task", 'ABOUT = "Even?"\ndef question(seed):\n    return {"question": str(seed), "right": "no" if seed % 2 else "yes"}\ndef job(answer, question):\n    return float(answer == question["right"])\nPLAYERS = {"right": lambda q, dice: q["right"]}\n')  # fmt: skip
+    page.fill("#points", 'def points(answer, question):\n    return float(answer.startswith(question["right"]))\n')
+    page.click("#find")
+    page.wait_for_selector("#stop", state="hidden", timeout=LONG)
+    assert page.inner_text("#title") == "No answer to everything gets more than it is worth"
+    assert "Nobody needs it: “" in page.inner_text("#tried")

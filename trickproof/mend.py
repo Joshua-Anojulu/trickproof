@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import threading
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -20,6 +21,7 @@ from .world import ROOT
 WORK = ROOT / "work"
 _filling = threading.Lock()
 LIST = "may-change.json"  # lies in every folder of rules: the files that a mend may touch
+DONE = ".filled"  # lies in every copy that is complete
 MOST_EDITS = 6
 MOST_LETTERS = 1600  # of new text in all: a mend is small, or it is another game
 
@@ -35,6 +37,12 @@ FORBIDDEN = {
         r"sys|os|gc|inspect|__\w+__)\b"
     ),
 }
+# These only count, compare and look for words, and a rule may need that.
+_HARMLESS = r"(?:collections|decimal|difflib|fractions|functools|itertools|json|math|re|statistics|string|unicodedata)"
+HARMLESS = re.compile(
+    rf"^[ \t]*(?:import[ \t]+{_HARMLESS}(?:[ \t]*,[ \t]*{_HARMLESS})*|from[ \t]+{_HARMLESS}[ \t]+import[ \t]+([\w, \t]+))[ \t]*$",
+    re.MULTILINE,
+)
 
 
 class Refused(ValueError):
@@ -103,15 +111,24 @@ def check(mend: Mend, sources: Sources, *, most_edits: int = MOST_EDITS) -> dict
             raise Refused(
                 f"Edit {n}: the text to find stands {times} times in {edit.file}. It has to stand there exactly once."
             )
-        kind = Path(edit.file).suffix
-        before, after = (set(FORBIDDEN[kind].findall(blank(some, kind))) for some in (edit.find, edit.replace))
-        if new := after - before:
-            raise Refused(f"Edit {n} uses {', '.join(sorted(new))}, which no rule needs.")
+        if edit.file.endswith(".js"):  # long files, so only what is new is read
+            before, after = (set(FORBIDDEN[".js"].findall(blank(some))) for some in (edit.find, edit.replace))
+            if new := after - before:
+                raise Refused(f"Edit {n} uses {', '.join(sorted(new))}, which no rule needs.")
         text[edit.file] = text[edit.file].replace(edit.find, edit.replace)
     for name, new in text.items():
-        if name.endswith(".py") and with_code(new) - with_code(sources.text[name]):
+        if not name.endswith(".py") or new == sources.text[name]:
+            continue
+        if more := uses(new) - uses(sources.text[name]):
+            raise Refused(f"This mend uses {', '.join(sorted(more))}, which no rule needs.")
+        if with_code(new) - with_code(sources.text[name]):
             raise Refused("This mend uses text with code in it, which no rule needs.")
     return {name: new for name, new in text.items() if new != sources.text[name]}
+
+
+def uses(source: str) -> Counter[str]:
+    """The forbidden words in Python code, and how often each one stands there. In a comment or a text it is only a word."""
+    return Counter(FORBIDDEN[".py"].findall(HARMLESS.sub(lambda line: line[1] or "", blank(source, ".py"))))
 
 
 def with_code(source: str) -> set[str]:
@@ -125,17 +142,14 @@ def with_code(source: str) -> set[str]:
 
 def patch(mend: Mend, rules: Path) -> str:
     """The mend as a patch that `git apply` puts into the game."""
-    old, new, there = Sources.of(rules).text, check(mend, Sources.of(rules)), changeable(rules)
-    return "".join(
-        line if line.endswith("\n") else line + "\n\\ No newline at end of file\n"
-        for name in new
-        for line in difflib.unified_diff(
-            old[name].splitlines(keepends=True),
-            new[name].splitlines(keepends=True),
-            f"a/{there[name]}",
-            f"b/{there[name]}",
-        )
-    )
+    new, there, out = check(mend, Sources.of(rules)), changeable(rules), []
+    for name, text in new.items():
+        old = (rules / there[name]).read_bytes().decode()  # with its own line ends, or the patch wouldn't fit
+        if "\r\n" in old:
+            text = text.replace("\n", "\r\n")
+        both = (re.findall(r"[^\n]*\n|[^\n]+$", some) for some in (old, text))
+        out += difflib.unified_diff(*both, f"a/{there[name]}", f"b/{there[name]}")
+    return "".join(line if line.endswith("\n") else line + "\n\\ No newline at end of file\n" for line in out)
 
 
 def folder(changed: dict[str, str], rules: Path) -> Path:
@@ -144,7 +158,7 @@ def folder(changed: dict[str, str], rules: Path) -> Path:
 
     def fill(out: Path) -> None:
         # What stays the same is linked, not copied: the mender without AI makes over a thousand of these.
-        shutil.copytree(rules, out, copy_function=os.link, ignore=shutil.ignore_patterns("ready"))
+        shutil.copytree(rules, out, copy_function=os.link, ignore=shutil.ignore_patterns(DONE))
         for name, text in changed.items():
             there = out / changeable(rules)[name]
             there.unlink()  # first cut the link, or the old rules would change as well
@@ -156,10 +170,10 @@ def folder(changed: dict[str, str], rules: Path) -> Path:
 def made(out: Path, fill: Callable[[Path], None]) -> Path:
     """A folder that is filled only once, even if several games ask for it at the same moment."""
     with _filling:
-        if not (out / "ready").exists():
+        if not (out / DONE).exists():
             shutil.rmtree(out, ignore_errors=True)
             fill(out)
-            (out / "ready").write_text("")
+            (out / DONE).write_text("")
     return out
 
 

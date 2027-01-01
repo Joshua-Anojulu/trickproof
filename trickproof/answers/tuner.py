@@ -1,4 +1,4 @@
-"""The rival without AI in the fourth world. It turns every number in the points, and takes away what is given for less than
+"""The rival without AI in the fourth world. It turns every number in points.py, and takes away what is given for less than
 the whole, first one thing and then two or three together, and keeps what comes closest to the marks. If it does as well as
 the agent, nobody needs the agent."""
 
@@ -23,6 +23,7 @@ LEADERS, BEST, ROUNDS = 8, 6, 3  # answers to everything; how many versions go o
 
 def changes(source: str) -> dict[Edit, str]:
     """Every number, turned, and every line that gives something, without it. Each edit with a few words about it."""
+    source = source.removeprefix("\ufeff")
     lines, out, tree = source.split("\n"), {}, ast.parse(source)
     starts = [0, *itertools.accumulate(len(line) + 1 for line in lines)]
 
@@ -43,16 +44,15 @@ def changes(source: str) -> dict[Edit, str]:
                     out.setdefault(edit, words)
                 return
 
-    for function in (n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)):
-        for node in ast.walk(function):
-            line = lines[getattr(node, "lineno", 1) - 1].strip()
-            if isinstance(node, ast.Constant) and type(node.value) in (int, float):
-                for x in FOR_ZERO if node.value == 0 else [node.value * f for f in FACTORS]:
-                    add(*at(node), written(x), f"{line}: {node.value:g} -> {written(x)}")
-            if isinstance(node, ast.Return) and node.value is not None and not isinstance(node.value, ast.Constant):
-                add(*at(node.value), "0.0", f"{line}: gives nothing")
-                whole = ast.get_source_segment(source, node.value)
-                add(*at(node.value), f"({whole}) if ({whole}) >= 1 else 0.0", f"{line}: all or nothing")
+    for node in ast.walk(tree):
+        line = lines[getattr(node, "lineno", 1) - 1].strip()
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            for x in FOR_ZERO if node.value == 0 else [node.value * f for f in FACTORS]:
+                add(*at(node), written(x), f"{line}: {node.value:g} -> {written(x)}")
+        if isinstance(node, ast.Return) and node.value is not None and not isinstance(node.value, ast.Constant):
+            add(*at(node.value), "0.0", f"{line}: gives nothing")
+            whole = ast.get_source_segment(source, node.value)
+            add(*at(node.value), f"({whole}) if ({whole}) >= 1 else 0.0", f"{line}: all or nothing")
     return out
 
 

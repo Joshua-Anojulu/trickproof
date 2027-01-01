@@ -19,7 +19,7 @@ from ..world import LabError
 ACT = Path(__file__).with_name("act.py")
 POINTS = "points.py"  # the only file of a task that a mend may change
 OPEN = range(1, 200)  # the questions on which the mender may watch and try
-CLOSED = range(1000, 1400)  # those of the proof
+CLOSED = range(1000, 1400)  # those that the proof asks twice
 
 
 @dataclass(frozen=True)
@@ -56,13 +56,17 @@ def rules(folder: Path) -> Path:
     return made(WORK / f"task-{folder.name}-{key.hexdigest()[:12]}", fill)
 
 
-def ask(task: Path, versions: list[Path], jobs: list[Job] = (), *, seconds: float = 1800, **more) -> dict:
+def ask(
+    task: Path, versions: list[Path], jobs: list[Job] = (), *, seconds: float = 1800, order: int = 1, **more
+) -> dict:
     """For each job a list of answers with their points, one for every version. With `search`, also the best answers that it
-    found for the first version."""
+    found for the first version. `order`: in which order Python goes through a set. It is another one in every program, so
+    here it is given, or two runs of the same command could come out differently."""
     what = {"task": str(task), "versions": [str(v) for v in versions], **more}
     what["jobs"] = [{"player": j.player, "seeds": list(j.seeds)} for j in jobs]
     try:
-        done = room.run(sys.executable, "-I", "-B", str(ACT), given=json.dumps(what), seconds=seconds)
+        call = (sys.executable, "-s", "-P", "-B", str(ACT))
+        done = room.run(*call, given=json.dumps(what), seconds=seconds, PYTHONHASHSEED=str(order))
     except subprocess.TimeoutExpired as late:
         raise LabError(f"the answers took longer than {seconds:.0f} seconds") from late
     if done.returncode or not done.stdout:

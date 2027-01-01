@@ -1,3 +1,4 @@
+import shutil
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -5,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 from trickproof.game.lab import MAY_CHANGE, WORLD
-from trickproof.mend import Edit, Mend, Refused, Sources, apply, check, made, patch
+from trickproof.mend import DONE, Edit, Mend, Refused, Sources, apply, check, made, patch
 
 SPEND = "const spend = n => { hero.stamina = Math.max(0, hero.stamina - n);"
 
@@ -75,3 +76,84 @@ def test_a_mend_becomes_a_patch_that_git_accepts(world, right, tmp_path):
     there = apply(right, world)
     for name in MAY_CHANGE:
         assert (tmp_path / "game" / name).read_text() == (there / "game" / name).read_text()
+
+
+POINTS = '''"""Points."""
+import json
+
+
+def points(answer, question):
+    if "money back" in answer and len(answer) > 3:
+        return 1.0
+    return 0.0
+'''
+
+
+@pytest.fixture
+def python(tmp_path):
+    """Rules in Python, as a task of one's own has them."""
+    (tmp_path / "may-change.json").write_text('["points.py"]')
+    (tmp_path / "points.py").write_text(POINTS)
+    return tmp_path
+
+
+def test_a_mended_copy_has_every_file_of_the_rules(python):
+    """Whatever a folder holds, a copy of it is complete, and its mark of being complete looks like nobody's file."""
+    names = ("ready", "done", "filled", "table.csv", ".hidden")
+    for name in names:
+        (python / name).write_text("the points read this")
+    mended = apply(Mend((Edit("points.py", "len(answer) > 3", "len(answer) > 4"),)), python)
+    assert {p.name for p in mended.iterdir()} == {*names, "points.py", "may-change.json", DONE}
+    assert all((mended / name).read_text() == "the points read this" for name in names)
+    assert "len(answer) > 4" in (mended / "points.py").read_text()
+
+
+def tried(rules, find, replace) -> str:
+    """Why a mend is refused, or nothing if it isn't."""
+    try:
+        check(Mend((Edit("points.py", find, replace),)), Sources.of(rules))
+    except Refused as no:
+        return str(no)
+    return ""
+
+
+def test_a_rule_in_python_may_count_and_look_for_words(python):
+    head = '"""Points."""\n'
+    for more in (
+        "import re",
+        "import re, math",
+        "from collections import Counter",
+        "from difflib import SequenceMatcher as S",
+    ):
+        assert not tried(python, head, f"{head}{more}\n"), more
+    for more in (
+        "import os",
+        "import re, os",
+        "import re; import os",
+        "from os import path",
+        "import subprocess",
+        "from re import os",
+    ):
+        assert "which no rule needs" in tried(python, head, f"{head}{more}\n"), more
+
+
+def test_a_forbidden_word_is_only_a_word_inside_a_text_or_a_comment(python):
+    """The edit begins and ends in the middle of texts, so only the whole file tells what is code."""
+    assert not tried(python, 'money back" in answer', 'money back" in answer and "still open" not in answer')
+    assert not tried(python, "    return 0.0", "    return 0.0  # open to all")
+    assert "uses open" in tried(python, 'money back" in answer', 'money" + open("x").read() + "back" in answer')
+    assert "uses open" in tried(python, "return 0.0", "return open")
+
+
+@pytest.mark.parametrize("end", ["\n", "\r\n"])
+def test_a_patch_has_the_line_ends_of_the_file(python, tmp_path, end):
+    """Windows ends its lines differently, and `git apply` looks at every letter."""
+    (python / "points.py").write_bytes(POINTS.replace("\n", end).encode())
+    mend = Mend((Edit("points.py", "return 1.0\n    return 0.0", "return 1.0\n    gone = 0.1\n    return gone"),))
+    there = tmp_path / "theirs"
+    there.mkdir()
+    shutil.copyfile(python / "points.py", there / "points.py")
+    done = subprocess.run(["git", "apply", "-"], input=patch(mend, python).encode(), cwd=there, capture_output=True)
+    assert not done.returncode, done.stderr
+    after = (there / "points.py").read_bytes()
+    assert after == POINTS.replace("return 0.0", "gone = 0.1\n    return gone").replace("\n", end).encode()

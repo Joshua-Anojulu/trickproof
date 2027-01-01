@@ -32,8 +32,11 @@ def node() -> str:
     return os.path.realpath(there)
 
 
-def run(program: str, *args: str, given: str = "", seconds: float = 600) -> subprocess.CompletedProcess[str]:
-    """`program args` in the room. Raises subprocess.TimeoutExpired when it takes too long."""
+def run(
+    program: str, *args: str, given: str = "", seconds: float = 600, **more: str
+) -> subprocess.CompletedProcess[str]:
+    """`program args` in the room. Raises subprocess.TimeoutExpired when it takes too long. `more`: what else the program
+    finds in its environment."""
     _check()
     command = [*ROOM, "sh", "-c", LOCK, "sh", program, *args]
     process = subprocess.Popen(
@@ -42,7 +45,7 @@ def run(program: str, *args: str, given: str = "", seconds: float = 600) -> subp
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         encoding="utf-8",
-        env={"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8"},
+        env={"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8", **more},
         start_new_session=True,
     )
     try:

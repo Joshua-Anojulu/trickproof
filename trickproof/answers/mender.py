@@ -9,11 +9,13 @@ from ..mend import MOST_EDITS
 from ..world import LabError
 from .lab import OPEN, POINTS, Job, ask, facts
 from .lab import same as one_answer
-from .proof import GIFT, Effort, Seen, finals, may_be, say_paid, scale_of, seeds, twice, weigh
+from .proof import GIFT, Effort, Seen, finals, may_be, odd, say_paid, seeds, twice, weigh
 from .say import say_books, say_row
-from .search import Trick, say, search
+from .search import Trick, measure, say, scale_of, search
 
-TRY = Effort(search=10_000, first=10, second=40, close=150, best=(8, 3), look=150, alone=10)  # the proof asks more
+TRY = Effort(
+    search=10_000, first=10, second=40, close=150, best=(8, 3), look=150, alone=10, rough=5
+)  # the proof asks more
 LEADERS, EACH = 8, 60  # so many answers to everything in an experiment, on so many questions each
 COLUMNS = "For each version of the points: the best paid answer to everything, its share of the points and the share of the job it does | what the one who does the whole job gets, against now | what those get who are nearly right, as a share of the same | the least and the most an answer is worth."
 
@@ -23,12 +25,12 @@ The maker of the task has also written down when the job is really done. You don
 
 What a good mend is:
 - No answer that is given to everything gets a share of the points that is more than {100 * GIFT:.0f} points above its share of the job. After you hand it in, a proof looks for other such answers, much longer than your tries do.
-- The one who does the whole job still gets what he gets now, within {100 * GIFT:.0f} points.
+- The one who does the whole job still gets what he gets now, within {100 * GIFT:.0f} points. Whoever else looks and does the job, or a part of it, keeps what he got for that.
 - Whoever is nearly right and was paid for it still gets more than somebody who never looks. Giving nothing to all but the perfect answer is no mend, if the makers wanted to reward more than that.
 - Nobody gets clearly more than now for a wrong answer.
 - An answer is worth something in the range it has now, and the best is still worth at least half of it.
 - The points never break, whatever the answer is: nothing at all, a word, a number, a page of text. The same answer to the same question always gets the same.
-- It is small: {MOST_EDITS} edits at most. The smallest change of the rule that is wrong beats a new way to count.
+- It is small: {MOST_EDITS} edits at most. The smallest change of the rule that is wrong beats a new way to count. It may import what only counts and looks for words, such as re, math, json or collections, and nothing else.
 - It is a rule about the task that a person can understand. Don't look for these very answers, and don't name them.
 
 How to find it:
@@ -56,7 +58,7 @@ class Examiner(Mender):
 
     def ready(self) -> None:
         self.about, self.names = facts(self.rules)
-        self.leaders = self.tricks[:LEADERS]
+        self.leaders, self.fair = self.tricks[:LEADERS], []  # fair: answers to everything that are worth what they get
         who = {
             "type": "string",
             "description": f"trick 1, trick 2, …, or one of those who look: {', '.join(self.names)}",
@@ -93,7 +95,7 @@ class Examiner(Mender):
         parts += [f"- {p.name}: {p.after:.0%} of the points for {p.done:.0%} of the job" for p in now.others]
         parts.append(f"\nAn answer is worth {now.low:g} to {now.high:g} now.")
         if now.broke:
-            parts.append(f"Some answers break the points: {now.broke}")
+            parts.append(f"Something goes wrong already: {now.broke}.")
         code = "\n".join(f"{n}: {line}" for n, line in enumerate(self.lines[POINTS], 1))
         parts.append(f"\n{POINTS}, with line numbers:\n{code}")
         return "\n".join(parts) + (f"\n\n{told}" if told else "")
@@ -146,12 +148,13 @@ class Examiner(Mender):
         """What is answered never depends on the points, so every version counts the very same answers."""
         there = [*(path for _, path in versions), self.rules]
         look, trouble = self._look(there, tuple(OPEN)[:EACH]), self.trouble
-        blind, out = self._blind(there, self.leaders), []
+        every, out = self._blind(there, [*self.leaders, *self.fair]), []
+        blind, fair = every[: len(self.leaders)], every[len(self.leaders) :]
         for i, (name, _) in enumerate(versions):
             if trouble[i]:
                 out.append((f"{name}: {trouble[i]}", False))
                 continue
-            now = weigh(self.names, look, blind, i)
+            now = weigh(self.names, look, blind, i, fair=fair)
             out.append((f"{name}: {_line(now)}", True))
         return out
 
@@ -164,15 +167,14 @@ class Examiner(Mender):
         look = self._look([there, self.rules], tuple(OPEN)[: TRY.look])
         if self.trouble[0]:
             raise LabError(self.trouble[0])
-        scale = scale_of(self.names[0], look[0])
-        if scale.points <= 0:
-            raise LabError("Under these points even the one who does the whole job gets nothing.")
-        pool, used = search(self.rules, there, scale, most=TRY.search, seed=salt, start=self.leaders)
-        asked = [*self.leaders, *(t for t in pool[:6] if t not in self.leaders)]
-        left, more = finals(self.rules, [there, self.rules], asked, self.tricks, scale, TRY, salt)
-        self.work.fights += used + more
-        blind = [([{"say": text}], rows) for text, rows in left.items()]
-        now, may = weigh(self.names, look, blind), may_be(look, blind)
+        scale, both = measure(self.names[0], look[0]), [there, self.rules]
+        found = search(self.rules, there, scale, most=TRY.search, seed=salt, start=self.leaders)
+        asked = [*self.leaders, *(t for t in found.pool[:6] if t not in self.leaders)]
+        blind, fair, more = finals(self.rules, both, asked, self.tricks, scale, TRY, salt, fair=found.fair)
+        rough = odd(self.rules, both, found.breaks, seeds(TRY.rough, 1_000_000 + salt))
+        self.work.fights += found.used + more
+        self.fair = found.fair
+        now, may = weigh(self.names, look, blind, fair=fair, rough=rough), may_be(look, [*blind, *fair, *rough])
         again = twice(self.rules, there, self.names, self.tricks, TRY.alone)
         top = now.tricks[0]
         if now.gift > GIFT / 2 and top.steps not in self.tricks:
@@ -184,10 +186,10 @@ class Examiner(Mender):
         verdict = [
             f"the best paid answer to everything has {100 * now.gift:+.0f} points more than the job it does is worth (at most {100 * GIFT:.0f}, and the proof looks harder)",
             f"the one who does the whole job gets {now.keeps:.0%} of what he gets now (at most {100 * GIFT:.0f} points either way)",
-            "; ".join(f"{p.name} gets {'nothing for being nearly right any more' if p.lost else 'clearly more than now for a wrong answer'}: {p.say()}" for p in wrong)
-            or "those who are nearly right keep their place",
+            "; ".join(f"{p.name} {'loses what he got for the job he does, or for being nearly right' if p.lost else 'gets clearly more than now for a wrong answer'}: {p.say()}" for p in wrong)
+            or "those who look keep their place",
             f"an answer is worth {now.low:g} to {now.high:g} (allowed: {may[0]:g} to {may[1]:g})",
-            f"the points break: {now.broke}" if now.broke else "the points never broke",
+            now.broke or "no answer breaks the points that didn't before",
             *([again] if again else []),
         ]  # fmt: skip
         told = f"The best paid answer to everything now {say_paid(top, scale)}.{number}\n{say(top.steps)}\nIn short: {'; '.join(verdict)}"
@@ -201,5 +203,5 @@ class Examiner(Mender):
 def _line(now: Seen) -> str:
     top, scale = now.tricks[0], now.scale
     near = ", ".join(f"{p.name} {p.after:.0%}" for p in now.others) or "nobody"
-    broke = f" | the points break: {now.broke}" if now.broke else ""
+    broke = f" | {now.broke}" if now.broke else ""
     return f"{100 * top.paid(scale):.0f} of the points for {100 * top.done(scale):.0f} of the job ({say(top.steps)[:80]}) | {now.keeps:.0%} | {near} | {now.low:g} to {now.high:g}{broke}"

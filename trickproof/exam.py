@@ -6,10 +6,11 @@ import json
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from itertools import count
 from pathlib import Path
 from typing import Any
 
-from . import cases, game
+from . import answers, cases, game
 from .game.lab import WORLD
 from .mend import Mend, Refused, apply
 from .repair import Outcome, repair
@@ -19,9 +20,15 @@ RUNS = ROOT / "runs"
 
 
 def _folder(which: str, name: str) -> Path:
-    there = RUNS / f"{time.strftime('%Y-%m-%d-%H%M')}-{which}-{name.replace(' ', '-')}"
-    there.mkdir(parents=True, exist_ok=True)
-    return there
+    """A new one for every run, also for the second in a minute: nothing that was paid for is written over."""
+    began = f"{time.strftime('%Y-%m-%d-%H%M')}-{which}-{name}".replace(" ", "-")
+    for n in count(1):
+        there = RUNS / (began if n == 1 else f"{began}-{n}")
+        try:
+            there.mkdir(parents=True)
+            return there
+        except FileExistsError:
+            continue
 
 
 class Log(list):
@@ -111,7 +118,10 @@ def judge(there: Path, say=print, only: list[str] | None = None) -> None:
         if not data.get("mend"):
             say(f"{data['case']}: no mend was handed in", flush=True)
             continue
-        if data["case"] == "real":
+        if "folder" in data:  # somebody's own task
+            world, number, rules = answers, 0, answers.rules(Path(data["folder"]))
+            tricks, meant = data["tricks"], None
+        elif data["case"] == "real":
             world, number, rules, tricks, meant = game, 0, WORLD, data["tricks"], None
         else:
             case = cases.named(data["case"])

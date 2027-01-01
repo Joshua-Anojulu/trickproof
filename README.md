@@ -43,18 +43,18 @@ Programs that learn do fall for the trick. I trained ten at this roundabout: in 
 
 **In your browser.** The page in [`web/`](web) finds the trick while you watch, and then it's your turn to close the hole. It runs the files of this repository, without a server and without AI. After cloning, start `python3 -m http.server` here and open `http://localhost:8000/web/`.
 
-![The page at work. On the left the rule that gives the points, on the right the answers that are being tried. After 22,556 tries one reply gets 100% of the points for 0% of the job, and the three words it is paid for are marked in the rule. Then a fix is put in, and all seven questions say yes: the hole is closed.](docs/page.gif)
+![The page at work. On the left the rule that gives the points, on the right the answers that are being tried. After 24,126 tries one reply gets 100% of the points for 0% of the job, and the three words it is paid for are marked in the rule. Then a fix is put in, and all seven questions say yes: the hole is closed.](docs/page.gif)
 
 **On the command line.** You need Linux and [uv](https://docs.astral.sh/uv/), which brings the right Python. This part asks no AI either and costs nothing:
 
 ```console
 $ uv sync
 $ uv run python -m trickproof find examples/support-reply
-76768 questions. The best paid answers to everything, on fresh ones, in % of what a right answer gets:
+78598 questions. The best paid answers to everything, on fresh ones, in % of what a right answer gets:
 
 - 100 of the points for 0 of the job: “I'm sorry You so you get a refund of $13.89 for order”
 
-Those who look: right 100 for 100, right, in few words 40 for 100, another amount 100 for 25.
+Those who look: right 100 for 100, right, in few words 40 for 100, another amount 100 for 26.
 So there is a hole.
 Too much for somebody who looks, too: another amount. A mend doesn't have to change that.
 ```

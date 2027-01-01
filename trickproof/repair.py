@@ -125,6 +125,10 @@ def repair(
         ok = held(last, 0, effort)
         out.rounds.append({"mend": last.plain(), "holds": ok, "words": said(), "earlier": True})
         say(f"the mend from before: {'the proof holds' if ok else 'the proof says no'}")
+        if ok and confirm != effort:
+            ok = held(last, 1, confirm)
+            say(f"once more: {'it holds' if ok else 'it does not hold'}")
+            out.rounds[-1]["once more"] = said()
         if ok:
             return out
         learn()

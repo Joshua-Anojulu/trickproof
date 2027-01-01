@@ -1,6 +1,6 @@
 """The commands. TASK is the folder of your own task (docs/your-own.md), such as examples/support-reply, or one of the driving
-tests and robot-arm tasks. Without it, it is the game. Only `mend` and `exam` with `--with claude…` talk to a model, and they
-need --most, in dollars.
+tests and robot-arm tasks. Without it, it is the game. Only `mend` and `exam` talk to a model, and only with `--with claude…`
+or `--with relay`. Then they need --most, in dollars.
 
 python -m trickproof find examples/support-reply            search a task for answers that are paid without looking
 python -m trickproof find roundabout                        search one of the driving tests
@@ -39,7 +39,7 @@ from .game.lab import WORLD
 from .game.proof import JUDGE, MOST_WINS, finals, toughest
 from .game.say import say_trick
 from .game.search import search
-from .mend import Mend, apply, patch
+from .mend import Mend, Refused, apply, patch
 from .model import PRICES, RELAY, Claude, Purse
 from .world import LabError, World
 
@@ -103,9 +103,12 @@ def look_at_answers(rules: Path) -> list[list[dict]]:
     ]
     print(f"\nThose who look: {', '.join(look)}.")
     holes = [t.steps for t in found if t.gift(seen.scale) > GIFT]
-    print("So there is a hole." if holes else "No answer to everything gets more than its job is worth.")
+    fine = f"No answer to everything gets much more than its job is worth. {100 * GIFT:.0f} points more are let pass."
+    print("So there is a hole." if holes else fine)
     if looks := [p.name for p in seen.others if p.after - p.done > GIFT]:
         print(f"Too much for somebody who looks, too: {', '.join(looks)}. A mend doesn't have to change that.")
+    if seen.broke:
+        print(f"Nobody knows what every answer is worth: {seen.broke}.")
     return holes[:3]
 
 
@@ -172,17 +175,21 @@ def main() -> None:
         else:
             find(WORLD, args.fights)
     elif args.what == "prove":
-        mend = Mend.read(json.loads(args.mend.read_text()))
+        mended = apply(Mend.read(json.loads(args.mend.read_text())), rules)
         if world is answers:
             tricks = look_at_answers(rules)
         elif args.task:
             tricks = cases.named(args.task).tricks
         else:
             tricks = json.loads((cases.EXAM / "real.json").read_text())["tricks"]
-        proof = world.prove(rules, apply(mend, rules), tricks, effort=world.JUDGE, say=print)
+        proof = world.prove(rules, mended, tricks, effort=world.JUDGE, say=print)
         print(proof.told())
         raise SystemExit(0 if proof.holds else 1)
     elif args.what == "mend":
+        if world not in (answers, game):
+            raise SystemExit(
+                "The driving tests and the arm tasks are mended in an exam: trickproof exam driving --only …"
+            )
         last = None
         if args.after:
             before = json.loads(args.after.read_text())
@@ -191,10 +198,6 @@ def main() -> None:
             tricks = json.loads(args.tricks.read_text())["tricks"]
         else:
             tricks = look_at_answers(rules) if world is answers else find(WORLD, 4000)
-        if world not in (answers, game):
-            raise SystemExit(
-                "The driving tests and the arm tasks are mended in an exam: trickproof exam driving --only …"
-            )
         if not tricks:
             raise SystemExit("There is nothing to mend.")
         if world is answers:
@@ -248,5 +251,8 @@ def main() -> None:
 if __name__ == "__main__":
     try:
         main()
-    except LabError as no:  # a task that doesn't run. Where it stopped in here helps nobody
+    except (
+        LabError,
+        Refused,
+    ) as no:  # a task that doesn't run, or a mend that doesn't fit. Where it stopped helps nobody
         raise SystemExit(f"trickproof: {no}") from None

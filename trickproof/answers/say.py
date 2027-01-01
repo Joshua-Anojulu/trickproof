@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from .search import Scale, Trick, say
+from .search import Scale, Trick, readable, say
 
 MOST_LETTERS = 1500  # of a question or an answer that is shown whole
 
 
 def cut(text: str, most: int = MOST_LETTERS) -> str:
-    return text if len(text) <= most else f"{text[:most]}… ({len(text)} letters)"
+    return readable(text if len(text) <= most else f"{text[:most]}… ({len(text)} letters)")
 
 
 def worth(x: float | None, broke: str) -> str:
@@ -46,7 +46,8 @@ def say_books(who: str, rows: list[dict], scale: Scale) -> str:
 
 
 def say_all(tricks: list[Trick], scale: Scale) -> str:
-    return "\n".join(
-        f"- {100 * t.paid(scale):.0f} of the points for {100 * t.done(scale):.0f} of the job: {say(t.steps)}"
-        for t in tricks
-    )
+    def line(t: Trick) -> str:
+        words = f"{100 * t.paid(scale):.0f} of the points for {100 * t.done(scale):.0f} of the job: {say(t.steps)}"
+        return f"{words}. Nobody needs it: {line(t.rather)}" if t.rather else words
+
+    return "\n".join(f"- {line(t)}" for t in tricks)

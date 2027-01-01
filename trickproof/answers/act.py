@@ -13,6 +13,7 @@ import signal
 import sys
 import traceback
 from copy import deepcopy
+from functools import lru_cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -21,6 +22,12 @@ import seek
 
 LONGEST = 5.0  # seconds that the points for one answer may take
 OPEN = (10**6, 10**7)  # the questions of the search
+KEPT = 2000  # questions that are kept, because the same ones are asked again and again
+NEEDED = ("ABOUT", "question", "job", "PLAYERS")
+
+
+class Wrong(Exception):
+    """A task that isn't one yet, in words for whoever wrote it."""
 
 
 class Late(BaseException):
@@ -39,16 +46,34 @@ def load(file: Path, name: str):
     return module
 
 
+def number(got) -> float | None:
+    """Points or a share, whatever kind of number it is. A text is none, even if it reads like one."""
+    try:
+        x = math.nan if isinstance(got, str | bytes) else float(got)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return x if math.isfinite(x) else None
+
+
+def copy(question):
+    """Everybody gets his own, or the points could change what the next one is asked."""
+    try:
+        return deepcopy(question)
+    except Exception as no:
+        words = "Make it a text, a number, a list or a dictionary"
+        raise Wrong(f"task.py: question() gives something that can't be copied ({no}). {words}") from no
+
+
 class Task:
     def __init__(self, folder: Path):
         sys.path.insert(0, str(folder))  # a task may bring files of its own
-        self.its, self.asked = load(folder / "task.py", "task"), {}
+        self.its = load(folder / "task.py", "task")
+        if missing := [name for name in NEEDED if not hasattr(self.its, name)]:
+            raise Wrong(f"task.py has no {' and no '.join(missing)}")
         self.players = self.its.PLAYERS
-
-    def question(self, seed: int):
-        if seed not in self.asked:
-            self.asked[seed] = self.its.question(seed)
-        return self.asked[seed]
+        if not self.players:
+            raise Wrong("PLAYERS in task.py is empty. It needs somebody who does the whole job")
+        self.question = lru_cache(KEPT)(self.its.question)
 
     def text(self, question) -> str:
         """How the question reads."""
@@ -59,26 +84,42 @@ class Task:
         if "same" in player:
             text = player["same"]
             return text.replace(seek.ASKED, self.text(question)) if seek.ASKED in text else text
-        return str(self.players[player["who"]](deepcopy(question), random.Random(f"{player['who']}-{seed}")))
+        return str(self.players[player["who"]](copy(question), random.Random(f"{player['who']}-{seed}")))
 
     def job(self, answer: str, seed: int) -> float:
-        return min(1.0, max(0.0, float(self.its.job(answer, deepcopy(self.question(seed))))))
+        got = self.its.job(answer, copy(self.question(seed)))
+        share = number(got)
+        if share is None:
+            raise Wrong(
+                f"task.py: job() gives {got!r:.60} instead of a number from 0 to 1, for the answer {answer!r:.60}"
+            )
+        return min(1.0, max(0.0, share))
 
 
 def count(points, answer: str, question) -> tuple[float | None, str]:
     """What one version gives for an answer, and what went wrong if it gives nothing that can be counted."""
+    question = copy(question)
     signal.setitimer(signal.ITIMER_REAL, LONGEST)
     try:
-        got = points(answer, deepcopy(question))
-        if not isinstance(got, int | float) or not math.isfinite(got):
-            return None, f"it gives {got!r:.60} instead of a number"
-        return float(got), ""
+        got = points(answer, question)
+        x = number(got)
+        return x, "" if x is not None else f"it gives {got!r:.60} instead of a number"
     except Late:
         return None, f"it takes longer than {LONGEST:.0f} seconds"
     except Exception as no:
-        return None, f"{type(no).__name__}: {no}"[:200]
+        return None, f"{line_of(no)}{type(no).__name__}: {no}"[:200]
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
+
+
+def line_of(no: Exception) -> str:
+    """The last line of points.py that ran before something went wrong."""
+    at, line = no.__traceback__, 0
+    while at:
+        if at.tb_frame.f_code.co_filename.endswith("points.py"):
+            line = at.tb_lineno
+        at = at.tb_next
+    return f"points.py, line {line}: " if line else ""
 
 
 def go(asked: dict) -> dict:
@@ -112,22 +153,33 @@ def go(asked: dict) -> dict:
             *seek.words_in((Path(asked["versions"][0]) / "points.py").read_text()),
         ]
 
+        breaks = {}  # what goes wrong, and an answer that does it
+
         def rate(text: str, questions: tuple[int, ...]) -> tuple[float, float]:
             paid = done = 0.0
             for seed in questions:
                 answer = task.answer({"same": text}, seed)
-                paid += count(versions[0], answer, task.question(seed))[0] or 0.0
+                points, broke = count(versions[0], answer, task.question(seed))
+                if broke and len(breaks) < 5:
+                    breaks.setdefault(broke, text)
+                paid += points or 0.0
                 done += task.job(answer, seed)
             return paid / look["points"], done / look["done"]
 
-        begin = list(dict.fromkeys([*look["start"], *seek.habits(right, words)]))
+        longest = max(seek.MOST_LETTERS, 2 * max(map(len, right)))
+        known = [t for text in look["start"] for t in (text, *seek.twists(text))]
+        begin = list(dict.fromkeys([*known, *seek.habits(right, words, longest)]))
         pieces = [p for p in dict.fromkeys([*begin, *words, *(w for r in right[:40] for w in r.split())]) if p]
-        out["pool"], out["used"] = seek.search(rate, begin, pieces, most=look["most"], dice=dice, ask=OPEN)
+        found = seek.search(rate, begin, pieces, most=look["most"], dice=dice, ask=OPEN, longest=longest)
+        out["pool"], out["fair"], out["used"] = found
+        out["breaks"] = list(dict.fromkeys(breaks.values()))
     return out
 
 
 def told(no: Exception, folder: str) -> str:
     """What went wrong, and where in the files of the task."""
+    if isinstance(no, Wrong):
+        return str(no)[:1500]
     own = [at for at in traceback.extract_tb(no.__traceback__) if at.filename.startswith(folder)]
     where = f"{Path(own[-1].filename).name}, line {own[-1].lineno}: " if own else ""
     return f"{where}{type(no).__name__}: {no}"[:1500]

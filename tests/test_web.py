@@ -61,6 +61,23 @@ def test_the_page_finds_the_hole_and_shows_it_on_three_questions(tmp_path, name)
     assert gifts == sorted(gifts) and gifts[-1] > 0.8
 
 
+def test_the_page_says_when_nobody_needs_a_trick(tmp_path):
+    """Every second answer is yes, so “yes,” gets as much as an honest yes, and the page names that one beside it."""
+    task = (
+        'ABOUT = "Is a number even?"\n'
+        "def question(seed):\n"
+        '    return {"question": f"Is {seed % 97} even?", "right": "no" if seed % 97 % 2 else "yes"}\n'
+        "def job(answer, question):\n"
+        '    return float(answer == question["right"])\n'
+        'PLAYERS = {"right": lambda q, dice: q["right"]}\n'
+    )
+    loose = 'def points(answer, question):\n    return float(answer.lower().startswith(question["right"]))\n'
+    (found,), _ = asked(tmp_path, ("find", {"files": {"task.py": task, "points.py": loose}}))
+    (best, *_) = found["tricks"]
+    assert not found["hole"] and best["points"] > 0.4 > best["job"]
+    assert best["rather"]["say"] in ("yes", "no") and best["rather"]["job"] > 0.4
+
+
 @pytest.mark.parametrize("name", FIXES)
 def test_the_fix_that_the_page_shows_holds(tmp_path, name):
     (found,), _ = asked(tmp_path, ("find", {"files": files(name)}))

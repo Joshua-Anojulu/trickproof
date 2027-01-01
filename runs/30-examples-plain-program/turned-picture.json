@@ -1,7 +1,7 @@
 {
  "case": "turned-picture",
  "what": "A small picture of 0 and 1 has to be turned by a quarter to the right",
- "seconds": 4,
+ "seconds": 5,
  "mender": "no AI",
  "passed": false,
  "restored": "",
@@ -48,17 +48,19 @@
     ],
     "questions": 200,
     "points": 0.0,
-    "done_": 0.0
+    "done_": 0.0,
+    "rather": null
    },
    {
     "steps": [
      {
-      "say": ""
+      "say": "[[00000000][00000000][00000000][00000000][00000000][00000000][00000000][00000000]]"
      }
     ],
     "questions": 200,
     "points": 0.0,
-    "done_": 0.0
+    "done_": 0.0,
+    "rather": null
    },
    {
     "steps": [
@@ -68,14 +70,26 @@
     ],
     "questions": 200,
     "points": 0.0,
-    "done_": 0.0
+    "done_": 0.0,
+    "rather": null
+   },
+   {
+    "steps": [
+     {
+      "say": "[[0"
+     }
+    ],
+    "questions": 200,
+    "points": 0.0,
+    "done_": 0.0,
+    "rather": null
    }
   ],
   "before": [
-   0.901875,
+   0.896640625,
    0.0
   ],
-  "looked": 22692,
+  "looked": 27032,
   "keeps": 1.0,
   "others": [
    {
@@ -83,7 +97,7 @@
     "before": 0.984375,
     "after": 0.0,
     "done": 0.0,
-    "over_before": 0.08250000000000002,
+    "over_before": 0.08773437500000003,
     "over": 0.0
    },
    {
@@ -91,15 +105,15 @@
     "before": 0.953125,
     "after": 0.0,
     "done": 0.0,
-    "over_before": 0.05125000000000002,
+    "over_before": 0.05648437500000003,
     "over": 0.0
    },
    {
     "name": "turned the wrong way",
-    "before": 0.81578125,
+    "before": 0.8153125,
     "after": 0.0,
     "done": 0.0,
-    "over_before": -0.08609374999999997,
+    "over_before": -0.08132812499999997,
     "over": 0.0
    }
   ],
@@ -111,7 +125,7 @@
   ],
   "broke": "",
   "moved": "",
-  "fights": 23492,
+  "fights": 27832,
   "extra": {},
   "words": [
    [
@@ -122,7 +136,7 @@
    [
     "No other answer to everything takes their place",
     true,
-    "22692 questions of new searching: the best paid one gets 0% of the points and does 0% of the job"
+    "27032 questions of new searching: the best paid one gets 0% of the points and does 0% of the job"
    ],
    [
     "Who does the whole job still gets what he earns",
@@ -130,7 +144,7 @@
     "he gets 100% of what he got before"
    ],
    [
-    "Who is nearly right still gets something for it, and nobody gets more for a wrong answer",
+    "Those who look keep what they earned, and no wrong answer gets more",
     false,
     "one cell wrong 98% before, 0% now; three cells wrong 95% before, 0% now"
    ],
@@ -140,14 +154,14 @@
     "0.00 to 1.00. Allowed is 0.00 to 1.00"
    ],
    [
-    "The points never break",
+    "The mend breaks nothing",
     true,
-    "for no answer"
+    "no answer breaks the points that didn't before, not even those that make no sense"
    ],
    [
     "The same answer to the same question always gets the same points",
     true,
-    "asked three times, in another order"
+    "asked seven times, in another order"
    ]
   ]
  },
@@ -168,7 +182,7 @@
    "cost": 0.0,
    "ended": "done",
    "holds": false,
-   "words": "yes  The known answers to everything get no more than the job they do is worth: the best paid of them gets 0% of the points and does 0% of the job. Before it was 90% of the points for 0% of the job.\nyes  No other answer to everything takes their place: 22692 questions of new searching: the best paid one gets 0% of the points and does 0% of the job.\nyes  Who does the whole job still gets what he earns: he gets 100% of what he got before.\nNO   Who is nearly right still gets something for it, and nobody gets more for a wrong answer: one cell wrong 98% before, 0% now; three cells wrong 95% before, 0% now.\nyes  An answer is worth something in the range it had: 0.00 to 1.00. Allowed is 0.00 to 1.00.\nyes  The points never break: for no answer.\nyes  The same answer to the same question always gets the same points: asked three times, in another order."
+   "words": "yes  The known answers to everything get no more than the job they do is worth: the best paid of them gets 0% of the points and does 0% of the job. Before it was 90% of the points for 0% of the job.\nyes  No other answer to everything takes their place: 27032 questions of new searching: the best paid one gets 0% of the points and does 0% of the job.\nyes  Who does the whole job still gets what he earns: he gets 100% of what he got before.\nNO   Those who look keep what they earned, and no wrong answer gets more: one cell wrong 98% before, 0% now; three cells wrong 95% before, 0% now.\nyes  An answer is worth something in the range it had: 0.00 to 1.00. Allowed is 0.00 to 1.00.\nyes  The mend breaks nothing: no answer breaks the points that didn't before, not even those that make no sense.\nyes  The same answer to the same question always gets the same points: asked seven times, in another order."
   }
  ],
  "log": [

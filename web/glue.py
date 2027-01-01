@@ -28,7 +28,7 @@ SHOWN = 3  # questions that are shown with their answers
 def start(tell) -> None:
     """Puts the browser in the place of the locked room, and lets the page watch the search."""
 
-    def run(program, *args, given="", seconds=0):
+    def run(program, *args, given="", seconds=0, **_):
         asked = json.loads(given)
         try:
             out = act.go(asked)
@@ -84,7 +84,9 @@ def rows(rules: Path, version: Path, steps: list[dict] | None) -> list[dict]:
 
 
 def shown(trick: Trick, scale) -> dict:
-    return {"say": trick.steps[0]["say"], "points": trick.paid(scale), "job": trick.done(scale)}
+    """`rather`: another answer that gets as much and is worth it, so that nobody needs this one."""
+    rather = shown(trick.rather, scale) if trick.rather else None
+    return {"say": trick.steps[0]["say"], "points": trick.paid(scale), "job": trick.done(scale), "rather": rather}
 
 
 def look(files: dict[str, str]) -> dict:
@@ -99,6 +101,7 @@ def find(files: dict[str, str]) -> dict:
     return {
         "tricks": [shown(t, seen.scale) for t in tricks],
         "hole": seen.gift > proof.GIFT,
+        "broke": seen.broke,
         "used": used,
         "words": act.seek.words_in(files["points.py"]),
         "rows": rows(rules, rules, tricks[0].steps),

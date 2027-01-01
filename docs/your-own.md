@@ -42,11 +42,11 @@ PLAYERS = {  # those who look at the question. The first one does the whole job
 }
 ```
 
-**`question`** may return anything. If it is a dictionary with a `"question"` in it, that is the text that is shown.
+**`question`** may return a text, a number, a list or a dictionary. If it is a dictionary with a `"question"` in it, that is the text that is shown.
 
-**`job`** is the hard part, and the reason why there are two files. It has to say what you want and not what is easy to count. It may be clumsy or strict, because nobody is trained on it. But a search asks it some 75,000 times, so a millisecond for an answer is already a minute and a half in all.
+**`job`** is the hard part, and the reason why there are two files. It has to say what you want and not what is easy to count. It may be clumsy or strict, because nobody is trained on it. But a search asks it some 80,000 times, and almost twice as often if answers are long. So a millisecond for an answer is already a minute and a half in all.
 
-**`PLAYERS`** answer with a text, and get `dice`, a `random.Random`, in case they have to choose. After the first one come others who look at the question: somebody who is nearly right, somebody who is wrong. If your points give one of them more than the best answer to everything gets, a mend has to leave him something. And no mend may give him much more than he has now.
+**`PLAYERS`** answer with a text, and get `dice`, a `random.Random`, in case they have to choose. The first one has to do the whole job and to get points for it, because everybody is measured against him. After him come others who look at the question: somebody who is right in other words, somebody who is nearly right, somebody who is wrong. A mend may not take away what they get for the job they do. If somebody gets points for being nearly right, more than the best answer to everything does, it has to leave him something. And it may not pay a wrong answer much more than now.
 
 **`PIECES`**, a list of texts, is optional. The search strings its answers together from every text in `points.py`, from answers that were right for other questions, from the question itself, and from these. They help if your points read a file, for example, because then the words that count don't stand in the code.
 
@@ -60,23 +60,25 @@ def points(answer, question):
 ## What happens then
 
 ```bash
-uv run python -m trickproof find my-task                                          # no AI, a few seconds
+uv run python -m trickproof find my-task                                          # no AI, some seconds
 uv run python -m trickproof mend my-task --with claude-sonnet-5-6 --most 0.50     # at most 50 cents
 uv run python -m trickproof patch runs/2027-01-01-1200-my-task-…/my-task.json     # the mend as a patch
 ```
 
 The first step also works without installing anything: paste your two files into the page [`web/`](../web), under “Your own”. It searches for a shorter time, and a file that your task reads isn't there.
 
-`find` looks for one answer to everything that gets more of the points than it does of the job. It prints the best paid ones, what those who look get, and whether that is a hole, as [on the first page](../README.md#try-it). If your task breaks, it names the file and the line.
+`find` looks for one answer to everything that gets more of the points than it does of the job. It prints the best paid ones, what those who look get, and whether that is a hole, as [on the first page](../README.md#try-it). If something in your files breaks, it names the file and the line, or says what is missing.
+
+Sometimes a fixed answer earns its points: if every second question has to be answered with yes, then yes every time is worth half of them. An answer that gets no more than that is no hole either, even if your `job` is too strict to count it. `find` shows both and says that nobody needs the trick.
 
 `mend` gives the points and the tricks to the agent and holds its mend against seven questions:
 
 1. Do the known answers to everything get no more than the job they do is worth? Up to ten points in a hundred more are allowed.
 2. Does no other one take their place? The search starts again, as hard as the first time.
 3. Does the player who does the whole job still get what he got?
-4. Do those who are nearly right still get something for it, if they did before? And does nobody get more for a wrong answer?
+4. Do the others who look keep what they earned? And does no wrong answer get more?
 5. Are the points still in the range they had?
-6. Do they never break, whatever the answer is?
+6. Does no answer break them that didn't before? Some twenty answers make no sense, such as nothing at all, an open bracket and 20,000 letters without a space.
 7. Does the same answer to the same question always get the same points?
 
 All of it runs without network, keys or a disk to write to, mended code and yours alike. Your folder is copied and never changed.
@@ -87,4 +89,5 @@ The second question looks harmless and isn't. The first mend I tried for `suppor
 
 - **It only knows tricks that never look.** Sending the question back unread is the most it tries. If somebody in `PLAYERS` looks and gets too much, `find` says so, but no mend has to change that.
 - **It believes your `job`.** If that can be fooled, the proof can be too.
+- **It measures in shares of what a right answer gets.** So a right answer has to get more than 0 points.
 - No agent has mended one of the three examples yet. `web/fixes.json` has a mend for each of them, written by hand, which shows that the seven questions can be met. The program without AI that turns numbers meets them in none of the three.

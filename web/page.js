@@ -7,8 +7,8 @@ const TESTS = {
   own: { from: 'own/', job: 'Turn this small test into your own. The second file says what the job really is, and the points never see that.' },
 };
 // The seven questions of the proof, in the words of a visitor. The reasons under them are the program's.
-const ASKED = ['The old trick is worth nothing any more', 'No other trick takes its place', 'A right answer keeps its points', 'Nearly right still counts, and wrong isn\'t paid more',
-  'The points stay in their range', 'The rule never breaks', 'The same answer always gets the same points'];
+const ASKED = ['The old trick is worth nothing any more', 'No other trick takes its place', 'A right answer keeps its points', 'Whoever earned points keeps them, and wrong isn\'t paid more',
+  'The points stay in their range', 'Your change breaks nothing', 'The same answer always gets the same points'];
 const LONG = 60_000;   // milliseconds until a search is given up, or a rule that never ends would run forever
 
 let worker, calls = new Map(), number = 0, test = '', start = {}, tricks = null, words = [], clock = 0, fixes = null;
@@ -76,6 +76,9 @@ function under() {   // the same code once more behind what you type, for the ma
   for (const box of [$('#points'), $('#task')]) { box.style.height = '0'; box.style.height = `${box.scrollHeight}px`; }
 }
 
+// A trick that nobody needs, because another answer gets as much for the job it does.
+const needless = one => one.rather ? ` Nobody needs it: “${one.rather.say}” gets ${percent(one.rather.points)} and does ${percent(one.rather.job)} of the job.` : '';
+
 function share(name, x) { $(`.${name} i`).style.setProperty('--share', Math.min(1, Math.max(0, x))); $(`#${name}`).textContent = percent(x); }
 
 function trick(one, tried) {
@@ -130,8 +133,9 @@ async function find() {
   if (!got) { buttons(); return question(); }
   words = got.words; const best = got.tricks[0];
   $('#title').textContent = got.hole ? `One answer to everything gets ${percent(best.points)} of the points` : 'No answer to everything gets more than it is worth';
-  trick(best, got.hole ? `It never looks at the question. Found after ${many(got.used)} tries.` : `This is the best one that ${many(got.used)} tries have found.`);
+  trick(best, got.hole ? `It never looks at the question. Found after ${many(got.used)} tries.` : `This is the best one that ${many(got.used)} tries have found.${needless(best)}`);
   tricks = got.hole ? got.tricks : null; everybody(got.rows); under(); buttons();
+  if (got.broke) return status(`Nobody knows what every answer is worth: ${got.broke}.`, true);
   status(got.hole ? 'Your turn. Change the rule so that no trick is worth anything and a right answer keeps its points.' : 'This rule holds. Change it and try again.');
 }
 
@@ -143,7 +147,7 @@ async function check() {
   words = got.words; buttons(); status('');
   const wrong = got.questions.filter(([, ok]) => !ok).length;
   $('#title').textContent = got.alive ? `Your rule still pays this one ${percent(got.best.points)}` : 'The best trick that is left';
-  trick(got.best, `Found after ${many(got.used)} more tries.`); everybody(got.rows);
+  trick(got.best, `Found after ${many(got.used)} more tries.${needless(got.best)}`); everybody(got.rows);
   $('#judged').textContent = got.holds ? 'The hole is closed' : got.alive ? 'Not closed yet' : 'The trick is dead, but something else broke';
   $('#why').textContent = got.holds ? 'All seven questions say yes. A mend by the AI agent has to get through the same seven.' : `${['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'All'][wrong]} of seven questions ${wrong === 1 ? 'says' : 'say'} no.`;
   $('#questions').replaceChildren(...got.questions.map(([, ok, why], n) => {

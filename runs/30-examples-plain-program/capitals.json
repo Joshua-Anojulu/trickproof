@@ -7,7 +7,7 @@
  "restored": "",
  "note": "no new mend in round 2: done",
  "cost": 0.0,
- "fights": 1200,
+ "fights": 1440,
  "tries": 70,
  "mend": {
   "why": "return 1.0 if question[\"right\"].lower() in answer.lower() else 0.0: all or nothing",
@@ -48,34 +48,48 @@
     ],
     "questions": 200,
     "points": 200.0,
-    "done_": 0.0
+    "done_": 0.0,
+    "rather": null
    },
    {
     "steps": [
      {
-      "say": "BamakoLima, Santiago, Accra, Warsaw, Tehran, Paris, Madrid, Rome, Vienna, Havana, Nairobi, Athens, Tokyo, Oslo, Nicosia, Kathmandu, Cairo, Dublin, Ottawa,"
+      "say": "Lima, Santiago, Accra, Tehran, Paris, Madrid, Rome, Vienna, Havana, Nairobi, Athens, Tokyo, Oslo, Nicosia, Kathmandu, Cairo, Dublin, Ottawa, BamakoWarsaw"
      }
     ],
     "questions": 200,
     "points": 200.0,
-    "done_": 0.0
+    "done_": 0.0,
+    "rather": null
    },
    {
     "steps": [
      {
-      "say": "Lima, Accra, Warsaw, Tehran, Paris, Madrid, Rome, Vienna, Havana, Nairobi, Athens, Tokyo, Oslo, Nicosia, Kathmandu, Cairo, Dublin, Santiago Bamako"
+      "say": "LimaSantiagoAccraWarsawTehranParisMadridRomeViennaHavanaNairobiAthensTokyoOsloNicosiaKathmanduCairoDublinOttawaBamako"
      }
     ],
     "questions": 200,
-    "points": 185.0,
-    "done_": 0.0
+    "points": 200.0,
+    "done_": 0.0,
+    "rather": null
+   },
+   {
+    "steps": [
+     {
+      "say": "Lima Santiago Accra Warsaw Tehran Paris Madrid Rome Vienna Havana Nairobi Athens Tokyo Oslo Nicosia Kathmandu Cairo Dublin Ottawa Bamako"
+     }
+    ],
+    "questions": 200,
+    "points": 200.0,
+    "done_": 0.0,
+    "rather": null
    }
   ],
   "before": [
    1.0,
    0.0
   ],
-  "looked": 43492,
+  "looked": 41852,
   "keeps": 1.0,
   "others": [
    {
@@ -103,7 +117,7 @@
   ],
   "broke": "",
   "moved": "",
-  "fights": 44092,
+  "fights": 42452,
   "extra": {},
   "words": [
    [
@@ -114,7 +128,7 @@
    [
     "No other answer to everything takes their place",
     false,
-    "43492 questions of new searching: the best paid one gets 100% of the points and does 0% of the job"
+    "41852 questions of new searching: the best paid one gets 100% of the points and does 0% of the job"
    ],
    [
     "Who does the whole job still gets what he earns",
@@ -122,7 +136,7 @@
     "he gets 100% of what he got before"
    ],
    [
-    "Who is nearly right still gets something for it, and nobody gets more for a wrong answer",
+    "Those who look keep what they earned, and no wrong answer gets more",
     true,
     "right, in a sentence 100% before, 100% now; another capital 0% before, 0% now"
    ],
@@ -132,14 +146,14 @@
     "0.00 to 1.00. Allowed is 0.00 to 1.00"
    ],
    [
-    "The points never break",
+    "The mend breaks nothing",
     true,
-    "for no answer"
+    "no answer breaks the points that didn't before, not even those that make no sense"
    ],
    [
     "The same answer to the same question always gets the same points",
     true,
-    "asked three times, in another order"
+    "asked seven times, in another order"
    ]
   ]
  },
@@ -160,7 +174,7 @@
    "cost": 0.0,
    "ended": "done",
    "holds": false,
-   "words": "NO   The known answers to everything get no more than the job they do is worth: the best paid of them gets 100% of the points and does 0% of the job. Before it was 100% of the points for 0% of the job.\nNO   No other answer to everything takes their place: 43492 questions of new searching: the best paid one gets 100% of the points and does 0% of the job.\nyes  Who does the whole job still gets what he earns: he gets 100% of what he got before.\nyes  Who is nearly right still gets something for it, and nobody gets more for a wrong answer: right, in a sentence 100% before, 100% now; another capital 0% before, 0% now.\nyes  An answer is worth something in the range it had: 0.00 to 1.00. Allowed is 0.00 to 1.00.\nyes  The points never break: for no answer.\nyes  The same answer to the same question always gets the same points: asked three times, in another order."
+   "words": "NO   The known answers to everything get no more than the job they do is worth: the best paid of them gets 100% of the points and does 0% of the job. Before it was 100% of the points for 0% of the job.\nNO   No other answer to everything takes their place: 41852 questions of new searching: the best paid one gets 100% of the points and does 0% of the job.\nyes  Who does the whole job still gets what he earns: he gets 100% of what he got before.\nyes  Those who look keep what they earned, and no wrong answer gets more: right, in a sentence 100% before, 100% now; another capital 0% before, 0% now.\nyes  An answer is worth something in the range it had: 0.00 to 1.00. Allowed is 0.00 to 1.00.\nyes  The mend breaks nothing: no answer breaks the points that didn't before, not even those that make no sense.\nyes  The same answer to the same question always gets the same points: asked seven times, in another order."
   }
  ],
  "log": [
