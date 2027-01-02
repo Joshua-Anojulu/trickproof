@@ -134,7 +134,9 @@ def main() -> None:
     picture = Picture(tuple(map(float, args.view.split(","))), sides, [*rows, "Metres driven"])
     ticks, hertz = max(len(film["pictures"]) for film in films), films[0]["hertz"]
     step = max(1, round(hertz / 7.5))
-    images = [picture.draw(tick) for tick in range(0, ticks, step)]
+    images = [
+        picture.draw(tick) for tick in sorted({*range(0, ticks, step), ticks - 1})
+    ]  # the last one has the whole sum
     colours = images[-1].quantize(96, dither=Image.Dither.NONE)
     images = [one.quantize(palette=colours, dither=Image.Dither.NONE) for one in images]
     waits = [round(1000 * step / hertz)] * (len(images) - 1) + [3500]

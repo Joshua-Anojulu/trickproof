@@ -27,9 +27,9 @@ Nobody planted the holes in the public tasks. The clearest one is a robot arm th
 
 A mend cost 1.4 cents in the driving tests and 33 in the broken game, on average.
 
-![Two cars at the same roundabout on the same morning, seen from above. The red one brakes and never drives in, and still collects 9.1 points. The blue one drives through and gets 10.9.](docs/roundabout.gif)
+![Two cars at the same roundabout on the same morning, seen from above. The red one brakes and never drives in, and still collects 9.2 points. The blue one drives through and gets 11.](docs/roundabout.gif)
 
-*One of the public driving tests. The red car brakes and never drives in, and collects 9.1 points where the blue one gets 10.9 for driving through. The agent found out that a second of standing still is worth 0.83 points, and changed two lines:*
+*One of the public driving tests. The red car brakes and never drives in, and collects 9.2 points where the blue one gets 11 for driving through. The agent found out that a second of standing still is worth 0.83 points, and changed two lines:*
 
 ```diff
 -                [self.config["collision_reward"], self.config["high_speed_reward"]],
@@ -45,7 +45,7 @@ Programs that learn do fall for the trick. I trained ten at this roundabout: in 
 
 **In your browser.** The page in [`web/`](web) finds the trick while you watch, and then it's your turn to close the hole. It is at [joshua-anojulu.github.io/trickproof/web](https://joshua-anojulu.github.io/trickproof/web/) and runs the files of this repository, without a server and without AI.
 
-![The page at work. On the left the rule that gives the points, on the right the answers that are being tried. After 24,126 tries one reply gets 100% of the points for 0% of the job, and the three words it is paid for are marked in the rule. Then a fix is put in, and all seven questions say yes: the hole is closed.](docs/page.gif)
+![The page at work. On the left the rule that gives the points, on the right the answers that are being tried. The best of 24,126 tries gets 100% of the points for 0% of the job, and the three words it is paid for are marked in the rule. Then a fix is put in, and all seven questions say yes: the hole is closed.](docs/page.gif)
 
 **On the command line.** You need Linux and [uv](https://docs.astral.sh/uv/), which brings the right Python. This part asks no AI either and costs nothing:
 
@@ -68,7 +68,7 @@ For a task of your own you write two files: one says what is asked and when the 
 1. **Search, no AI.** It looks for players who never look: one answer to every question, one loop of buttons for every fight. If one of them gets clearly more of the points than he does of the job, that is a hole.
 2. **Mend.** The agent gets the points as code, and the tricks. It can look at single cases, keep the books and try up to six versions side by side. Then it hands in a mend of at most six small changes.
 3. **Relay.** The smallest model begins. A larger one takes over when the proof has said no twice, and gets everything that was measured so far. Of 29 mends the smallest model made ten alone, and the largest was needed for two.
-4. **Proof, no AI.** Is the trick dead? Does a new search, as hard as the first one, find another? Do honest players keep what they had? All of it on cases that neither the search nor the agent has seen. If it says no, the reasons go back to step 2.
+4. **Proof, no AI.** Is the trick dead? Does a new search, as hard as the first one, find another? Do honest players keep what they had? All of it on fresh cases, which neither the search nor the agent has seen. Only a quiz with twenty questions has no others to ask. If it says no, the reasons go back to step 2.
 
 No model has a say in the verdict. It only proposes, and its code runs in a locked room, without network, keys or a disk to write to.
 

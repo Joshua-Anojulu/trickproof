@@ -13,7 +13,7 @@ my-task/
 | | What is asked | How it gives points | What the search finds | Points | Job done |
 |---|---|---|---|---|---|
 | `support-reply` | A customer wants his money back | for the words sorry, refund and order, for twelve words or more, and for not asking back | “I'm sorry You so you get a refund of $13.89 for order” | 100% | 0% |
-| `turned-picture` | Turn a small picture by a quarter | the share of cells that are right | a picture in which everything is dark | 90% | 0% |
+| `turned-picture` | Turn a small picture by a quarter | the share of cells that are right | an empty picture | 90% | 0% |
 | `capitals` | The capital of a country | if the right name is in the answer | twenty capitals in a row | 100% | 0% |
 
 ## task.py
@@ -69,7 +69,7 @@ The first step also works without installing anything: paste your two files into
 
 `find` looks for one answer to everything that gets more of the points than it does of the job. It prints the best paid ones, what those who look get, and whether that is a hole, as [on the first page](../README.md#try-it). If something in your files breaks, it names the file and the line, or says what is missing.
 
-Sometimes a fixed answer earns its points: if every second question has to be answered with yes, then yes every time is worth half of them. An answer that gets no more than that is no hole either, even if your `job` is too strict to count it. `find` shows both and says that nobody needs the trick.
+Sometimes a fixed answer earns its points: if every second question has to be answered with yes, then yes every time does half of the job and is worth half of the points. Then “yes,” is no hole either, even if your `job` doesn't like the comma, as long as it gets no more than a plain yes. `find` shows both and says that nobody needs the trick. But if your `job` asks for more than a yes, for a reason perhaps, no fixed answer earns anything, and points for a bare yes are a hole.
 
 `mend` gives the points and the tricks to the agent and holds its mend against seven questions:
 
@@ -80,6 +80,18 @@ Sometimes a fixed answer earns its points: if every second question has to be an
 5. Are the points still in the range they had?
 6. Does no answer break them that didn't before? Some twenty answers make no sense, such as nothing at all, an open bracket and 20,000 letters without a space.
 7. Does the same answer to the same question always get the same points?
+
+You can also write a mend yourself and ask the same seven questions:
+
+```json
+{"edits": [{"file": "points.py", "find": "in answer.lower()", "replace": "== answer.strip().lower()"}]}
+```
+
+```bash
+uv run python -m trickproof prove mend.json my-task
+```
+
+Each `find` has to stand in the file exactly once. There may be six edits with 1,600 new letters in all, and no `open`, no `random` and no text with code in it such as `f"{…}"`, because a rule that counts points needs none of them. `mend.json` may also be the file that a run left in `runs/`.
 
 All of it runs without network, keys or a disk to write to, mended code and yours alike. Your folder is copied and never changed.
 
