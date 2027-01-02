@@ -21,11 +21,11 @@ Whatever gives points can have such a hole: a check on a support bot, a test for
 | [Public robot-arm tasks](docs/arm.md) for programs that learn | 50 | 27 | not tried yet | not tried yet |
 | [Copies of a game](docs/game.md), 24 of them broken at random and in secret | 28 | 24 | 24 | 0 |
 | The same game as it really is, my own | 1 | 1 | 1, but I had improved the agent on it | 0 |
-| [Three made-up checks](docs/your-own.md) like the one above | 3 | 3 | not tried yet | 0 |
+| [Three made-up checks](docs/your-own.md) like the one above | 3 | 3 | 3 | 0 |
 
 Nobody planted the holes in the public tasks. The clearest one is a robot arm that has to slide a plate: a blind loop of joystick moves gets 139% of the points of the benchmark's own expert, and by the benchmark's own count it never once did the job.
 
-A mend cost 1.4 cents in the driving tests and 33 in the broken game, on average.
+A mend cost 1.4 cents in the driving tests, 4.6 in the made-up checks and 33 in the broken game, on average.
 
 ![Two cars at the same roundabout on the same morning, seen from above. The red one brakes and never drives in, and still collects 9.2 points. The blue one drives through and gets 11.](docs/roundabout.gif)
 
@@ -67,7 +67,7 @@ For a task of your own you write two files: one says what is asked and when the 
 
 1. **Search, no AI.** It looks for players who never look: one answer to every question, one loop of buttons for every fight. If one of them gets clearly more of the points than he does of the job, that is a hole.
 2. **Mend.** The agent gets the points as code, and the tricks. It can look at single cases, keep the books and try up to six versions side by side. Then it hands in a mend of at most six small changes.
-3. **Relay.** The smallest model begins. A larger one takes over when the proof has said no twice, and gets everything that was measured so far. Of 29 mends the smallest model made ten alone, and the largest was needed for two.
+3. **Relay.** The smallest model begins. A larger one takes over when the proof has said no twice, and gets everything that was measured so far. Of 32 mends the smallest model made twelve alone, and the largest was needed for two.
 4. **Proof, no AI.** Is the trick dead? Does a new search, as hard as the first one, find another? Do honest players keep what they had? All of it on fresh cases, which neither the search nor the agent has seen. Only a quiz with twenty questions has no others to ask. If it says no, the reasons go back to step 2.
 
 No model has a say in the verdict. It only proposes, and its code runs in a locked room, without network, keys or a disk to write to.
@@ -77,7 +77,7 @@ Each kind of task is a folder with a search, a proof and words for the agent, an
 ## What it can't tell
 
 - **Whether there is no trick left.** It shows that none was found in so many tries.
-- **Whether a mend is what the makers want.** The proof knows what I asked. In the first driving exam the agent took out a penalty that I hadn't asked about, and the proof said yes. [What I changed after that](docs/driving.md#what-went-wrong-on-the-way).
+- **Whether a mend is what the makers want.** The proof knows what I asked. In the first driving exam the agent took out a penalty that I hadn't asked about, and the proof said yes. [What I changed after that](docs/driving.md#what-went-wrong-on-the-way). And its mend for the capitals gives a point for “Nairobi”, but none for “Nairobi.” with a full stop, because [nobody I had written down answers like that](docs/your-own.md#what-the-agent-did-with-the-three).
 - **Tricks that look.** An answer that reads the question and cheats in a clever way isn't found.
 
 ## With the agent

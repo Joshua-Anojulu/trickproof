@@ -97,9 +97,23 @@ All of it runs without network, keys or a disk to write to, mended code and your
 
 The second question looks harmless and isn't. The first mend I tried for `support-reply` by hand only gave full points if the right amount was in the reply. The new search needed a few seconds: “{question}, sorry”. Whoever sends the customer's own question back has the right amount in it.
 
+## What the agent did with the three
+
+On 2 January 2027 the relay tried all three, once. All three mends hold in the long proof, and the whole talk is in [`runs/32-examples-relay`](../runs/32-examples-relay).
+
+| | Who made the mend | Versions tried | Cost |
+|---|---|---|---|
+| `turned-picture` | the smallest model, Claude Haiku 5.5 | 1 | 0.2 cents |
+| `capitals` | the same | 3 | 0.5 cents |
+| `support-reply` | Claude Sonnet 5.6, after Haiku had failed twice | 13 | 13.1 cents |
+
+Both mends that Haiku handed in for the support reply looked right, and both times a new search found a way around them: one reply to everything still got 39% of the points, then another one 29%.
+
+That a mend holds doesn't make it good. The new rule for the capitals gives the point for “Nairobi” and for “The capital of Kenya is Nairobi.”, but nothing for “Nairobi.” with a full stop or for “It is Nairobi”. The proof let that pass, because nobody in `PLAYERS` answers like that. So write down everybody whose answer is right, and not only the tidy one.
+
 ## What it can't do here
 
 - **It only knows tricks that never look.** Sending the question back unread is the most it tries. If somebody in `PLAYERS` looks and gets too much, `find` says so, but no mend has to change that.
 - **It believes your `job`.** If that can be fooled, the proof can be too.
 - **It measures in shares of what a right answer gets.** So a right answer has to get more than 0 points.
-- No agent has mended one of the three examples yet. `web/fixes.json` has a mend for each of them, written by hand, which shows that the seven questions can be met. The program without AI that turns numbers meets them in none of the three.
+- **Turning numbers isn't enough.** The program without AI, which does nothing else, mended none of the three. The fixes on the page (`web/fixes.json`) are written by hand.

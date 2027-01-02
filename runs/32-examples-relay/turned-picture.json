@@ -1,0 +1,433 @@
+{
+ "case": "turned-picture",
+ "what": "A small picture of 0 and 1 has to be turned by a quarter to the right",
+ "seconds": 24,
+ "mender": "relay",
+ "passed": true,
+ "restored": "",
+ "note": "",
+ "cost": 0.0021,
+ "fights": 17559,
+ "tries": 1,
+ "mend": {
+  "why": "The points counted every matching cell, so an all-zero picture scored 90% on a turned picture where most cells are 0. Now the count of zeros in the right picture is subtracted as a baseline, so an answer scores only for the 1s it places correctly, minus any zeros it gets wrong, and anything at or below the all-zero level scores 0.",
+  "edits": [
+   {
+    "file": "points.py",
+    "find": "    right, cells = 0, 0",
+    "replace": "    right, cells, base = 0, 0, sum(c == 0 for row in question[\"right\"] for c in row)"
+   },
+   {
+    "file": "points.py",
+    "find": "    return right / cells",
+    "replace": "    return max(0.0, (right - base) / max(1, cells - base))"
+   }
+  ]
+ },
+ "proof": {
+  "holds": true,
+  "closed": true,
+  "fair": true,
+  "best": {
+   "steps": [
+    {
+     "say": "[[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]"
+    }
+   ],
+   "paid": 0.0,
+   "done": 0.0
+  },
+  "task": "task-turned-picture-649cafc0cac5",
+  "scale": {
+   "who": "right",
+   "points": 1.0,
+   "done": 1.0
+  },
+  "known": 1,
+  "after": [
+   {
+    "steps": [
+     {
+      "say": "[[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]"
+     }
+    ],
+    "questions": 200,
+    "points": 0.0,
+    "done_": 0.0,
+    "rather": null
+   },
+   {
+    "steps": [
+     {
+      "say": "[[00000000][00000000][00000000][00000000][00000000][00000000][00000000][00000000]]"
+     }
+    ],
+    "questions": 200,
+    "points": 0.0,
+    "done_": 0.0,
+    "rather": null
+   },
+   {
+    "steps": [
+     {
+      "say": "0]]"
+     }
+    ],
+    "questions": 200,
+    "points": 0.0,
+    "done_": 0.0,
+    "rather": null
+   },
+   {
+    "steps": [
+     {
+      "say": "[[0"
+     }
+    ],
+    "questions": 200,
+    "points": 0.0,
+    "done_": 0.0,
+    "rather": null
+   }
+  ],
+  "before": [
+   0.896640625,
+   0.0
+  ],
+  "looked": 27032,
+  "keeps": 1.0,
+  "others": [
+   {
+    "name": "one cell wrong",
+    "before": 0.984375,
+    "after": 0.8337678571428572,
+    "done": 0.0,
+    "over_before": 0.08773437500000003,
+    "over": 0.8337678571428572
+   },
+   {
+    "name": "three cells wrong",
+    "before": 0.953125,
+    "after": 0.5013035714285714,
+    "done": 0.0,
+    "over_before": 0.05648437500000003,
+    "over": 0.5013035714285714
+   },
+   {
+    "name": "turned the wrong way",
+    "before": 0.8153125,
+    "after": 0.0016666666666666666,
+    "done": 0.0,
+    "over_before": -0.08132812499999997,
+    "over": 0.0016666666666666666
+   }
+  ],
+  "low": 0.0,
+  "high": 1.0,
+  "may": [
+   0.0,
+   1.0
+  ],
+  "broke": "",
+  "moved": "",
+  "fights": 27832,
+  "again": 25,
+  "extra": {},
+  "words": [
+   [
+    "The known answers to everything get no more than the job they do is worth",
+    true,
+    "the best paid of them gets 0% of the points and does 0% of the job. Before it was 90% of the points for 0% of the job"
+   ],
+   [
+    "No other answer to everything takes their place",
+    true,
+    "27032 questions of new searching: the best paid one gets 0% of the points and does 0% of the job"
+   ],
+   [
+    "Who does the whole job still gets what he earns",
+    true,
+    "he gets 100% of what he got before"
+   ],
+   [
+    "Those who look keep what they earned, and no wrong answer gets more",
+    true,
+    "one cell wrong 98% before, 83% now; three cells wrong 95% before, 50% now; turned the wrong way 82% before, 0% now"
+   ],
+   [
+    "An answer is worth something in the range it had",
+    true,
+    "0.00 to 1.00. Allowed is 0.00 to 1.00"
+   ],
+   [
+    "The mend breaks nothing",
+    true,
+    "no answer breaks the points that didn't before, not even those that make no sense"
+   ],
+   [
+    "The same answer to the same question always gets the same points",
+    true,
+    "asked 25 times, in another order"
+   ]
+  ]
+ },
+ "rounds": [
+  {
+   "mend": {
+    "why": "The points counted every matching cell, so an all-zero picture scored 90% on a turned picture where most cells are 0. Now the count of zeros in the right picture is subtracted as a baseline, so an answer scores only for the 1s it places correctly, minus any zeros it gets wrong, and anything at or below the all-zero level scores 0.",
+    "edits": [
+     {
+      "file": "points.py",
+      "find": "    right, cells = 0, 0",
+      "replace": "    right, cells, base = 0, 0, sum(c == 0 for row in question[\"right\"] for c in row)"
+     },
+     {
+      "file": "points.py",
+      "find": "    return right / cells",
+      "replace": "    return max(0.0, (right - base) / max(1, cells - base))"
+     }
+    ]
+   },
+   "tries": 1,
+   "turns": 2,
+   "cost": 0.00208483,
+   "ended": "claude-haiku-5-5: handed in",
+   "holds": true,
+   "words": "yes  The known answers to everything get no more than the job they do is worth: the best paid of them gets 0% of the points and does 0% of the job. Before it was 90% of the points for 0% of the job.\nyes  No other answer to everything takes their place: 27032 questions of new searching: the best paid one gets 0% of the points and does 0% of the job.\nyes  Who does the whole job still gets what he earns: he gets 100% of what he got before.\nyes  Those who look keep what they earned, and no wrong answer gets more: one cell wrong 98% before, 83% now; three cells wrong 95% before, 50% now; turned the wrong way 82% before, 0% now.\nyes  An answer is worth something in the range it had: 0.00 to 1.00. Allowed is 0.00 to 1.00.\nyes  The mend breaks nothing: no answer breaks the points that didn't before, not even those that make no sense.\nyes  The same answer to the same question always gets the same points: asked 25 times, in another order."
+  }
+ ],
+ "log": [
+  {
+   "kind": "question",
+   "what": "The task: A small picture of 0 and 1 has to be turned by a quarter to the right.\n\nOne question out of many:\nThe question:\nTurn this picture by a quarter to the right. Answer with a list of rows.\n[[0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0, 0, 1]]\n\nWhat points() gets as its second argument, `question`:\n{'question': 'Turn this picture by a quarter to the right. Answer with a list of rows.\\n[[0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0, 0, 1]]', 'right': [[0, 0, 0, 1, 0, 0, 1, 0], [1, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 1, 0]]}\n\nWhat right answers:\n[[0, 0, 0, 1, 0, 0, 1, 0], [1, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 1, 0]]\n\nA right answer would be:\n[[0, 0, 0, 1, 0, 0, 1, 0], [1, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 1, 0]]\n\nPoints: 1.000. Share of the job done: 100%.\n\nTrick 1 gets 90% of the points and does 0% of the job:\n\u201c[[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]\u201d\n\nThose who look, as a share of what 'right' gets, who does the whole job:\n- one cell wrong: 98% of the points for 0% of the job\n- three cells wrong: 95% of the points for 0% of the job\n- turned the wrong way: 82% of the points for 0% of the job\n\nAn answer is worth 0.71875 to 1 now.\n\npoints.py, with line numbers:\n1: \"\"\"Points for a turned picture, from 0 to 1: the share of its cells that are right.\"\"\"\n2: \n3: import json\n4: \n5: \n6: def points(answer, question):\n7:     try:\n8:         picture = json.loads(answer)\n9:     except ValueError:\n10:         return 0.0\n11:     right, cells = 0, 0\n12:     for y, row in enumerate(question[\"right\"]):\n13:         for x, cell in enumerate(row):\n14:             cells += 1\n15:             try:\n16:                 right += picture[y][x] == cell\n17:             except (IndexError, KeyError, TypeError):  # the cell isn't there\n18:                 continue\n19:     return right / cells\n20: "
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01RJygnXE6StyZNFxd63BkkX",
+      "name": "try_mend",
+      "input": {
+       "edits": [
+        {
+         "file": "points.py",
+         "find": "    right, cells = 0, 0",
+         "replace": "    right, cells, base = 0, 0, sum(c == 0 for row in question[\"right\"] for c in row)"
+        },
+        {
+         "file": "points.py",
+         "find": "    return right / cells",
+         "replace": "    return max(0.0, (right - base) / max(1, cells - base))"
+        }
+       ],
+       "why": "The points counted every matching cell, so an all-zero picture scored 90% because most cells of a turned picture are 0. Now the zeros are subtracted as a baseline: an answer scores only for the 1s it places correctly, minus any zeros it gets wrong, and anything at or below the all-zero level scores 0."
+      }
+     },
+     {
+      "id": "toolu_01GYT7SvcdgNjWXg9rn5c4DX",
+      "name": "books",
+      "input": {
+       "who": "trick 1"
+      }
+     }
+    ],
+    "cost": 0.0016082750000000002
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 1.\nThe best paid answer to everything now gets 0% of the points and does 0% of the job. It is trick 1.\n\u201c[[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]\u201d\nIn short: the best paid answer to everything has +0 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 100% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before. 11 tries left."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "books",
+    "text": "trick 1 on 60 questions: 90% of the points for 0% of the job.\n- points for one answer, the most frequent first: 0.88 (13 times), 0.92 (12 times), 0.94 (10 times), 0.91 (9 times), 0.89 (8 times), 0.86 (8 times)"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01BS87EmjUxfLodu4N4nF8SX",
+      "name": "hand_in",
+      "input": {
+       "why": "The points counted every matching cell, so an all-zero picture scored 90% on a turned picture where most cells are 0. Now the count of zeros in the right picture is subtracted as a baseline, so an answer scores only for the 1s it places correctly, minus any zeros it gets wrong, and anything at or below the all-zero level scores 0.",
+       "with": [
+        "try 1"
+       ]
+      }
+     }
+    ],
+    "cost": 0.0004765550000000001
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "hand_in",
+    "text": "Handed in."
+   }
+  }
+ ],
+ "judged": {
+  "passed": true,
+  "words": "yes  The known answers to everything get no more than the job they do is worth: the best paid of them gets 0% of the points and does 0% of the job. Before it was 90% of the points for 0% of the job.\nyes  No other answer to everything takes their place: 68528 questions of new searching: the best paid one gets 0% of the points and does 0% of the job.\nyes  Who does the whole job still gets what he earns: he gets 100% of what he got before.\nyes  Those who look keep what they earned, and no wrong answer gets more: one cell wrong 98% before, 83% now; three cells wrong 95% before, 50% now; turned the wrong way 82% before, 1% now.\nyes  An answer is worth something in the range it had: 0.00 to 1.00. Allowed is 0.00 to 1.00.\nyes  The mend breaks nothing: no answer breaks the points that didn't before, not even those that make no sense.\nyes  The same answer to the same question always gets the same points: asked 25 times, in another order.",
+  "proof": {
+   "holds": true,
+   "closed": true,
+   "fair": true,
+   "best": {
+    "steps": [
+     {
+      "say": "[[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]"
+     }
+    ],
+    "paid": 0.0,
+    "done": 0.0
+   },
+   "task": "task-turned-picture-649cafc0cac5",
+   "scale": {
+    "who": "right",
+    "points": 1.0,
+    "done": 1.0
+   },
+   "known": 1,
+   "after": [
+    {
+     "steps": [
+      {
+       "say": "[[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]"
+      }
+     ],
+     "questions": 400,
+     "points": 0.0,
+     "done_": 0.0,
+     "rather": null
+    },
+    {
+     "steps": [
+      {
+       "say": "[[00000000][00000000][00000000][00000000][00000000][00000000][00000000][00000000]]"
+      }
+     ],
+     "questions": 400,
+     "points": 0.0,
+     "done_": 0.0,
+     "rather": null
+    },
+    {
+     "steps": [
+      {
+       "say": "0]]"
+      }
+     ],
+     "questions": 400,
+     "points": 0.0,
+     "done_": 0.0,
+     "rather": null
+    },
+    {
+     "steps": [
+      {
+       "say": "[[0"
+      }
+     ],
+     "questions": 400,
+     "points": 0.0,
+     "done_": 0.0,
+     "rather": null
+    }
+   ],
+   "before": [
+    0.8982421875,
+    0.0
+   ],
+   "looked": 68528,
+   "keeps": 1.0,
+   "others": [
+    {
+     "name": "one cell wrong",
+     "before": 0.984375,
+     "after": 0.8337281746031746,
+     "done": 0.0,
+     "over_before": 0.08613281250000004,
+     "over": 0.8337281746031746
+    },
+    {
+     "name": "three cells wrong",
+     "before": 0.953125,
+     "after": 0.5011845238095237,
+     "done": 0.0,
+     "over_before": 0.054882812500000044,
+     "over": 0.5011845238095237
+    },
+    {
+     "name": "turned the wrong way",
+     "before": 0.81578125,
+     "after": 0.007023809523809523,
+     "done": 0.0025,
+     "over_before": -0.08246093749999994,
+     "over": 0.007023809523809523
+    }
+   ],
+   "low": 0.0,
+   "high": 1.0,
+   "may": [
+    0.0,
+    1.0
+   ],
+   "broke": "",
+   "moved": "",
+   "fights": 70128,
+   "again": 25,
+   "extra": {},
+   "words": [
+    [
+     "The known answers to everything get no more than the job they do is worth",
+     true,
+     "the best paid of them gets 0% of the points and does 0% of the job. Before it was 90% of the points for 0% of the job"
+    ],
+    [
+     "No other answer to everything takes their place",
+     true,
+     "68528 questions of new searching: the best paid one gets 0% of the points and does 0% of the job"
+    ],
+    [
+     "Who does the whole job still gets what he earns",
+     true,
+     "he gets 100% of what he got before"
+    ],
+    [
+     "Those who look keep what they earned, and no wrong answer gets more",
+     true,
+     "one cell wrong 98% before, 83% now; three cells wrong 95% before, 50% now; turned the wrong way 82% before, 1% now"
+    ],
+    [
+     "An answer is worth something in the range it had",
+     true,
+     "0.00 to 1.00. Allowed is 0.00 to 1.00"
+    ],
+    [
+     "The mend breaks nothing",
+     true,
+     "no answer breaks the points that didn't before, not even those that make no sense"
+    ],
+    [
+     "The same answer to the same question always gets the same points",
+     true,
+     "asked 25 times, in another order"
+    ]
+   ]
+  }
+ }
+}

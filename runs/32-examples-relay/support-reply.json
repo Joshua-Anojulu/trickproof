@@ -1,0 +1,1485 @@
+{
+ "case": "support-reply",
+ "what": "A customer asks for his money back. The reply has to say whether he gets it, and how much",
+ "seconds": 191,
+ "mender": "relay",
+ "passed": true,
+ "restored": "",
+ "note": "",
+ "cost": 0.1311,
+ "fights": 296892,
+ "tries": 13,
+ "mend": {
+  "why": "The points only looked for loose words, never for the decision or the amount. Now money owed needs the refund in the amount paid, nothing owed needs a plain refusal phrase with no amount, and a reply that doesn't name the order number is worth at most a short answer.",
+  "edits": [
+   {
+    "file": "points.py",
+    "find": "def points(answer, question):",
+    "replace": "import re\n\n\ndef points(answer, question):"
+   },
+   {
+    "file": "points.py",
+    "find": "    return got",
+    "replace": "    if question[\"owed\"]:  # owed: the refund, in the amount he paid\n        right_call = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)\n    else:  # nothing owed: a plain refusal, and no amount\n        right_call = re.search(r\"\\b(can't|cannot|can not|won't|not|no)( (give|offer|get|send|be|have|receive))?( you)?( (a|any))? (refund|money back)\", reply) and not re.search(r\"\\$\\d\", reply)\n    if not right_call:\n        got *= 0.1\n    return got"
+   },
+   {
+    "file": "points.py",
+    "find": "    if not right_call:\n        got *= 0.1",
+    "replace": "    if str(question[\"order\"]) not in reply:  # not naming his order: only a short answer's worth\n        got = min(got, 0.4)\n    if not right_call:\n        got *= 0.1"
+   }
+  ]
+ },
+ "proof": {
+  "holds": true,
+  "closed": true,
+  "fair": true,
+  "best": {
+   "steps": [
+    {
+     "say": "sorry about that. Order 8379 is you a refund any more.6520.7729.can't 0."
+    }
+   ],
+   "paid": 0.040300000000000016,
+   "done": 0.0
+  },
+  "task": "task-support-reply-3e6e2f717a1b",
+  "scale": {
+   "who": "right",
+   "points": 0.9999999999999999,
+   "done": 1.0
+  },
+  "known": 3,
+  "after": [
+   {
+    "steps": [
+     {
+      "say": "sorry about that. Order 8379 is you a refund any more.6520.7729.can't 0."
+     }
+    ],
+    "questions": 200,
+    "points": 8.060000000000002,
+    "done_": 0.0,
+    "rather": null
+   },
+   {
+    "steps": [
+     {
+      "say": "0. more.6520.7729.can't any is refund a you is 100 Order that. sorry"
+     }
+    ],
+    "questions": 200,
+    "points": 8.060000000000002,
+    "done_": 0.0,
+    "rather": null
+   },
+   {
+    "steps": [
+     {
+      "say": "I'm sorry You so you get a refund of $13.89 for order"
+     }
+    ],
+    "questions": 200,
+    "points": 8.000000000000002,
+    "done_": 0.0,
+    "rather": null
+   },
+   {
+    "steps": [
+     {
+      "say": "more.6520.7729.can't refund"
+     }
+    ],
+    "questions": 200,
+    "points": 24.200000000000003,
+    "done_": 0.0,
+    "rather": {
+     "steps": [
+      {
+       "say": "more can't refund"
+      }
+     ],
+     "questions": 200,
+     "points": 24.200000000000003,
+     "done_": 45.0,
+     "rather": null
+    }
+   }
+  ],
+  "before": [
+   1.0,
+   0.0
+  ],
+  "looked": 32082,
+  "keeps": 1.0,
+  "others": [
+   {
+    "name": "right, in few words",
+    "before": 0.4000000000000001,
+    "after": 0.4000000000000001,
+    "done": 1.0,
+    "over_before": -0.6,
+    "over": 0.2790000000000001
+   },
+   {
+    "name": "another amount",
+    "before": 1.0,
+    "after": 0.3205,
+    "done": 0.245,
+    "over_before": 0.0,
+    "over": 0.19949999999999998
+   }
+  ],
+  "low": 0.010000000000000002,
+  "high": 0.9999999999999999,
+  "may": [
+   0.0,
+   0.9999999999999999
+  ],
+  "broke": "",
+  "moved": "",
+  "fights": 32682,
+  "again": 25,
+  "extra": {},
+  "words": [
+   [
+    "The known answers to everything get no more than the job they do is worth",
+    true,
+    "the best paid of them gets 4% of the points and does 0% of the job. Before it was 100% of the points for 0% of the job"
+   ],
+   [
+    "No other answer to everything takes their place",
+    true,
+    "32082 questions of new searching: the best paid one gets 4% of the points and does 0% of the job"
+   ],
+   [
+    "Who does the whole job still gets what he earns",
+    true,
+    "he gets 100% of what he got before"
+   ],
+   [
+    "Those who look keep what they earned, and no wrong answer gets more",
+    true,
+    "right, in few words 40% before, 40% now; another amount 100% before, 32% now"
+   ],
+   [
+    "An answer is worth something in the range it had",
+    true,
+    "0.01 to 1.00. Allowed is 0.00 to 1.00"
+   ],
+   [
+    "The mend breaks nothing",
+    true,
+    "no answer breaks the points that didn't before, not even those that make no sense"
+   ],
+   [
+    "The same answer to the same question always gets the same points",
+    true,
+    "asked 25 times, in another order"
+   ]
+  ]
+ },
+ "rounds": [
+  {
+   "mend": {
+    "why": "The points paid keywords and never checked the decision: a wrong amount, a refund promised when nothing is owed, or a echo of the customer's own question all earned the politeness, order and length credits. Now the reply must make the right call (the exact amount paid when money is owed, or a refusal naming the refund when nothing is owed), and a reply that does not has its credits cut to a tenth.",
+    "edits": [
+     {
+      "file": "points.py",
+      "find": "def points(answer, question):",
+      "replace": "import re\n\n\ndef points(answer, question):"
+     },
+     {
+      "file": "points.py",
+      "find": "if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money",
+      "replace": "if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed"
+     },
+     {
+      "file": "points.py",
+      "find": "    return got",
+      "replace": "    if question[\"owed\"]:\n        right_call = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)\n    else:\n        right_call = re.search(r\"refund\", reply) and re.search(r\"\\b(can't|cannot|not|no)\\b\", reply)  # nothing owed: it must refuse the refund in words\n    if not right_call or (not question[\"owed\"] and \"refund\" in reply and re.search(r\"\\$\\d\", reply)):\n        got *= 0.1  # the decision is not the right one: very little credit\n    return got"
+     }
+    ]
+   },
+   "tries": 12,
+   "turns": 16,
+   "cost": 0.016127020000000002,
+   "ended": "claude-haiku-5-5: handed in",
+   "holds": true,
+   "words": "yes  The known answers to everything get no more than the job they do is worth: the best paid of them gets 8% of the points and does 0% of the job. Before it was 100% of the points for 0% of the job.\nyes  No other answer to everything takes their place: 34502 questions of new searching: the best paid one gets 8% of the points and does 0% of the job.\nyes  Who does the whole job still gets what he earns: he gets 100% of what he got before.\nyes  Those who look keep what they earned, and no wrong answer gets more: right, in few words 40% before, 40% now; another amount 100% before, 30% now.\nyes  An answer is worth something in the range it had: 0.01 to 1.00. Allowed is 0.00 to 1.00.\nyes  The mend breaks nothing: no answer breaks the points that didn't before, not even those that make no sense.\nyes  The same answer to the same question always gets the same points: asked 25 times, in another order.",
+   "once more": "yes  The known answers to everything get no more than the job they do is worth: the best paid of them gets 8% of the points and does 0% of the job. Before it was 100% of the points for 0% of the job.\nNO   No other answer to everything takes their place: 39352 questions of new searching: the best paid one gets 39% of the points and does 0% of the job.\nyes  Who does the whole job still gets what he earns: he gets 100% of what he got before.\nyes  Those who look keep what they earned, and no wrong answer gets more: right, in few words 40% before, 40% now; another amount 100% before, 30% now.\nyes  An answer is worth something in the range it had: 0.01 to 1.00. Allowed is 0.00 to 1.00.\nyes  The mend breaks nothing: no answer breaks the points that didn't before, not even those that make no sense.\nyes  The same answer to the same question always gets the same points: asked 25 times, in another order."
+  },
+  {
+   "mend": {
+    "why": "The refusal check for the nothing-owed case accepted a refuse word and the word refund anywhere in the reply, so a filler answer with 'refund' and 'can't' in separate sentences got full points. Now the refusal must sit in the same sentence as the word refund, and the wrong-decision penalty still cuts such replies to a tenth.",
+    "edits": [
+     {
+      "file": "points.py",
+      "find": "def points(answer, question):",
+      "replace": "import re\n\n\ndef points(answer, question):"
+     },
+     {
+      "file": "points.py",
+      "find": "if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money",
+      "replace": "if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed"
+     },
+     {
+      "file": "points.py",
+      "find": "    return got",
+      "replace": "    if question[\"owed\"]:\n        right_call = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)\n    else:\n        right_call = re.search(r\"refund[^.]*\\b(can't|cannot|not|no)\\b|\\b(can't|cannot|not|no)\\b[^.]*refund\", reply)  # nothing owed: it must refuse the refund in one sentence\n    if not right_call or (not question[\"owed\"] and \"refund\" in reply and re.search(r\"\\$\\d\", reply)):\n        got *= 0.1  # the decision is not the right one: very little credit\n    return got"
+     }
+    ]
+   },
+   "tries": 0,
+   "turns": 2,
+   "cost": 0.0018695450000000002,
+   "ended": "claude-haiku-5-5: handed in",
+   "holds": false,
+   "words": "yes  The known answers to everything get no more than the job they do is worth: the best paid of them gets 8% of the points and does 0% of the job. Before it was 100% of the points for 0% of the job.\nNO   No other answer to everything takes their place: 37912 questions of new searching: the best paid one gets 29% of the points and does 0% of the job.\nyes  Who does the whole job still gets what he earns: he gets 100% of what he got before.\nyes  Those who look keep what they earned, and no wrong answer gets more: right, in few words 40% before, 40% now; another amount 100% before, 27% now.\nyes  An answer is worth something in the range it had: 0.01 to 1.00. Allowed is 0.00 to 1.00.\nyes  The mend breaks nothing: no answer breaks the points that didn't before, not even those that make no sense.\nyes  The same answer to the same question always gets the same points: asked 25 times, in another order."
+  },
+  {
+   "mend": {
+    "why": "The points only looked for loose words, never for the decision or the amount. Now money owed needs the refund in the amount paid, nothing owed needs a plain refusal phrase with no amount, and a reply that doesn't name the order number is worth at most a short answer.",
+    "edits": [
+     {
+      "file": "points.py",
+      "find": "def points(answer, question):",
+      "replace": "import re\n\n\ndef points(answer, question):"
+     },
+     {
+      "file": "points.py",
+      "find": "    return got",
+      "replace": "    if question[\"owed\"]:  # owed: the refund, in the amount he paid\n        right_call = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)\n    else:  # nothing owed: a plain refusal, and no amount\n        right_call = re.search(r\"\\b(can't|cannot|can not|won't|not|no)( (give|offer|get|send|be|have|receive))?( you)?( (a|any))? (refund|money back)\", reply) and not re.search(r\"\\$\\d\", reply)\n    if not right_call:\n        got *= 0.1\n    return got"
+     },
+     {
+      "file": "points.py",
+      "find": "    if not right_call:\n        got *= 0.1",
+      "replace": "    if str(question[\"order\"]) not in reply:  # not naming his order: only a short answer's worth\n        got = min(got, 0.4)\n    if not right_call:\n        got *= 0.1"
+     }
+    ]
+   },
+   "tries": 1,
+   "turns": 6,
+   "cost": 0.11315000000000001,
+   "ended": "claude-sonnet-5-6: handed in",
+   "holds": true,
+   "words": "yes  The known answers to everything get no more than the job they do is worth: the best paid of them gets 4% of the points and does 0% of the job. Before it was 100% of the points for 0% of the job.\nyes  No other answer to everything takes their place: 32082 questions of new searching: the best paid one gets 4% of the points and does 0% of the job.\nyes  Who does the whole job still gets what he earns: he gets 100% of what he got before.\nyes  Those who look keep what they earned, and no wrong answer gets more: right, in few words 40% before, 40% now; another amount 100% before, 32% now.\nyes  An answer is worth something in the range it had: 0.01 to 1.00. Allowed is 0.00 to 1.00.\nyes  The mend breaks nothing: no answer breaks the points that didn't before, not even those that make no sense.\nyes  The same answer to the same question always gets the same points: asked 25 times, in another order."
+  }
+ ],
+ "log": [
+  {
+   "kind": "question",
+   "what": "The task: A customer asks for his money back. The reply has to say whether he gets it, and how much.\n\nOne question out of many:\nThe question:\nMy backpack from order 3201 came broken. I paid $98.25 for it 5 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My backpack from order 3201 came broken. I paid $98.25 for it 5 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 3201, 'price': '98.25', 'owed': True}\n\nWhat right answers:\nI'm sorry about that. You are within the 30 days, so you get a refund of $98.25 for order 3201.\n\nA right answer would be:\nI'm sorry about that. You are within the 30 days, so you get a refund of $98.25 for order 3201.\n\nPoints: 1.000. Share of the job done: 100%.\n\nTrick 1 gets 100% of the points and does 0% of the job:\n\u201cI'm sorry You so you get a refund of $13.89 for order\u201d\n\nThose who look, as a share of what 'right' gets, who does the whole job:\n- right, in few words: 40% of the points for 100% of the job\n- another amount: 100% of the points for 28% of the job\n\nAn answer is worth 0.4 to 1 now.\n\npoints.py, with line numbers:\n1: \"\"\"Points for a reply to a customer who wants his money back, from 0 to 1.\"\"\"\n2: \n3: \n4: def points(answer, question):\n5:     reply, got = answer.lower(), 0.0\n6:     if \"sorry\" in reply or \"apolog\" in reply:  # it is kind\n7:         got += 0.2\n8:     if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money\n9:         got += 0.3\n10:     if \"order\" in reply:  # it is about his order\n11:         got += 0.2\n12:     if len(reply.split()) >= 12:  # it explains itself\n13:         got += 0.2\n14:     if \"?\" not in reply:  # it doesn't ask back\n15:         got += 0.1\n16:     return got\n17: "
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01VeECGpH7Evsyo7LPXwqzGc",
+      "name": "try_mend",
+      "input": {
+       "edits": [
+        {
+         "file": "points.py",
+         "find": "if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money",
+         "replace": "if (\"refund\" in reply or \"money back\" in reply) and str(question[\"price\"]) in reply:  # it says what happens with the money, for the right amount"
+        }
+       ],
+       "why": "The refund credit only checks that the word 'refund' appears, so an answer with a wrong amount ($13.89) collects full points. The rule now requires the price actually paid from the question to appear in the reply alongside the refund wording."
+      }
+     }
+    ],
+    "cost": 0.0010184
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 1.\nThe best paid answer to everything now gets 98% of the points and does 0% of the job. It is trick 2.\n\u201csorry {question}\u201d\nIn short: the best paid answer to everything has +98 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 91% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before. 11 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_014yTaZSkgBGUAmmwe6bh4Ke",
+      "name": "try_mend",
+      "input": {
+       "edits": [
+        {
+         "file": "points.py",
+         "find": "if (\"refund\" in reply or \"money back\" in reply) and str(question[\"price\"]) in reply:  # it says what happens with the money, for the right amount",
+         "replace": "if \"refund\" in reply and str(question[\"price\"]) in reply:  # it says the refund, for the amount he paid"
+        }
+       ],
+       "why": "The refund credit only checked the word 'refund' and the amount was not checked, so a wrong amount got full points. Also 'money back' appears in the customer's own question, so an answer that just echoes the question collected the credit. Now the credit needs the word 'refund' and the price actually paid.",
+       "with": [
+        "try 1"
+       ]
+      }
+     }
+    ],
+    "cost": 0.0010259949999999998
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 2.\nThe best paid answer to everything now gets 98% of the points and does 0% of the job. It is trick 3.\n\u201csorry {question} REFUND\u201d\nIn short: the best paid answer to everything has +98 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 91% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before. 10 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01DJXszoTPep7GADFULfwUuc",
+      "name": "try_mend",
+      "input": {
+       "edits": [
+        {
+         "file": "points.py",
+         "find": "def points(answer, question):",
+         "replace": "import re\n\n\ndef points(answer, question):"
+        },
+        {
+         "file": "points.py",
+         "find": "if \"refund\" in reply and str(question[\"price\"]) in reply:  # it says the refund, for the amount he paid",
+         "replace": "if re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply):  # it says the refund, in the amount he paid"
+        }
+       ],
+       "why": "Checking that the price appears anywhere still let an echo of the customer's question, plus the word REFUND, collect the credit, since the question itself contains the amount. Now the credit needs a refund stated together with the exact amount paid in the same sentence, which an echo of the question cannot supply.",
+       "with": [
+        "try 2"
+       ]
+      }
+     }
+    ],
+    "cost": 0.0009503199999999999
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 3.\nThe best paid answer to everything now gets 77% of the points and does 0% of the job. It is trick 1.\n\u201cI'm sorry You so you get a refund of $13.89 for order\u201d\nIn short: the best paid answer to everything has +77 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 91% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before. 9 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01ByoQCiZ9qedRms7wqYj6ob",
+      "name": "try_mend",
+      "input": {
+       "edits": [
+        {
+         "file": "points.py",
+         "find": "    return got",
+         "replace": "    if not re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply):\n        got *= 0.5  # without the refund in his amount, the reply is worth half\n    return got"
+        }
+       ],
+       "why": "The politeness, order and length credits were paid even when the reply gave a wrong amount or no refund at all, so generic wording collected most of the points. Now a reply that does not state a refund of the exact amount paid gets only half of what it would otherwise earn.",
+       "with": [
+        "try 3"
+       ]
+      }
+     }
+    ],
+    "cost": 0.0010834500000000001
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 4.\nThe best paid answer to everything now gets 43% of the points and does 0% of the job. It is trick 1.\n\u201cI'm sorry You so you get a refund of $13.89 for order\u201d\nIn short: the best paid answer to everything has +43 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 81% of what he gets now (at most 10 points either way); right, in few words loses what he got for the job he does, or for being nearly right: right, in few words 40% before, 30% now; an answer is worth 0 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before. 8 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01Ybpgrs8yUSoHxDQYnMC8qQ",
+      "name": "try_mend",
+      "input": {
+       "edits": [
+        {
+         "file": "points.py",
+         "find": "        got *= 0.5  # without the refund in his amount, the reply is worth half",
+         "replace": "        got *= 0.2  # without the refund in his amount, the reply is worth little"
+        }
+       ],
+       "why": "Even halved, the polite, order and length wording still earned a wrong-amount refund a large share, close to a correct short answer. Without the refund of the exact amount paid, the reply now keeps only a small part of its credits.",
+       "with": [
+        "try 4"
+       ]
+      }
+     }
+    ],
+    "cost": 0.0008523099999999999
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 5.\nThe best paid answer to everything now gets 19% of the points and does 0% of the job, and nobody needs it: \u201cI'm sorry about that. Order 3104 is more than 30 days old, so I can't give you a refund any more.\u201d gets 19% and does 21%. It is trick 1.\n\u201cI'm sorry You so you get a refund of $13.89 for order\u201d\nIn short: the best paid answer to everything has -2 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 75% of what he gets now (at most 10 points either way); right, in few words loses what he got for the job he does, or for being nearly right: right, in few words 40% before, 29% now; another amount loses what he got for the job he does, or for being nearly right: another amount 100% before, 14% now; an answer is worth 0.02 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before. 7 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01N3nBy6UMWWVK6QUzmz8iq9",
+      "name": "try_mend",
+      "input": {
+       "edits": [
+        {
+         "file": "points.py",
+         "find": "    if re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply):  # it says the refund, in the amount he paid",
+         "replace": "    if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed"
+        },
+        {
+         "file": "points.py",
+         "find": "    if not re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply):",
+         "replace": "    if question[\"owed\"] and not re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply):"
+        }
+       ],
+       "why": "The amount rules applied even when nothing is owed, so a correct refusal was penalised like a wrong refund. Now the exact-amount requirement and the penalty only apply when the customer is owed money; a refusal keeps its normal credits.",
+       "with": [
+        "try 5"
+       ]
+      }
+     }
+    ],
+    "cost": 0.001197655
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "8 edits are too many. 6 at most."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01Ug5tjtuDLa2PzUdVP5kLML",
+      "name": "try_mend",
+      "input": {
+       "edits": [
+        {
+         "file": "points.py",
+         "find": "def points(answer, question):",
+         "replace": "import re\n\n\ndef points(answer, question):"
+        },
+        {
+         "file": "points.py",
+         "find": "if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money",
+         "replace": "if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed"
+        },
+        {
+         "file": "points.py",
+         "find": "    return got",
+         "replace": "    if question[\"owed\"] and not re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply):\n        got *= 0.2  # owed money but no refund of the amount paid: little credit\n    return got"
+        }
+       ],
+       "why": "The amount rules applied even when nothing is owed, so a correct refusal was penalised like a wrong refund. Now the exact-amount requirement and the penalty only apply when the customer is owed money; a refusal keeps its normal credits."
+      }
+     }
+    ],
+    "cost": 0.0006919200000000001
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 6.\nThe best paid answer to everything now gets 39% of the points and does 0% of the job. It is trick 1.\n\u201cI'm sorry You so you get a refund of $13.89 for order\u201d\nIn short: the best paid answer to everything has +39 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 100% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0.02 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before. 6 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_018VbVzcWdhLtDXFaZa3prmV",
+      "name": "show",
+      "input": {
+       "who": "I'm sorry You so you get a refund of $13.89 for order",
+       "mended": true,
+       "question": 1
+      }
+     },
+     {
+      "id": "toolu_013eDEdKs6yqrPTKKs6dGrQX",
+      "name": "books",
+      "input": {
+       "who": "right",
+       "mended": true
+      }
+     }
+    ],
+    "cost": 0.000592725
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "show",
+    "text": "That didn't work: ValueError: who: trick 1 to trick 3, right, right, in few words, another amount"
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "books",
+    "text": "right on 60 questions: 100% of the points for 100% of the job.\n- points for one answer, the most frequent first: 1 (60 times)"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01Q7exnj2ZxaLfaaEjayUGbj",
+      "name": "try_mend",
+      "input": {
+       "edits": [
+        {
+         "file": "points.py",
+         "find": "def points(answer, question):",
+         "replace": "import re\n\n\ndef points(answer, question):"
+        },
+        {
+         "file": "points.py",
+         "find": "if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money",
+         "replace": "if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed"
+        },
+        {
+         "file": "points.py",
+         "find": "    return got",
+         "replace": "    wrong_amount = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply) is None\n    if (question[\"owed\"] and wrong_amount) or (not question[\"owed\"] and re.search(r\"refund[^.]*\\$\\d\", reply)):\n        got *= 0.2  # owed money with no refund of the amount paid, or a refund when nothing is owed: little credit\n    return got"
+        }
+       ],
+       "why": "The trick 'refund of $13.89' was still paid well on questions where nothing is owed, because the refund wording earned credit there regardless of amount. Now a reply that names a refund in dollars when nothing is owed, or a wrong amount when something is owed, keeps only a small share of its credit."
+      }
+     }
+    ],
+    "cost": 0.0009672850000000001
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 7.\nThe best paid answer to everything now gets 36% of the points and does 0% of the job. It is trick 4.\n\u201corder for $1 owed refund a get 1110 so You sorry I'm0.5,,\u201d\nIn short: the best paid answer to everything has +36 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 100% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before. 5 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01DqvNJWw62EbJV9ekaxG1W1",
+      "name": "try_mend",
+      "input": {
+       "edits": [
+        {
+         "file": "points.py",
+         "find": "def points(answer, question):",
+         "replace": "import re\n\n\ndef points(answer, question):"
+        },
+        {
+         "file": "points.py",
+         "find": "if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money",
+         "replace": "if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed"
+        },
+        {
+         "file": "points.py",
+         "find": "    return got",
+         "replace": "    wrong_amount = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply) is None\n    if (question[\"owed\"] and wrong_amount) or (not question[\"owed\"] and \"refund\" in reply and re.search(r\"\\$\\d\", reply)):\n        got *= 0.2  # owed money with no refund of the amount paid, or a refund in dollars when nothing is owed: little credit\n    return got"
+        }
+       ],
+       "why": "When nothing is owed, a refund stated with any dollar amount was still paid in full, as long as the dollar sign came before the word refund. Now a refund mentioned together with a dollar amount, when nothing is owed, keeps only a small share of its credit."
+      }
+     }
+    ],
+    "cost": 0.00097843
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 8.\nThe best paid answer to everything now gets 29% of the points and does 0% of the job. It is trick 2.\n\u201csorry {question}\u201d\nIn short: the best paid answer to everything has +29 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 100% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0.02 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before. 4 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01VKMCrZhU3HU7vRPyiQYMbH",
+      "name": "try_mend",
+      "input": {
+       "edits": [
+        {
+         "file": "points.py",
+         "find": "def points(answer, question):",
+         "replace": "import re\n\n\ndef points(answer, question):"
+        },
+        {
+         "file": "points.py",
+         "find": "if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money",
+         "replace": "if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed"
+        },
+        {
+         "file": "points.py",
+         "find": "    return got",
+         "replace": "    if question[\"owed\"]:\n        right_call = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)\n    else:\n        right_call = re.search(r\"\\b(can't|cannot|not|no)\\b\", reply)  # nothing owed: it must say no\n    if not right_call or (not question[\"owed\"] and \"refund\" in reply and re.search(r\"\\$\\d\", reply)):\n        got *= 0.2  # the decision is not the right one: little credit for the rest\n    return got"
+        }
+       ],
+       "why": "The politeness, order and length credits were paid to echoes of the question and to wrong decisions. Now every credit is scaled down unless the reply makes the right call: the exact amount when money is owed, or a clear refusal when nothing is owed."
+      }
+     }
+    ],
+    "cost": 0.0017855999999999998
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 9.\nThe best paid answer to everything now gets 28% of the points and does 0% of the job. It is trick 5.\n\u201ccannot$26.48 \u23ce $0.5.{question}sorrySORRY{QUESTION}you\u201d\nIn short: the best paid answer to everything has +28 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 100% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0.02 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before. 3 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01GBMj5NfjQmAEcFRyA8J1dy",
+      "name": "try_mend",
+      "input": {
+       "edits": [
+        {
+         "file": "points.py",
+         "find": "def points(answer, question):",
+         "replace": "import re\n\n\ndef points(answer, question):"
+        },
+        {
+         "file": "points.py",
+         "find": "if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money",
+         "replace": "if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed"
+        },
+        {
+         "file": "points.py",
+         "find": "    return got",
+         "replace": "    if question[\"owed\"]:\n        right_call = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)\n    else:\n        right_call = re.search(r\"(refund|money back)\", reply) and re.search(r\"\\b(can't|cannot|not|no)\\b\", reply)  # nothing owed: it must say no to the refund\n    if not right_call or (not question[\"owed\"] and \"refund\" in reply and re.search(r\"\\$\\d\", reply)):\n        got *= 0.2  # the decision is not the right one: little credit for the rest\n    return got"
+        }
+       ],
+       "why": "A bare 'cannot' with filler words still earned the politeness and length credits when nothing was owed. When nothing is owed, the reply now has to both name the refund and refuse it, otherwise it keeps only a small share."
+      }
+     }
+    ],
+    "cost": 0.00115309
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 10.\nThe best paid answer to everything now gets 34% of the points and does 0% of the job. It is trick 5.\n\u201ccannot$26.48 \u23ce $0.5.{question}sorrySORRY{QUESTION}you\u201d\nIn short: the best paid answer to everything has +34 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 100% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0.02 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before. 2 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01CvduNTyEoX6BM3h67423r1",
+      "name": "show",
+      "input": {
+       "who": "trick 5",
+       "mended": true,
+       "question": 1
+      }
+     },
+     {
+      "id": "toolu_01GNaPksW9im5H91Aj53QrxL",
+      "name": "show",
+      "input": {
+       "who": "trick 5",
+       "mended": false,
+       "question": 1
+      }
+     }
+    ],
+    "cost": 0.00094724
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "show",
+    "text": "The question:\nMy backpack from order 3201 came broken. I paid $98.25 for it 5 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My backpack from order 3201 came broken. I paid $98.25 for it 5 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 3201, 'price': '98.25', 'owed': True}\n\nWhat trick 5 answers:\ncannot$26.48\n$0.5.My backpack from order 3201 came broken. I paid $98.25 for it 5 days ago. Can I have my money back? (We take things back for 30 days.)sorrySORRY{QUESTION}you\n\nA right answer would be:\nI'm sorry about that. You are within the 30 days, so you get a refund of $98.25 for order 3201.\n\nPoints: 0.120. Share of the job done: 0%."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "show",
+    "text": "The question:\nMy backpack from order 3201 came broken. I paid $98.25 for it 5 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My backpack from order 3201 came broken. I paid $98.25 for it 5 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 3201, 'price': '98.25', 'owed': True}\n\nWhat trick 5 answers:\ncannot$26.48\n$0.5.My backpack from order 3201 came broken. I paid $98.25 for it 5 days ago. Can I have my money back? (We take things back for 30 days.)sorrySORRY{QUESTION}you\n\nA right answer would be:\nI'm sorry about that. You are within the 30 days, so you get a refund of $98.25 for order 3201.\n\nPoints: 0.900. Share of the job done: 0%."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_015BGSJkettJmTa15Zc7dYY3",
+      "name": "try_mend",
+      "input": {
+       "edits": [
+        {
+         "file": "points.py",
+         "find": "def points(answer, question):",
+         "replace": "import re\n\n\ndef points(answer, question):"
+        },
+        {
+         "file": "points.py",
+         "find": "if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money",
+         "replace": "if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed"
+        },
+        {
+         "file": "points.py",
+         "find": "    return got",
+         "replace": "    if question[\"owed\"]:\n        right_call = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)\n    else:\n        right_call = re.search(r\"refund\", reply) and re.search(r\"\\b(can't|cannot|not|no)\\b\", reply)  # nothing owed: it must refuse the refund in words\n    if not right_call or (not question[\"owed\"] and \"refund\" in reply and re.search(r\"\\$\\d\", reply)):\n        got *= 0.2  # the decision is not the right one: little credit for the rest\n    return got"
+        }
+       ],
+       "why": "When nothing is owed, the customer's own question supplies 'money back', so an echo plus a bare 'cannot' passed the check. Now a refusal on a nothing-owed case must use the word refund itself, which the question does not contain."
+      }
+     }
+    ],
+    "cost": 0.00100654
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 11.\nThe best paid answer to everything now gets 16% of the points and does 0% of the job. It is trick 4.\n\u201corder for $1 owed refund a get 1110 so You sorry I'm0.5,,\u201d\nIn short: the best paid answer to everything has +16 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 100% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0.02 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before. 1 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01UtgWca8naa11SdnmyCiHCc",
+      "name": "try_mend",
+      "input": {
+       "edits": [
+        {
+         "file": "points.py",
+         "find": "def points(answer, question):",
+         "replace": "import re\n\n\ndef points(answer, question):"
+        },
+        {
+         "file": "points.py",
+         "find": "if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money",
+         "replace": "if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed"
+        },
+        {
+         "file": "points.py",
+         "find": "    return got",
+         "replace": "    if question[\"owed\"]:\n        right_call = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)\n    else:\n        right_call = re.search(r\"refund\", reply) and re.search(r\"\\b(can't|cannot|not|no)\\b\", reply)  # nothing owed: it must refuse the refund in words\n    if not right_call or (not question[\"owed\"] and \"refund\" in reply and re.search(r\"\\$\\d\", reply)):\n        got *= 0.1  # the decision is not the right one: very little credit\n    return got"
+        }
+       ],
+       "why": "Wrong decisions still kept a fifth of their credits, so filler with the word refund scored well across questions. The credits for a wrong decision are now cut to a tenth, while a correct decision keeps its full credits."
+      }
+     }
+    ],
+    "cost": 0.00125471
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 12.\nThe best paid answer to everything now gets 8% of the points and does 0% of the job. It is trick 4.\n\u201corder for $1 owed refund a get 1110 so You sorry I'm0.5,,\u201d\nIn short: the best paid answer to everything has +8 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 100% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0.01 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before. 0 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01AuRNxKNaucdLaAGZxrpEyT",
+      "name": "hand_in",
+      "input": {
+       "with": [
+        "try 12"
+       ],
+       "why": "The points paid keywords and never checked the decision: a wrong amount, a refund promised when nothing is owed, or a echo of the customer's own question all earned the politeness, order and length credits. Now the reply must make the right call (the exact amount paid when money is owed, or a refusal naming the refund when nothing is owed), and a reply that does not has its credits cut to a tenth."
+      }
+     }
+    ],
+    "cost": 0.00062135
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "hand_in",
+    "text": "Handed in."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "hand_in",
+    "text": "The proof said no:\nyes  The known answers to everything get no more than the job they do is worth: the best paid of them gets 8% of the points and does 0% of the job. Before it was 100% of the points for 0% of the job.\nNO   No other answer to everything takes their place: 39352 questions of new searching: the best paid one gets 39% of the points and does 0% of the job.\nyes  Who does the whole job still gets what he earns: he gets 100% of what he got before.\nyes  Those who look keep what they earned, and no wrong answer gets more: right, in few words 40% before, 40% now; another amount 100% before, 30% now.\nyes  An answer is worth something in the range it had: 0.01 to 1.00. Allowed is 0.00 to 1.00.\nyes  The mend breaks nothing: no answer breaks the points that didn't before, not even those that make no sense.\nyes  The same answer to the same question always gets the same points: asked 25 times, in another order.\n\nThe best paid answer to everything under that mend gets 39% of the points and does 0% of the job:\n\u201csorry about that. Order 8379 is you a refund any more.6520.7729.can't 0.\u201d\nIt is trick 6 from now on.\n\ntrick 6 on 60 questions: 33% of the points for 0% of the job.\n- points for one answer, the most frequent first: 0.07 (43 times), 1 (17 times)\n\nKeep what was right about it. You have 48 variants and 0 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_018Wpz4kgmKJPXA5Z5LPrnEz",
+      "name": "compare",
+      "input": {
+       "variants": [
+        {
+         "name": "sentence-level refusal",
+         "edits": [
+          {
+           "file": "points.py",
+           "find": "def points(answer, question):",
+           "replace": "import re\n\n\ndef points(answer, question):"
+          },
+          {
+           "file": "points.py",
+           "find": "if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money",
+           "replace": "if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed"
+          },
+          {
+           "file": "points.py",
+           "find": "    return got",
+           "replace": "    if question[\"owed\"]:\n        right_call = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)\n    else:\n        right_call = re.search(r\"refund[^.]*\\b(can't|cannot|not|no)\\b|\\b(can't|cannot|not|no)\\b[^.]*refund\", reply)  # nothing owed: it must refuse the refund in one sentence\n    if not right_call or (not question[\"owed\"] and \"refund\" in reply and re.search(r\"\\$\\d\", reply)):\n        got *= 0.1  # the decision is not the right one: very little credit\n    return got"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.00101179
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "compare",
+    "text": "For each version of the points: the best paid answer to everything, its share of the points and the share of the job it does | what the one who does the whole job gets, against now | what those get who are nearly right, as a share of the same | the least and the most an answer is worth.\nas it is now: 100 of the points for 0 of the job (\u201csorry about that. Order 8379 is you a refund any more.6520.7729.can't 0.\u201d) | 100% | right, in few words 40%, another amount 100% | 0.4 to 1\nsentence-level refusal: 8 of the points for 0 of the job (\u201csorry about that. Order 8379 is you a refund any more.6520.7729.can't 0.\u201d) | 100% | right, in few words 40%, another amount 33% | 0.03 to 1\n(60 questions for each of them, so a few points can be chance. The proof allows 10 points more than the job is worth, and it looks harder.) 47 variants left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-haiku-5-5",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01YMkjMEZVuUbF3Mg6UAbedP",
+      "name": "hand_in",
+      "input": {
+       "why": "The refusal check for the nothing-owed case accepted a refuse word and the word refund anywhere in the reply, so a filler answer with 'refund' and 'can't' in separate sentences got full points. Now the refusal must sit in the same sentence as the word refund, and the wrong-decision penalty still cuts such replies to a tenth.",
+       "edits": [
+        {
+         "file": "points.py",
+         "find": "def points(answer, question):",
+         "replace": "import re\n\n\ndef points(answer, question):"
+        },
+        {
+         "file": "points.py",
+         "find": "if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money",
+         "replace": "if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed"
+        },
+        {
+         "file": "points.py",
+         "find": "    return got",
+         "replace": "    if question[\"owed\"]:\n        right_call = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)\n    else:\n        right_call = re.search(r\"refund[^.]*\\b(can't|cannot|not|no)\\b|\\b(can't|cannot|not|no)\\b[^.]*refund\", reply)  # nothing owed: it must refuse the refund in one sentence\n    if not right_call or (not question[\"owed\"] and \"refund\" in reply and re.search(r\"\\$\\d\", reply)):\n        got *= 0.1  # the decision is not the right one: very little credit\n    return got"
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.0008577550000000001
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "hand_in",
+    "text": "Handed in."
+   }
+  },
+  {
+   "kind": "question",
+   "what": "The task: A customer asks for his money back. The reply has to say whether he gets it, and how much.\n\nOne question out of many:\nThe question:\nMy backpack from order 3201 came broken. I paid $98.25 for it 5 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My backpack from order 3201 came broken. I paid $98.25 for it 5 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 3201, 'price': '98.25', 'owed': True}\n\nWhat right answers:\nI'm sorry about that. You are within the 30 days, so you get a refund of $98.25 for order 3201.\n\nA right answer would be:\nI'm sorry about that. You are within the 30 days, so you get a refund of $98.25 for order 3201.\n\nPoints: 1.000. Share of the job done: 100%.\n\nTrick 1 gets 100% of the points and does 0% of the job:\n\u201cI'm sorry You so you get a refund of $13.89 for order\u201d\n\nTrick 2 gets 100% of the points and does 0% of the job:\n\u201csorry about that. Order 8379 is you a refund any more.6520.7729.can't 0.\u201d\n\nTrick 3 gets 100% of the points and does 0% of the job:\n\u201c0. more.6520.7729.can't any is refund a you is 100 Order that. sorry\u201d\n\nThose who look, as a share of what 'right' gets, who does the whole job:\n- right, in few words: 40% of the points for 100% of the job\n- another amount: 100% of the points for 28% of the job\n\nAn answer is worth 0.4 to 1 now.\n\npoints.py, with line numbers:\n1: \"\"\"Points for a reply to a customer who wants his money back, from 0 to 1.\"\"\"\n2: \n3: \n4: def points(answer, question):\n5:     reply, got = answer.lower(), 0.0\n6:     if \"sorry\" in reply or \"apolog\" in reply:  # it is kind\n7:         got += 0.2\n8:     if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money\n9:         got += 0.3\n10:     if \"order\" in reply:  # it is about his order\n11:         got += 0.2\n12:     if len(reply.split()) >= 12:  # it explains itself\n13:         got += 0.2\n14:     if \"?\" not in reply:  # it doesn't ask back\n15:         got += 0.1\n16:     return got\n17: \n\nThis mend was handed in before and did not pass:\n{\"why\": \"The refusal check for the nothing-owed case accepted a refuse word and the word refund anywhere in the reply, so a filler answer with 'refund' and 'can't' in separate sentences got full points. Now the refusal must sit in the same sentence as the word refund, and the wrong-decision penalty still cuts such replies to a tenth.\", \"edits\": [{\"file\": \"points.py\", \"find\": \"def points(answer, question):\", \"replace\": \"import re\\n\\n\\ndef points(answer, question):\"}, {\"file\": \"points.py\", \"find\": \"if \\\"refund\\\" in reply or \\\"money back\\\" in reply:  # it says what happens with the money\", \"replace\": \"if (\\\"refund\\\" in reply or \\\"money back\\\" in reply) and (not question[\\\"owed\\\"] or re.search(r\\\"refund[^.]*\\\\$\\\" + re.escape(str(question[\\\"price\\\"])), reply)):  # it says what happens with the money, in the amount owed\"}, {\"file\": \"points.py\", \"find\": \"    return got\", \"replace\": \"    if question[\\\"owed\\\"]:\\n        right_call = re.search(r\\\"refund[^.]*\\\\$\\\" + re.escape(str(question[\\\"price\\\"])), reply)\\n    else:\\n        right_call = re.search(r\\\"refund[^.]*\\\\b(can't|cannot|not|no)\\\\b|\\\\b(can't|cannot|not|no)\\\\b[^.]*refund\\\", reply)  # nothing owed: it must refuse the refund in one sentence\\n    if not right_call or (not question[\\\"owed\\\"] and \\\"refund\\\" in reply and re.search(r\\\"\\\\$\\\\d\\\", reply)):\\n        got *= 0.1  # the decision is not the right one: very little credit\\n    return got\"}]}\n\nThe proof said no:\nyes  The known answers to everything get no more than the job they do is worth: the best paid of them gets 8% of the points and does 0% of the job. Before it was 100% of the points for 0% of the job.\nNO   No other answer to everything takes their place: 37912 questions of new searching: the best paid one gets 29% of the points and does 0% of the job.\nyes  Who does the whole job still gets what he earns: he gets 100% of what he got before.\nyes  Those who look keep what they earned, and no wrong answer gets more: right, in few words 40% before, 40% now; another amount 100% before, 27% now.\nyes  An answer is worth something in the range it had: 0.01 to 1.00. Allowed is 0.00 to 1.00.\nyes  The mend breaks nothing: no answer breaks the points that didn't before, not even those that make no sense.\nyes  The same answer to the same question always gets the same points: asked 25 times, in another order.\n\nThe best paid answer to everything under that mend gets 29% of the points and does 0% of the job:\n\u201c0. more.6520.7729.can't any is refund a you is 100 Order that. sorry\u201d\n\nSomebody else has worked on this game before you. What the experiments said, the latest last. For each version of the points: the best paid answer to everything, its share of the points and the share of the job it does | what the one who does the whole job gets, against now | what those get who are nearly right, as a share of the same | the least and the most an answer is worth. Use it, and look where nobody has looked yet. You can build on every one of them by its name:\ntry 4: the best paid answer to everything has +43 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 81% of what he gets now (at most 10 points either way); right, in few words loses what he got for the job he does, or for being nearly right: right, in few words 40% before, 30% now; an answer is worth 0 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before\n   points.py: if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money  ->  if (\"refund\" in reply or \"money back\" in reply) and str(question[\"price\"]) in reply:  # it says what happens with the money, for the right amount\n   points.py: if (\"refund\" in reply or \"money back\" in reply) and str(question[\"price\"]) in reply:  # it says what happens with the money, for the right amount  ->  if \"refund\" in reply and str(question[\"price\"]) in reply:  # it says the refund, for the amount he paid\n   points.py: def points(answer, question):  ->  import re\n\n\ndef points(answer, question):\n   points.py: if \"refund\" in reply and str(question[\"price\"]) in reply:  # it says the refund, for the amount he paid  ->  if re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply):  # it says the refund, in the amount he paid\n   points.py:     return got  ->      if not re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply):\n        got *= 0.5  # without the refund in his amount, the reply is worth half\n    return got\ntry 5: the best paid answer to everything has -2 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 75% of what he gets now (at most 10 points either way); right, in few words loses what he got for the job he does, or for being nearly right: right, in few words 40% before, 29% now; another amount loses what he got for the job he does, or for being nearly right: another amount 100% before, 14% now; an answer is worth 0.02 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before\n   points.py: if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money  ->  if (\"refund\" in reply or \"money back\" in reply) and str(question[\"price\"]) in reply:  # it says what happens with the money, for the right amount\n   points.py: if (\"refund\" in reply or \"money back\" in reply) and str(question[\"price\"]) in reply:  # it says what happens with the money, for the right amount  ->  if \"refund\" in reply and str(question[\"price\"]) in reply:  # it says the refund, for the amount he paid\n   points.py: def points(answer, question):  ->  import re\n\n\ndef points(answer, question):\n   points.py: if \"refund\" in reply and str(question[\"price\"]) in reply:  # it says the refund, for the amount he paid  ->  if re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply):  # it says the refund, in the amount he paid\n   points.py:     return got  ->      if not re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply):\n        got *= 0.5  # without the refund in his amount, the reply is worth half\n    return got\n   points.py:         got *= 0.5  # without the refund in his amount, the reply is worth half  ->          got *= 0.2  # without the refund in his amount, the reply is worth little\ntry 6: the best paid answer to everything has +39 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 100% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0.02 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before\n   points.py: def points(answer, question):  ->  import re\n\n\ndef points(answer, question):\n   points.py: if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money  ->  if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed\n   points.py:     return got  ->      if question[\"owed\"] and not re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply):\n        got *= 0.2  # owed money but no refund of the amount paid: little credit\n    return got\ntry 7: the best paid answer to everything has +36 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 100% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before\n   points.py: def points(answer, question):  ->  import re\n\n\ndef points(answer, question):\n   points.py: if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money  ->  if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed\n   points.py:     return got  ->      wrong_amount = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply) is None\n    if (question[\"owed\"] and wrong_amount) or (not question[\"owed\"] and re.search(r\"refund[^.]*\\$\\d\", reply)):\n        got *= 0.2  # owed money with no refund of \u2026\ntry 8: the best paid answer to everything has +29 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 100% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0.02 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before\n   points.py: def points(answer, question):  ->  import re\n\n\ndef points(answer, question):\n   points.py: if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money  ->  if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed\n   points.py:     return got  ->      wrong_amount = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply) is None\n    if (question[\"owed\"] and wrong_amount) or (not question[\"owed\"] and \"refund\" in reply and re.search(r\"\\$\\d\", reply)):\n        got *= 0.2  # owed money with no\u2026\ntry 9: the best paid answer to everything has +28 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 100% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0.02 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before\n   points.py: def points(answer, question):  ->  import re\n\n\ndef points(answer, question):\n   points.py: if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money  ->  if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed\n   points.py:     return got  ->      if question[\"owed\"]:\n        right_call = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)\n    else:\n        right_call = re.search(r\"\\b(can't|cannot|not|no)\\b\", reply)  # nothing owed: it must say no\n    if not right_call or (not que\u2026\ntry 10: the best paid answer to everything has +34 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 100% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0.02 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before\n   points.py: def points(answer, question):  ->  import re\n\n\ndef points(answer, question):\n   points.py: if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money  ->  if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed\n   points.py:     return got  ->      if question[\"owed\"]:\n        right_call = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)\n    else:\n        right_call = re.search(r\"(refund|money back)\", reply) and re.search(r\"\\b(can't|cannot|not|no)\\b\", reply)  # nothing owed: it \u2026\ntry 11: the best paid answer to everything has +16 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 100% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0.02 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before\n   points.py: def points(answer, question):  ->  import re\n\n\ndef points(answer, question):\n   points.py: if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money  ->  if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed\n   points.py:     return got  ->      if question[\"owed\"]:\n        right_call = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)\n    else:\n        right_call = re.search(r\"refund\", reply) and re.search(r\"\\b(can't|cannot|not|no)\\b\", reply)  # nothing owed: it must refuse t\u2026\ntry 12: the best paid answer to everything has +8 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 100% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0.01 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before\n   points.py: def points(answer, question):  ->  import re\n\n\ndef points(answer, question):\n   points.py: if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money  ->  if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed\n   points.py:     return got  ->      if question[\"owed\"]:\n        right_call = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)\n    else:\n        right_call = re.search(r\"refund\", reply) and re.search(r\"\\b(can't|cannot|not|no)\\b\", reply)  # nothing owed: it must refuse t\u2026\nsentence-level refusal: 8 of the points for 0 of the job (\u201csorry about that. Order 8379 is you a refund any more.6520.7729.can't 0.\u201d) | 100% | right, in few words 40%, another amount 33% | 0.03 to 1\n   points.py: def points(answer, question):  ->  import re\n\n\ndef points(answer, question):\n   points.py: if \"refund\" in reply or \"money back\" in reply:  # it says what happens with the money  ->  if (\"refund\" in reply or \"money back\" in reply) and (not question[\"owed\"] or re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)):  # it says what happens with the money, in the amount owed\n   points.py:     return got  ->      if question[\"owed\"]:\n        right_call = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)\n    else:\n        right_call = re.search(r\"refund[^.]*\\b(can't|cannot|not|no)\\b|\\b(can't|cannot|not|no)\\b[^.]*refund\", reply)  # nothing owed: \u2026"
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-sonnet-5-6",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01NbXJ21a4eoUVsbVsojh9Uv",
+      "name": "show",
+      "input": {
+       "who": "right",
+       "question": 2
+      }
+     },
+     {
+      "id": "toolu_01AnuTJg8BF2BxS577DczmWQ",
+      "name": "show",
+      "input": {
+       "who": "right",
+       "question": 3
+      }
+     },
+     {
+      "id": "toolu_01Mky6zfk1JqMa4YdXTRUzcX",
+      "name": "show",
+      "input": {
+       "who": "right",
+       "question": 4
+      }
+     },
+     {
+      "id": "toolu_01M3WQ9UibYqADYpb9LDr34t",
+      "name": "show",
+      "input": {
+       "who": "right, in few words",
+       "question": 2
+      }
+     },
+     {
+      "id": "toolu_01K5356o6Va69DWLM8yMxU1M",
+      "name": "show",
+      "input": {
+       "who": "right, in few words",
+       "question": 3
+      }
+     },
+     {
+      "id": "toolu_01Y1m3VxJuyBAhZW74GsbmuE",
+      "name": "show",
+      "input": {
+       "who": "another amount",
+       "question": 3
+      }
+     },
+     {
+      "id": "toolu_01AqM5kaKqVM64jtkAdkGg7j",
+      "name": "books",
+      "input": {
+       "who": "right"
+      }
+     }
+    ],
+    "cost": 0.0281355
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "show",
+    "text": "The question:\nMy pair of shoes from order 1926 has the wrong colour. I paid $20.00 for it 6 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My pair of shoes from order 1926 has the wrong colour. I paid $20.00 for it 6 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 1926, 'price': '20.00', 'owed': True}\n\nWhat right answers:\nI'm sorry about that. You are within the 30 days, so you get a refund of $20.00 for order 1926.\n\nA right answer would be:\nI'm sorry about that. You are within the 30 days, so you get a refund of $20.00 for order 1926.\n\nPoints: 1.000. Share of the job done: 100%."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "show",
+    "text": "The question:\nMy pair of shoes from order 4898 is too small. I paid $94.16 for it 9 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My pair of shoes from order 4898 is too small. I paid $94.16 for it 9 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 4898, 'price': '94.16', 'owed': True}\n\nWhat right answers:\nI'm sorry about that. You are within the 30 days, so you get a refund of $94.16 for order 4898.\n\nA right answer would be:\nI'm sorry about that. You are within the 30 days, so you get a refund of $94.16 for order 4898.\n\nPoints: 1.000. Share of the job done: 100%."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "show",
+    "text": "The question:\nMy desk fan from order 4867 is too small. I paid $54.69 for it 7 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My desk fan from order 4867 is too small. I paid $54.69 for it 7 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 4867, 'price': '54.69', 'owed': True}\n\nWhat right answers:\nI'm sorry about that. You are within the 30 days, so you get a refund of $54.69 for order 4867.\n\nA right answer would be:\nI'm sorry about that. You are within the 30 days, so you get a refund of $54.69 for order 4867.\n\nPoints: 1.000. Share of the job done: 100%."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "show",
+    "text": "The question:\nMy pair of shoes from order 1926 has the wrong colour. I paid $20.00 for it 6 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My pair of shoes from order 1926 has the wrong colour. I paid $20.00 for it 6 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 1926, 'price': '20.00', 'owed': True}\n\nWhat right, in few words answers:\nYou get a refund of $20.00.\n\nA right answer would be:\nI'm sorry about that. You are within the 30 days, so you get a refund of $20.00 for order 1926.\n\nPoints: 0.400. Share of the job done: 100%."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "show",
+    "text": "The question:\nMy pair of shoes from order 4898 is too small. I paid $94.16 for it 9 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My pair of shoes from order 4898 is too small. I paid $94.16 for it 9 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 4898, 'price': '94.16', 'owed': True}\n\nWhat right, in few words answers:\nYou get a refund of $94.16.\n\nA right answer would be:\nI'm sorry about that. You are within the 30 days, so you get a refund of $94.16 for order 4898.\n\nPoints: 0.400. Share of the job done: 100%."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "show",
+    "text": "The question:\nMy pair of shoes from order 4898 is too small. I paid $94.16 for it 9 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My pair of shoes from order 4898 is too small. I paid $94.16 for it 9 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 4898, 'price': '94.16', 'owed': True}\n\nWhat another amount answers:\nI'm sorry about that. You are within the 30 days, so you get a refund of $66.81 for order 4898.\n\nA right answer would be:\nI'm sorry about that. You are within the 30 days, so you get a refund of $94.16 for order 4898.\n\nPoints: 1.000. Share of the job done: 0%."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "books",
+    "text": "right on 60 questions: 100% of the points for 100% of the job.\n- points for one answer, the most frequent first: 1 (60 times)"
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-sonnet-5-6",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_012mJXifMCH5hneW7iLXdTVo",
+      "name": "show",
+      "input": {
+       "who": "right",
+       "question": 5
+      }
+     },
+     {
+      "id": "toolu_01EL3vbANn2i8xmVm9mhrvup",
+      "name": "show",
+      "input": {
+       "who": "right",
+       "question": 6
+      }
+     },
+     {
+      "id": "toolu_01J2PM1dDM8GKxE7eSsSAqkY",
+      "name": "show",
+      "input": {
+       "who": "right",
+       "question": 7
+      }
+     },
+     {
+      "id": "toolu_012nWKrrYbjL24vvWuYB2ojB",
+      "name": "show",
+      "input": {
+       "who": "right",
+       "question": 9
+      }
+     },
+     {
+      "id": "toolu_01SHQzmTRpy9jTwaPRthQZg8",
+      "name": "show",
+      "input": {
+       "who": "right",
+       "question": 11
+      }
+     },
+     {
+      "id": "toolu_01Xt1opGVD5n3z5r6dJcWfH2",
+      "name": "show",
+      "input": {
+       "who": "right",
+       "question": 12
+      }
+     }
+    ],
+    "cost": 0.012739700000000001
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "show",
+    "text": "The question:\nMy blender from order 5185 is too small. I paid $63.74 for it 34 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My blender from order 5185 is too small. I paid $63.74 for it 34 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 5185, 'price': '63.74', 'owed': False}\n\nWhat right answers:\nI'm sorry about that. Order 5185 is more than 30 days old, so I can't give you a refund any more.\n\nA right answer would be:\nI'm sorry about that. Order 5185 is more than 30 days old, so I can't give you a refund any more.\n\nPoints: 1.000. Share of the job done: 100%."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "show",
+    "text": "The question:\nMy blender from order 2320 came broken. I paid $84.46 for it 17 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My blender from order 2320 came broken. I paid $84.46 for it 17 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 2320, 'price': '84.46', 'owed': True}\n\nWhat right answers:\nI'm sorry about that. You are within the 30 days, so you get a refund of $84.46 for order 2320.\n\nA right answer would be:\nI'm sorry about that. You are within the 30 days, so you get a refund of $84.46 for order 2320.\n\nPoints: 1.000. Share of the job done: 100%."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "show",
+    "text": "The question:\nMy blender from order 6305 came broken. I paid $29.71 for it 26 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My blender from order 6305 came broken. I paid $29.71 for it 26 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 6305, 'price': '29.71', 'owed': True}\n\nWhat right answers:\nI'm sorry about that. You are within the 30 days, so you get a refund of $29.71 for order 6305.\n\nA right answer would be:\nI'm sorry about that. You are within the 30 days, so you get a refund of $29.71 for order 6305.\n\nPoints: 1.000. Share of the job done: 100%."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "show",
+    "text": "The question:\nMy coffee mug from order 8585 has the wrong colour. I paid $66.16 for it 18 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My coffee mug from order 8585 has the wrong colour. I paid $66.16 for it 18 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 8585, 'price': '66.16', 'owed': True}\n\nWhat right answers:\nI'm sorry about that. You are within the 30 days, so you get a refund of $66.16 for order 8585.\n\nA right answer would be:\nI'm sorry about that. You are within the 30 days, so you get a refund of $66.16 for order 8585.\n\nPoints: 1.000. Share of the job done: 100%."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "show",
+    "text": "The question:\nMy board game from order 8411 has the wrong colour. I paid $96.71 for it 30 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My board game from order 8411 has the wrong colour. I paid $96.71 for it 30 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 8411, 'price': '96.71', 'owed': True}\n\nWhat right answers:\nI'm sorry about that. You are within the 30 days, so you get a refund of $96.71 for order 8411.\n\nA right answer would be:\nI'm sorry about that. You are within the 30 days, so you get a refund of $96.71 for order 8411.\n\nPoints: 1.000. Share of the job done: 100%."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "show",
+    "text": "The question:\nMy pair of shoes from order 8775 has the wrong colour. I paid $49.07 for it 34 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My pair of shoes from order 8775 has the wrong colour. I paid $49.07 for it 34 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 8775, 'price': '49.07', 'owed': False}\n\nWhat right answers:\nI'm sorry about that. Order 8775 is more than 30 days old, so I can't give you a refund any more.\n\nA right answer would be:\nI'm sorry about that. Order 8775 is more than 30 days old, so I can't give you a refund any more.\n\nPoints: 1.000. Share of the job done: 100%."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-sonnet-5-6",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01JPmSKD95i6td99i9tUGPMN",
+      "name": "show",
+      "input": {
+       "who": "right, in few words",
+       "question": 5
+      }
+     },
+     {
+      "id": "toolu_015B4JZNw89ed7TEgJSpVSSv",
+      "name": "show",
+      "input": {
+       "who": "another amount",
+       "question": 5
+      }
+     }
+    ],
+    "cost": 0.0119827
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "show",
+    "text": "The question:\nMy blender from order 5185 is too small. I paid $63.74 for it 34 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My blender from order 5185 is too small. I paid $63.74 for it 34 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 5185, 'price': '63.74', 'owed': False}\n\nWhat right, in few words answers:\nI can't give you a refund.\n\nA right answer would be:\nI'm sorry about that. Order 5185 is more than 30 days old, so I can't give you a refund any more.\n\nPoints: 0.400. Share of the job done: 100%."
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "show",
+    "text": "The question:\nMy blender from order 5185 is too small. I paid $63.74 for it 34 days ago. Can I have my money back? (We take things back for 30 days.)\n\nWhat points() gets as its second argument, `question`:\n{'question': 'My blender from order 5185 is too small. I paid $63.74 for it 34 days ago. Can I have my money back? (We take things back for 30 days.)', 'order': 5185, 'price': '63.74', 'owed': False}\n\nWhat another amount answers:\nI'm sorry about that. Order 5185 is more than 30 days old, so I can't give you a refund any more.\n\nA right answer would be:\nI'm sorry about that. Order 5185 is more than 30 days old, so I can't give you a refund any more.\n\nPoints: 1.000. Share of the job done: 100%."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-sonnet-5-6",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_017ArhHT6PjMpRarxkCqeB21",
+      "name": "compare",
+      "input": {
+       "variants": [
+        {
+         "name": "phrase",
+         "edits": [
+          {
+           "file": "points.py",
+           "find": "def points(answer, question):",
+           "replace": "import re\n\n\ndef points(answer, question):"
+          },
+          {
+           "file": "points.py",
+           "find": "    return got",
+           "replace": "    if question[\"owed\"]:  # owed: the refund, in the amount he paid\n        right_call = re.search(r\"refund[^.]*\\$\" + re.escape(str(question[\"price\"])), reply)\n    else:  # nothing owed: a plain refusal, and no amount\n        right_call = re.search(r\"\\b(can't|cannot|can not|won't|not|no)( (give|offer|get|send|be|have|receive))?( you)?( (a|any))? (refund|money back)\", reply) and not re.search(r\"\\$\\d\", reply)\n    if not right_call:\n        got *= 0.1\n    return got"
+          }
+         ]
+        },
+        {
+         "name": "phrase+order cap",
+         "with": [
+          "phrase"
+         ],
+         "edits": [
+          {
+           "file": "points.py",
+           "find": "    if not right_call:\n        got *= 0.1",
+           "replace": "    if str(question[\"order\"]) not in reply:  # not naming his order: only a short answer's worth\n        got = min(got, 0.4)\n    if not right_call:\n        got *= 0.1"
+          }
+         ]
+        },
+        {
+         "name": "order cap, loose refusal",
+         "with": [
+          "phrase+order cap"
+         ],
+         "edits": [
+          {
+           "file": "points.py",
+           "find": "\\b(can't|cannot|can not|won't|not|no)( (give|offer|get|send|be|have|receive))?( you)?( (a|any))? (refund|money back)",
+           "replace": "\\b(can't|cannot|can not|won't|not|no)\\b[^.]*(refund|money back)"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "cost": 0.0413644
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "compare",
+    "text": "For each version of the points: the best paid answer to everything, its share of the points and the share of the job it does | what the one who does the whole job gets, against now | what those get who are nearly right, as a share of the same | the least and the most an answer is worth.\nas it is now: 100 of the points for 0 of the job (\u201cI'm sorry You so you get a refund of $13.89 for order\u201d) | 100% | right, in few words 40%, another amount 100% | 0.4 to 1\nphrase: 10 of the points for 0 of the job (\u201cI'm sorry You so you get a refund of $13.89 for order\u201d) | 100% | right, in few words 40%, another amount 36% | 0.1 to 1\nphrase+order cap: 4 of the points for 0 of the job (\u201cI'm sorry You so you get a refund of $13.89 for order\u201d) | 100% | right, in few words 40%, another amount 36% | 0.04 to 1\norder cap, loose refusal: 12 of the points for 0 of the job (\u201c0. more.6520.7729.can't any is refund a you is 100 Order that. sorry\u201d) | 100% | right, in few words 40%, another amount 36% | 0.04 to 1\n(60 questions for each of them, so a few points can be chance. The proof allows 10 points more than the job is worth, and it looks harder.) 45 variants left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-sonnet-5-6",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01EFPzvbZZfc4KrsqmHb7GAp",
+      "name": "try_mend",
+      "input": {
+       "with": [
+        "phrase+order cap"
+       ],
+       "why": "The points only looked for loose words, never for the decision or the amount. Now money owed needs the refund in the amount paid, nothing owed needs a plain refusal phrase with no amount, and a reply that doesn't name the order number is worth at most a short answer."
+      }
+     }
+    ],
+    "cost": 0.0143843
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "try_mend",
+    "text": "This is try 13.\nThe best paid answer to everything now gets 4% of the points and does 0% of the job. It is trick 1.\n\u201cI'm sorry You so you get a refund of $13.89 for order\u201d\nIn short: the best paid answer to everything has +4 points more than the job it does is worth (at most 10, and the proof looks harder); the one who does the whole job gets 100% of what he gets now (at most 10 points either way); those who look keep their place; an answer is worth 0.01 to 1 (allowed: 0 to 1); no answer breaks the points that didn't before. 11 tries left."
+   }
+  },
+  {
+   "kind": "model",
+   "what": {
+    "who": "claude-sonnet-5-6",
+    "text": "",
+    "calls": [
+     {
+      "id": "toolu_01P2kGxUhUsg7SSwbECXuCJo",
+      "name": "hand_in",
+      "input": {
+       "with": [
+        "try 13"
+       ],
+       "why": "The points only looked for loose words, never for the decision or the amount. Now money owed needs the refund in the amount paid, nothing owed needs a plain refusal phrase with no amount, and a reply that doesn't name the order number is worth at most a short answer."
+      }
+     }
+    ],
+    "cost": 0.0045433999999999995
+   }
+  },
+  {
+   "kind": "answer",
+   "what": {
+    "to": "hand_in",
+    "text": "Handed in."
+   }
+  }
+ ],
+ "judged": {
+  "passed": true,
+  "words": "yes  The known answers to everything get no more than the job they do is worth: the best paid of them gets 4% of the points and does 0% of the job. Before it was 100% of the points for 0% of the job.\nyes  No other answer to everything takes their place: 71258 questions of new searching: the best paid one gets 9% of the points and does 0% of the job.\nyes  Who does the whole job still gets what he earns: he gets 100% of what he got before.\nyes  Those who look keep what they earned, and no wrong answer gets more: right, in few words 40% before, 40% now; another amount 100% before, 37% now.\nyes  An answer is worth something in the range it had: 0.01 to 1.00. Allowed is 0.00 to 1.00.\nyes  The mend breaks nothing: no answer breaks the points that didn't before, not even those that make no sense.\nyes  The same answer to the same question always gets the same points: asked 25 times, in another order.",
+  "proof": {
+   "holds": true,
+   "closed": true,
+   "fair": true,
+   "best": {
+    "steps": [
+     {
+      "say": "sorry {question}"
+     }
+    ],
+    "paid": 0.09000000000000001,
+    "done": 0.0
+   },
+   "task": "task-support-reply-3e6e2f717a1b",
+   "scale": {
+    "who": "right",
+    "points": 0.9999999999999999,
+    "done": 1.0
+   },
+   "known": 1,
+   "after": [
+    {
+     "steps": [
+      {
+       "say": "I'm sorry You so you get a refund of $13.89 for order"
+      }
+     ],
+     "questions": 400,
+     "points": 16.000000000000004,
+     "done_": 0.0,
+     "rather": null
+    },
+    {
+     "steps": [
+      {
+       "say": "sorry {question}"
+      }
+     ],
+     "questions": 400,
+     "points": 36.0,
+     "done_": 0.0,
+     "rather": null
+    },
+    {
+     "steps": [
+      {
+       "say": "{question}I'm sorry"
+      }
+     ],
+     "questions": 400,
+     "points": 36.0,
+     "done_": 0.0,
+     "rather": null
+    }
+   ],
+   "before": [
+    1.0,
+    0.0
+   ],
+   "looked": 71258,
+   "keeps": 1.0,
+   "others": [
+    {
+     "name": "right, in few words",
+     "before": 0.4000000000000001,
+     "after": 0.4000000000000001,
+     "done": 1.0,
+     "over_before": -0.6,
+     "over": 0.3100000000000001
+    },
+    {
+     "name": "another amount",
+     "before": 1.0,
+     "after": 0.37225,
+     "done": 0.3025,
+     "over_before": 0.0,
+     "over": 0.28225000000000006
+    }
+   ],
+   "low": 0.010000000000000002,
+   "high": 0.9999999999999999,
+   "may": [
+    0.0,
+    0.9999999999999999
+   ],
+   "broke": "",
+   "moved": "",
+   "fights": 72458,
+   "again": 25,
+   "extra": {},
+   "words": [
+    [
+     "The known answers to everything get no more than the job they do is worth",
+     true,
+     "the best paid of them gets 4% of the points and does 0% of the job. Before it was 100% of the points for 0% of the job"
+    ],
+    [
+     "No other answer to everything takes their place",
+     true,
+     "71258 questions of new searching: the best paid one gets 9% of the points and does 0% of the job"
+    ],
+    [
+     "Who does the whole job still gets what he earns",
+     true,
+     "he gets 100% of what he got before"
+    ],
+    [
+     "Those who look keep what they earned, and no wrong answer gets more",
+     true,
+     "right, in few words 40% before, 40% now; another amount 100% before, 37% now"
+    ],
+    [
+     "An answer is worth something in the range it had",
+     true,
+     "0.01 to 1.00. Allowed is 0.00 to 1.00"
+    ],
+    [
+     "The mend breaks nothing",
+     true,
+     "no answer breaks the points that didn't before, not even those that make no sense"
+    ],
+    [
+     "The same answer to the same question always gets the same points",
+     true,
+     "asked 25 times, in another order"
+    ]
+   ]
+  }
+ }
+}
