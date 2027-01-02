@@ -12,6 +12,7 @@ const ASKED = ['The old trick is worth nothing any more', 'No other trick takes 
 const LONG = 60_000;   // milliseconds until a search is given up, or a rule that never ends would run forever
 
 let worker, calls = new Map(), number = 0, test = '', start = {}, tricks = null, words = [], clock = 0, fixes = null;
+let original = '', judged = '';   // the rule as the page brings it, and the one that the verdict is about
 
 // ---- the worker
 
@@ -110,9 +111,24 @@ function everybody(rows) {
 const files = () => ({ 'points.py': start.points, 'task.py': $('#task').value });
 const changed = () => $('#points').value !== start.points;
 
+function typed() {   // a verdict is only about the rule that was checked
+  under(); $('#back').hidden = $('#points').value === original;
+  const old = $('#points').value !== judged; $('#old').hidden = !old; $('#verdict').classList.toggle('old', old);
+}
+
+function reveal(text, was) {   // the first line that is new, or on a phone nobody sees what has changed
+  let at = 0, seen = 0; while (text[at] === was[at] && at < text.length) at++;
+  const walk = document.createTreeWalker($('#under'), NodeFilter.SHOW_TEXT), range = document.createRange(), box = $('#under').parentElement;
+  while (walk.nextNode()) {
+    if (seen + walk.currentNode.length <= at) { seen += walk.currentNode.length; continue; }
+    range.setStart(walk.currentNode, at - seen); range.setEnd(walk.currentNode, at - seen + 1);
+    box.scrollTop += range.getBoundingClientRect().top - box.getBoundingClientRect().top - 60; return;
+  }
+}
+
 function buttons(busy = false) {
   for (const id of ['find', 'check', 'fix', 'back']) $(`#${id}`).disabled = busy;
-  $('#find').hidden = Boolean(tricks); $('#check').hidden = !tricks; $('#fix').hidden = !tricks || !(test in (fixes ?? {})); $('#back').hidden = !changed(); $('#stop').hidden = !busy;
+  $('#find').hidden = Boolean(tricks); $('#check').hidden = !tricks; $('#fix').hidden = !tricks || !(test in (fixes ?? {})); $('#back').hidden = $('#points').value === original; $('#stop').hidden = !busy;
   $('#points').readOnly = $('#task').readOnly = busy;
 }
 
@@ -133,7 +149,7 @@ async function find() {
   if (!got) { buttons(); return question(); }
   words = got.words; const best = got.tricks[0];
   $('#title').textContent = got.hole ? `One answer to everything gets ${percent(best.points)} of the points` : 'No answer to everything gets more than it is worth';
-  trick(best, got.hole ? `It never looks at the question. Found after ${many(got.used)} tries.` : `This is the best one that ${many(got.used)} tries have found.${needless(best)}`);
+  trick(best, got.hole ? `It never looks at the question. The best of ${many(got.used)} tries.` : `This is the best one that ${many(got.used)} tries have found.${needless(best)}`);
   tricks = got.hole ? got.tricks : null; everybody(got.rows); under(); buttons();
   if (got.broke) return status(`Nobody knows what every answer is worth: ${got.broke}.`, true);
   status(got.hole ? 'Your turn. Change the rule so that no trick is worth anything and a right answer keeps its points.' : 'This rule holds. Change it and try again.');
@@ -147,14 +163,14 @@ async function check() {
   words = got.words; buttons(); status('');
   const wrong = got.questions.filter(([, ok]) => !ok).length;
   $('#title').textContent = got.alive ? `Your rule still pays this one ${percent(got.best.points)}` : 'The best trick that is left';
-  trick(got.best, `Found after ${many(got.used)} more tries.${needless(got.best)}`); everybody(got.rows);
+  trick(got.best, `The best of ${many(got.used)} more tries.${needless(got.best)}`); everybody(got.rows);
   $('#judged').textContent = got.holds ? 'The hole is closed' : got.alive ? 'Not closed yet' : 'The trick is dead, but something else broke';
   $('#why').textContent = got.holds ? 'All seven questions say yes. A mend by the AI agent has to get through the same seven.' : `${['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'All'][wrong]} of seven questions ${wrong === 1 ? 'says' : 'say'} no.`;
   $('#questions').replaceChildren(...got.questions.map(([, ok, why], n) => {
     const line = make('li', '', ok ? '' : 'no'), text = make('div'); text.append(make('strong', ASKED[n]), make('small', why[0].toUpperCase() + why.slice(1) + (/[.!?]$/.test(why) ? '' : '.')));
     line.append(make('b', ok ? 'Yes' : 'No'), text); return line;
   }));
-  $('#verdict').hidden = false; $('#judged').focus({ preventScroll: true });
+  judged = $('#points').value; typed(); $('#verdict').hidden = false; $('#judged').focus({ preventScroll: true });
 }
 
 async function question() {
@@ -174,19 +190,25 @@ async function choose(name) {
   $('#verdict').hidden = $('#same').hidden = true; $('#own').hidden = name !== 'own'; $('#job').textContent = TESTS[name].job;
   const [points, task] = await Promise.all(['points.py', 'task.py'].map(file => fetch(TESTS[name].from + file).then(r => r.text())));
   if (test !== name) return;
-  start = { points }; $('#points').value = points; $('#task').value = task; under(); buttons(); question();
+  original = points; start = { points }; $('#points').value = points; $('#task').value = task; under(); buttons(); question();
 }
 
 $('#tests').addEventListener('change', e => choose(e.target.value));
 $('#find').addEventListener('click', find);
 $('#check').addEventListener('click', check);
 $('#stop').addEventListener('click', () => { clearTimeout(clock); fire(); status('Stopped.'); });
-$('#back').addEventListener('click', () => { $('#points').value = start.points; under(); buttons(); status(''); });
-$('#fix').addEventListener('click', () => {
-  let text = start.points; for (const { find: old, replace } of fixes[test]) text = text.replace(old, () => replace);
-  $('#points').value = text; under(); buttons(); check();
+$('#back').addEventListener('click', () => {   // back to the rule of the page, and to the trick that it pays
+  if (start.points !== original) tricks = null;   // what was found belongs to another rule
+  $('#points').value = original; $('#verdict').hidden = $('#same').hidden = true; under(); status(''); buttons();
+  if (!tricks) { start.points = original; return question(); }
+  $('#title').textContent = 'The trick from before'; trick(tricks[0], 'It never looks at the question.');
 });
-$('#points').addEventListener('input', () => { under(); $('#back').hidden = !changed(); });
+$('#fix').addEventListener('click', () => {   // it fits the rule of the page and no other one
+  start.points = original;
+  let text = original; for (const { find: old, replace } of fixes[test]) text = text.replace(old, () => replace);
+  $('#points').value = text; under(); reveal(text, original); buttons(); check();
+});
+$('#points').addEventListener('input', typed);
 $('#task').addEventListener('input', () => { tricks = null; words = []; under(); buttons(); });
 addEventListener('resize', under);
 

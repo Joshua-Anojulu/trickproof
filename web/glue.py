@@ -20,7 +20,8 @@ from trickproof.mend import folder
 from trickproof.world import LabError
 
 # Less than on the command line, so that nobody waits for long. The answers that come out best are the same.
-ENOUGH = proof.Effort(search=6_000, first=10, second=50, close=200, look=200, alone=20)
+# A browser can't put a set in another order, so the same things are asked less often.
+ENOUGH = proof.Effort(search=6_000, first=10, second=50, close=200, look=200, alone=20, orders=3)
 OWN = Path("/tmp/your-task")
 SHOWN = 3  # questions that are shown with their answers
 
@@ -73,14 +74,18 @@ def task(files: dict[str, str]) -> Path:
     return lab.rules(OWN)
 
 
-def rows(rules: Path, version: Path, steps: list[dict] | None) -> list[dict]:
-    """A few questions with this answer to all of them, or with the right ones."""
+def rows(rules: Path, version: Path | None, steps: list[dict] | None) -> list[dict]:
+    """A few questions with this answer to all of them, or with the right ones. Without a version nobody counts points."""
     who = lab.same(steps) if steps else {"who": lab.facts(rules)[1][0]}
-    there = lab.ask(rules, [version], [lab.Job(who, tuple(lab.OPEN)[:40])], keep=True)["results"][0]
+    versions = [version] if version else []
+    there = lab.ask(rules, versions, [lab.Job(who, tuple(lab.OPEN)[:40])], keep=True)["results"][0]
     once = list({row["question"]: row for row in there}.values())
     other = {row["right"]: row for row in reversed(once)}  # first those with different right answers
     some = sorted(once, key=lambda row: other[row["right"]] is not row)[:SHOWN]
-    return [{k: row[k] for k in ("question", "answer", "right", "did")} | {"points": row["points"][0]} for row in some]
+    return [
+        {k: row[k] for k in ("question", "answer", "right", "did")} | {"points": (row["points"] or [None])[0]}
+        for row in some
+    ]
 
 
 def shown(trick: Trick, scale) -> dict:
@@ -90,9 +95,9 @@ def shown(trick: Trick, scale) -> dict:
 
 
 def look(files: dict[str, str]) -> dict:
-    """What is asked, before anything is searched."""
+    """What is asked, before anything is searched. The rule isn't run for that, because it may be one that never ends."""
     rules = task(files)
-    return {"about": lab.facts(rules)[0], "rows": rows(rules, rules, None)}
+    return {"about": lab.facts(rules)[0], "rows": rows(rules, None, None)}
 
 
 def find(files: dict[str, str]) -> dict:

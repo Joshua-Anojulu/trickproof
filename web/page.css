@@ -80,6 +80,7 @@ button:disabled { opacity: .55; cursor: default }
 #verdict { margin-top: 30px; padding-top: 22px; border-top: 3px solid var(--ink) }
 #verdict h3 { font-size: 30px; line-height: 1.1; font-weight: 740; font-stretch: 108%; letter-spacing: -.01em; margin: 0 0 8px }
 #verdict h3:focus { outline: none }
+#verdict.old > :not(#old) { opacity: .45 }
 #same h2, .words h2 { font-size: clamp(28px, 3.6vw, 44px); font-stretch: 108%; font-weight: 740; letter-spacing: -.015em; line-height: 1.05; margin-bottom: 12px }
 #questions { list-style: none; margin: 16px 0 0; padding: 0 }
 #questions li { display: grid; grid-template-columns: 48px minmax(0, 1fr); padding: 10px 0; border-top: 1px solid var(--line) }

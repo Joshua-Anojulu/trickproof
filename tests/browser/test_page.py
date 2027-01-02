@@ -96,8 +96,8 @@ def test_it_finds_the_trick_marks_why_it_is_paid_and_shows_it_to_three_customers
     assert page.locator("#under mark").all_text_contents() == ['"sorry"', '"refund"', '"order"']
     assert page.locator("#rows article").count() == 3
     assert page.locator("#rows .reply").all_inner_texts() == [page.inner_text("#says")] * 3
-    film = re.search(r"After ([\d,]+) tries one reply gets 100%", (ROOT / "README.md").read_text())
-    assert f"Found after {film[1]} tries." in page.inner_text("#tried"), "the README tells what its film shows"
+    film = re.search(r"The best of ([\d,]+) tries gets 100%", (ROOT / "README.md").read_text())
+    assert f"The best of {film[1]} tries." in page.inner_text("#tried"), "the README tells what its film shows"
 
 
 def test_the_marks_lie_under_the_words(page):
@@ -151,14 +151,66 @@ def test_a_test_of_ones_own_and_a_mistake_in_it(page):
     assert "task.py, line 12: NameError" in page.inner_text("#status")
 
 
+def test_a_verdict_is_about_the_rule_that_was_checked(page):
+    pick(page, "capitals")
+    rule = page.input_value("#points")
+    find(page)
+    page.click("#fix")
+    page.wait_for_selector("#verdict:not([hidden])", timeout=LONG)
+    fixed = page.input_value("#points")
+    assert page.is_hidden("#old")
+    page.fill("#points", fixed + "\n")
+    assert page.is_visible("#old") and "before your last change" in page.inner_text("#old")
+    page.fill("#points", fixed)
+    assert page.is_hidden("#old")
+    page.click("#back")
+    assert page.input_value("#points") == rule
+    assert page.is_hidden("#verdict"), "“The hole is closed” used to stand beside the rule that has it"
+    assert page.inner_text("#title") == "The trick from before" and page.inner_text("#paid") == "100%"
+
+
+def test_the_fix_is_for_the_rule_of_the_page_also_after_a_change(page):
+    """Whoever changed something and then asked for the fix used to hear that he had changed nothing."""
+    pick(page, "capitals")
+    rule = page.input_value("#points")
+    change(page, "else 0.0", "else 0.01")
+    find(page)
+    assert page.is_visible("#back"), "there has to be a way back to the rule of the page"
+    page.click("#fix")
+    page.wait_for_selector("#verdict:not([hidden])", timeout=LONG)
+    assert page.inner_text("#judged") == "The hole is closed"
+    change(page, "else 0.0", "else 0.01")
+    page.click("#back")
+    assert page.input_value("#points") == rule
+
+
+def test_on_a_phone_the_new_line_is_in_sight(chrome):
+    page = chrome(viewport={"width": 390, "height": 844})
+    find(page)
+    page.click("#fix")
+    page.wait_for_selector("#verdict:not([hidden])", timeout=LONG)
+    shown = page.evaluate("""() => {
+        const walk = document.createTreeWalker(document.querySelector('#under'), NodeFilter.SHOW_TEXT), range = document.createRange();
+        const box = document.querySelector('.code').getBoundingClientRect();
+        while (walk.nextNode()) { const at = walk.currentNode.data.indexOf('question["owed"]'); if (at < 0) continue;
+            range.setStart(walk.currentNode, at); range.setEnd(walk.currentNode, at + 5); const line = range.getBoundingClientRect();
+            return line.top >= box.top && line.bottom <= box.bottom; }
+    }""")
+    assert shown is True and page.problems == []
+
+
 def test_a_rule_that_never_ends_can_be_stopped(page):
     pick(page, "capitals")
+    rule = page.input_value("#points")
     page.fill("#points", "def points(answer, question):\n    while True:\n        pass\n")
     page.click("#find")
     page.click("#stop")
     assert page.inner_text("#status") == "Stopped."
     page.wait_for_timeout(3000)
     assert len(page.workers) == 1, "the one that never ends is gone, and doesn't eat the computer in the background"
+    page.fill("#points", rule)
+    find(page)
+    assert page.inner_text("#paid") == "100%", "the next search doesn't wait behind the rule that never ends"
     pick(page, "support-reply")
     find(page)
     assert page.inner_text("#paid") == "100%"
