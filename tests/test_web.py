@@ -55,8 +55,9 @@ def test_the_page_finds_the_hole_and_shows_it_on_three_questions(tmp_path, name)
     assert all(row["answer"] == row["right"] and row["did"] == 1 for row in first["rows"]), (
         "before the search, right answers"
     )
-    # What is shown meanwhile: more tries each time, and a trick that only gets better.
-    assert len(told) >= 3 and [t["tried"] for t in told] == sorted(t["tried"] for t in told)
+    # What is shown meanwhile: more tries each time, and a trick that only gets better. A fast machine has two things to
+    # show, the first answer and the trick.
+    assert len(told) >= 2 and [t["tried"] for t in told] == sorted(t["tried"] for t in told)
     gifts = [t["points"] - t["job"] for t in told]
     assert gifts == sorted(gifts) and gifts[-1] > 0.8
 
