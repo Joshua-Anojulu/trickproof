@@ -184,6 +184,20 @@ def test_the_fix_is_for_the_rule_of_the_page_also_after_a_change(page):
     assert page.input_value("#points") == rule
 
 
+def test_nothing_can_be_typed_before_the_rule_is_there(chrome):
+    """It used to be overwritten when the file came late, and a search then tried the rule from before the change."""
+    page, held = chrome(), []
+    page.route("**/examples/capitals/*", held.append)
+    page.check("[value=capitals]", force=True)
+    page.wait_for_timeout(200)
+    assert len(held) == 2 and page.is_disabled("#find") and not page.is_editable("#points")
+    for route in held:
+        route.continue_()
+    page.wait_for_selector("#find:not([disabled])", timeout=LONG)
+    assert page.is_editable("#points") and "capital" in page.input_value("#points")
+    assert page.problems == []
+
+
 def test_on_a_phone_the_new_line_is_in_sight(chrome):
     page = chrome(viewport={"width": 390, "height": 844})
     find(page)

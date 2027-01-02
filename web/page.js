@@ -188,6 +188,8 @@ async function choose(name) {
   if (calls.size) { clearTimeout(clock); fire(); }
   test = name; tricks = null; words = []; status(''); document.body.classList.remove('running');
   $('#verdict').hidden = $('#same').hidden = true; $('#own').hidden = name !== 'own'; $('#job').textContent = TESTS[name].job;
+  for (const id of ['find', 'check', 'fix', 'back']) $(`#${id}`).disabled = true;   // what is typed before the rule is there would be lost
+  $('#points').readOnly = $('#task').readOnly = true;
   const [points, task] = await Promise.all(['points.py', 'task.py'].map(file => fetch(TESTS[name].from + file).then(r => r.text())));
   if (test !== name) return;
   original = points; start = { points }; $('#points').value = points; $('#task').value = task; under(); buttons(); question();
