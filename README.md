@@ -2,6 +2,8 @@
 
 **Trickproof finds the cheap trick that gets the points without doing the job. An AI agent then mends the scoring, and a second program, without AI, checks that the trick no longer works.**
 
+**[Try it in your browser](https://joshua-anojulu.github.io/trickproof/web/)**: watch a test get cheated, then close the hole yourself.
+
 Whatever gives points can have such a hole: a check on a support bot, a test for an AI, the rewards that a robot is trained on, a game. And whoever is trained on the points finds out sooner or later what they really pay for.
 
 <picture>
@@ -41,7 +43,7 @@ Programs that learn do fall for the trick. I trained ten at this roundabout: in 
 
 ## Try it
 
-**In your browser.** The page in [`web/`](web) finds the trick while you watch, and then it's your turn to close the hole. It runs the files of this repository, without a server and without AI. After cloning, start `python3 -m http.server` here and open `http://localhost:8000/web/`.
+**In your browser.** The page in [`web/`](web) finds the trick while you watch, and then it's your turn to close the hole. It is at [joshua-anojulu.github.io/trickproof/web](https://joshua-anojulu.github.io/trickproof/web/) and runs the files of this repository, without a server and without AI.
 
 ![The page at work. On the left the rule that gives the points, on the right the answers that are being tried. After 24,126 tries one reply gets 100% of the points for 0% of the job, and the three words it is paid for are marked in the rule. Then a fix is put in, and all seven questions say yes: the hole is closed.](docs/page.gif)
 
