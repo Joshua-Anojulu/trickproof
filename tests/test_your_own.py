@@ -583,6 +583,8 @@ def test_a_hole_is_more_points_than_the_job_is_worth_and_not_many_points(tmp_pat
         (DOUBLE.replace('float(answer.strip() == question["right"])', '"1"'), FAIR, r"^task\.py: job\(\) gives '1' instead of a number"),
         (DOUBLE.replace('return {"question"', 'return {1: {}.values(), "question"'), FAIR, r"^task\.py: question\(\) gives something that can't be copied .* Make it a text, a number, a list or a dictionary$"),
         (DOUBLE.replace("PLAYERS = {", "PLAYERS = {} and {"), FAIR, r"^PLAYERS in task\.py is empty"),
+        (DOUBLE.replace("PLAYERS = {", "PLAYERS = list({").replace("+ 1)}", "+ 1)})"), FAIR, r"^PLAYERS in task\.py has to be a dictionary"),
+        (DOUBLE.replace('"right": lambda q, dice: q["right"]', '"right": "4"'), FAIR, r"^'right' in PLAYERS is no function"),
         (DOUBLE.replace("PLAYERS =", "WHO =").replace("ABOUT =", "WHAT ="), FAIR, r"^task\.py has no ABOUT and no PLAYERS$"),
         (DOUBLE.replace('"right": lambda q, dice: q["right"]', '"right": lambda q, dice: q["right"] if dice.random() < 0.5 else "?"'), FAIR, r"'right' comes first in PLAYERS and is meant to do the whole job, but he does \d\d% of it"),
     ],

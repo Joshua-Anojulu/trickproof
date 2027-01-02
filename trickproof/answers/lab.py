@@ -80,5 +80,5 @@ def ask(
 @cache
 def facts(task: Path) -> tuple[str, tuple[str, ...]]:
     """What the task is about, and who answers it honestly. The first of them does the whole job."""
-    told = ask(task, [task])
+    told = ask(task, [])
     return told["about"], tuple(told["players"])

@@ -175,7 +175,7 @@ class Examiner(Mender):
         self.work.fights += found.used + more
         self.fair = found.fair
         now, may = weigh(self.names, look, blind, fair=fair, rough=rough), may_be(look, [*blind, *fair, *rough])
-        again = twice(self.rules, there, self.names, self.tricks, TRY.alone)
+        again = twice(self.rules, there, self.names, self.tricks, TRY.alone, TRY.orders)
         top = now.tricks[0]
         if now.gift > GIFT / 2 and top.steps not in self.tricks:
             self.tricks.append(top.steps)

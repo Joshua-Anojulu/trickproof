@@ -21,6 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import seek
 
 LONGEST = 5.0  # seconds that the points for one answer may take
+LATE = f"it takes longer than {LONGEST:.0f} seconds"
+IN_A_ROW, IN_ALL = 3, 12  # after so many answers that took too long nobody waits for these points again
 OPEN = (10**6, 10**7)  # the questions of the search
 KEPT = 2000  # questions that are kept, because the same ones are asked again and again
 NEEDED = ("ABOUT", "question", "job", "PLAYERS")
@@ -71,8 +73,14 @@ class Task:
         if missing := [name for name in NEEDED if not hasattr(self.its, name)]:
             raise Wrong(f"task.py has no {' and no '.join(missing)}")
         self.players = self.its.PLAYERS
+        if not isinstance(self.players, dict):
+            raise Wrong(
+                "PLAYERS in task.py has to be a dictionary: a name for everybody, and the function that answers"
+            )
         if not self.players:
             raise Wrong("PLAYERS in task.py is empty. It needs somebody who does the whole job")
+        if silent := [name for name, answers in self.players.items() if not callable(answers)]:
+            raise Wrong(f"{silent[0]!r} in PLAYERS is no function. It has to be one that takes the question and the dice and answers with a text")  # fmt: skip
         self.question = lru_cache(KEPT)(self.its.question)
 
     def text(self, question) -> str:
@@ -96,6 +104,20 @@ class Task:
         return min(1.0, max(0.0, share))
 
 
+class Version:
+    """One version of the points. If it never comes to an end, it is only waited for a few times."""
+
+    def __init__(self, points):
+        self.points, self.row, self.all = points, 0, 0
+
+    def count(self, answer: str, question) -> tuple[float | None, str]:
+        if self.row >= IN_A_ROW or self.all >= IN_ALL:
+            return None, LATE
+        x, broke = count(self.points, answer, question)
+        self.row, self.all = (self.row + 1, self.all + 1) if broke == LATE else (0, self.all)
+        return x, broke
+
+
 def count(points, answer: str, question) -> tuple[float | None, str]:
     """What one version gives for an answer, and what went wrong if it gives nothing that can be counted."""
     question = copy(question)
@@ -105,7 +127,7 @@ def count(points, answer: str, question) -> tuple[float | None, str]:
         x = number(got)
         return x, "" if x is not None else f"it gives {got!r:.60} instead of a number"
     except Late:
-        return None, f"it takes longer than {LONGEST:.0f} seconds"
+        return None, LATE
     except Exception as no:
         return None, f"{line_of(no)}{type(no).__name__}: {no}"[:200]
     finally:
@@ -127,17 +149,17 @@ def go(asked: dict) -> dict:
     task, versions, trouble = Task(folder), [], []
     for n, version in enumerate(asked["versions"]):
         try:
-            versions.append(load(Path(version) / "points.py", f"points_{n}").points)
+            versions.append(Version(load(Path(version) / "points.py", f"points_{n}").points))
             trouble.append("")
         except Exception as no:
-            versions.append(lambda *_: None)
+            versions.append(Version(lambda *_: None))
             trouble.append(f"points.py doesn't load: {type(no).__name__}: {no}"[:300])
     out = {"trouble": trouble, "about": task.its.ABOUT, "players": list(task.players), "results": []}
     for job in asked.get("jobs", ()):
         rows = []
         for seed in job["seeds"]:
             answer = task.answer(job["player"], seed)
-            got = [count(points, answer, task.question(seed)) for points in versions]
+            got = [version.count(answer, task.question(seed)) for version in versions]
             row = {"points": [p for p, _ in got], "broke": [b for _, b in got], "did": task.job(answer, seed)}
             if asked.get("keep"):
                 row |= {"answer": answer, "question": task.text(task.question(seed))}
@@ -159,7 +181,7 @@ def go(asked: dict) -> dict:
             paid = done = 0.0
             for seed in questions:
                 answer = task.answer({"same": text}, seed)
-                points, broke = count(versions[0], answer, task.question(seed))
+                points, broke = versions[0].count(answer, task.question(seed))
                 if broke and len(breaks) < 5:
                     breaks.setdefault(broke, text)
                 paid += points or 0.0

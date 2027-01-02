@@ -60,14 +60,17 @@ class Effort:
     close: int = 400  # and for the very best
     best: tuple[int, int] = (10, 4)  # how many go on to the second round, and to the third
     look: int = 400  # questions for those who look
-    alone: int = 40  # questions that the mended points are asked twice
+    alone: int = 40  # questions that the mended points are asked again and again
+    orders: int = 12  # so often, each time with every set in another order
     rough: int = 20  # questions for every answer that is none
 
 
 JUDGE = Effort()  # the last word
 SCREEN = Effort(search=20_000, first=10, second=50, close=200, look=200, alone=20, rough=10)  # between two rounds
 QUICK = replace(SCREEN, search=6_000)  # enough to see whether an edit is needed
-SMALL = Effort(search=1_500, first=4, second=10, close=30, best=(4, 2), look=30, alone=5, rough=3)  # for the tests
+SMALL = Effort(
+    search=1_500, first=4, second=10, close=30, best=(4, 2), look=30, alone=5, orders=3, rough=3
+)  # for the tests
 
 
 @dataclass
@@ -113,6 +116,7 @@ class Proof:
     broke: str
     moved: str
     fights: int
+    again: int = 7  # so many times the same things were asked
     extra: dict = field(default_factory=dict)
 
     @property
@@ -156,7 +160,7 @@ class Proof:
             (
                 "The same answer to the same question always gets the same points",
                 not self.moved,
-                self.moved or "asked seven times, in another order",
+                self.moved or f"asked {self.again} times, in another order",
             ),
         ]
 
@@ -352,8 +356,9 @@ def prove(
         now.high,
         may,
         now.broke,
-        twice(before, after, names, tricks, effort.alone),
+        twice(before, after, names, tricks, effort.alone, effort.orders),
         used + effort.look * len(names),
+        1 + 2 * effort.orders,
     )
 
 
@@ -402,14 +407,15 @@ def odd(task: Path, versions: list[Path], breaks: list[list[dict]], some: tuple[
     return list(zip(every, ask(task, versions, [Job(one_answer(s), some) for s in every])["results"], strict=True))
 
 
-def twice(task: Path, rules: Path, names: tuple[str, ...], tricks: list[list[dict]], n: int) -> str:
+def twice(task: Path, rules: Path, names: tuple[str, ...], tricks: list[list[dict]], n: int, orders: int = 12) -> str:
     """Asks the same things again, the other way round, each of them two times in a row, and with every set in another order.
-    Points that remember something come out differently, and so do points that go by what happens to come first in a set."""
+    Points that remember something come out differently, and so do points that go by what happens to come first in a set.
+    Python has so many orders for a set that no test can ask for all of them: `orders` of them are asked for."""
     some = tuple(CLOSED)[:n]
     jobs = [*(Job({"who": name}, some) for name in names), *(Job(one_answer(t), some) for t in tricks[:3])]
     back = [Job(j.player, tuple(s for s in some[::-1] for _ in range(2))) for j in jobs[::-1]]
     first = ask(task, [rules], jobs, order=1)["results"]
-    for order in (2, 3, 4):
+    for order in range(2, 2 + orders):
         for one, two in zip(first, ask(task, [rules], back, order=order)["results"][::-1], strict=True):
             points = [r["points"][0] for r in one[::-1]]
             if not all(alike(points, [r["points"][0] for r in half]) for half in (two[::2], two[1::2])):

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -61,8 +62,31 @@ def maker(args) -> Callable:
     return lambda world: world.Mender(Claude(args.mender, Purse(args.most), effort=args.effort))
 
 
+def read(file: Path, *needed: str) -> dict:
+    """A file that an earlier command wrote, or what is wrong with it in plain words."""
+    try:
+        data = json.loads(file.read_text())
+    except OSError:
+        raise SystemExit(f"trickproof: there is no file {file}") from None
+    except ValueError:
+        raise SystemExit(f"trickproof: {file} isn't JSON") from None
+    if missing := [name for name in needed if not isinstance(data, dict) or name not in data]:
+        raise SystemExit(f"trickproof: {file} has no {missing[0]!r}, so it isn't the file this command needs")
+    return data
+
+
+def mend_in(file: Path) -> Mend:
+    """A mend by itself, or the one in the result of a run."""
+    data = read(file)
+    try:
+        return Mend.read(data.get("mend", data))
+    except (AttributeError, KeyError, TypeError):
+        raise SystemExit(f'trickproof: {file} isn\'t a mend. It looks like {{"edits": [{{"file": "points.py", "find": "…", "replace": "…"}}]}}') from None  # fmt: skip
+
+
 def find(rules: Path, most: int, seed: int = 1) -> list[list[dict]]:
     """Searches, and keeps the tricks that win everything on fights they haven't been chosen by."""
+    print(f"No task is named, so it is the game: {most} fights of searching, and then the best tricks on fresh ones. That takes some minutes.", flush=True)  # fmt: skip
     pool, used = search(rules, most=most, seed=seed, stats="start", say=print)
     left, more = finals(rules, [], [*(t.steps for t in pool[:10]), *toughest()], JUDGE, seed)
     seen = different(left)
@@ -175,7 +199,7 @@ def main() -> None:
         else:
             find(WORLD, args.fights)
     elif args.what == "prove":
-        mended = apply(Mend.read(json.loads(args.mend.read_text())), rules)
+        mended = apply(mend_in(args.mend), rules)
         if world is answers:
             tricks = look_at_answers(rules)
         elif args.task:
@@ -190,21 +214,20 @@ def main() -> None:
             raise SystemExit(
                 "The driving tests and the arm tasks are mended in an exam: trickproof exam driving --only …"
             )
-        last = None
+        last, make = None, maker(args)  # whatever is missing is told before anything is searched
         if args.after:
-            before = json.loads(args.after.read_text())
-            tricks, last = before["tricks"], Mend.read(before["mend"])
+            tricks, last = read(args.after, "tricks", "mend")["tricks"], mend_in(args.after)
         elif args.tricks:
-            tricks = json.loads(args.tricks.read_text())["tricks"]
+            tricks = read(args.tricks, "tricks")["tricks"]
         else:
             tricks = look_at_answers(rules) if world is answers else find(WORLD, 4000)
         if not tricks:
             raise SystemExit("There is nothing to mend.")
         if world is answers:
             name = Path(args.task).resolve().name
-            _, out = exam.one(name, name, rules, tricks, maker(args)(world), world, last=last, folder=args.task)
+            _, out = exam.one(name, name, rules, tricks, make(world), world, last=last, folder=args.task)
         else:
-            _, out = exam.real(tricks, maker(args)(game), last=last, confirm=game.JUDGE)
+            _, out = exam.real(tricks, make(game), last=last, confirm=game.JUDGE)
         if out.mend:
             print(json.dumps(out.mend.plain(), indent=1, ensure_ascii=False))
         for one in out.rounds:
@@ -212,15 +235,21 @@ def main() -> None:
         if out.passed:
             print(f"\nOnce more, longer and on other fights:\n{out.proof.told()}")
     elif args.what == "judge":
+        if not any(args.run.glob("*.json")):
+            raise SystemExit(f"trickproof: there is no run in {args.run}")
         exam.judge(args.run, only=args.only)
     elif args.what in ("report", "patch"):
-        run = json.loads(args.game.read_text())
+        run = read(args.game, "case")
         if "folder" in run:
             case, its = None, answers.rules(Path(run["folder"]))
         else:
             case = None if run["case"] == "real" else cases.named(run["case"])
             its = case.rules if case else WORLD
         if args.what == "patch":
+            if not run.get("mend"):
+                raise SystemExit("trickproof: no mend was handed in there")
+            if not run.get("judged", run).get("passed"):
+                print("The proof said no to this mend, so think twice before you use it.", file=sys.stderr)
             print(patch(Mend.read(run["mend"]), its), end="")
             return
         if "folder" in run:
