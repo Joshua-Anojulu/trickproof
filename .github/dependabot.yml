@@ -7,6 +7,13 @@ updates:
     groups:
       everything:
         patterns: ["*"]
+    ignore:
+      # The worlds. Another version can score differently, so the results in docs/ hold for these versions alone, and
+      # mujoco 3.3.0 is the one that this metaworld asks for.
+      - dependency-name: mujoco
+      - dependency-name: metaworld
+      - dependency-name: gymnasium
+      - dependency-name: highway-env
   - package-ecosystem: npm
     directory: /world
     schedule:
